@@ -1,0 +1,30 @@
+import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../dependencies.dart';
+import '../../i18n/strings.g.dart';
+import '../app/app_notifications.dart';
+
+class const PrivacyPolicyTile({super.key}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      title: Text(t.settings.privacyPolicy),
+      trailing: const Icon(Icons.open_in_new),
+      onTap: () => _openPrivacyPolicy(context),
+    );
+  }
+
+  Future<void> _openPrivacyPolicy(BuildContext context) async {
+    try {
+      final url = Uri.parse(Dependencies.appConfig.privacyPolicyUrl);
+      final opened = await launchUrl(url, mode: .externalApplication);
+      if (opened) return;
+    } catch (_) {
+      // Browser launch errors are recoverable because users can retry from Settings.
+    }
+    if (context.mounted) {
+      AppNotifications.show(context, t.settings.privacyPolicyOpenFailed);
+    }
+  }
+}

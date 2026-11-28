@@ -1,0 +1,10 @@
+targets:
+  $default:
+    builders:
+      json_serializable:
+        # TODO: Once stable Jaspr supports Dart 3.13 primary constructors, remove this
+        # restriction and the Dart 3.12 override in navbar.dart. Migrate Navbar, NavbarAction,
+        # BackToTop, and CursorTracker to primary constructors.
+        # https://github.com/schultek/jaspr/issues/877
+        generate_for:
+          - lib/components/navbar.dart

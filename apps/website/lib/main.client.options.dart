@@ -39,7 +39,14 @@ ClientOptions get defaultClientOptions => ClientOptions(
       loader: _cursor_tracker.loadLibrary,
     ),
     'navbar': ClientLoader(
-      (p) => _navbar.Navbar(),
+      (p) => _navbar.Navbar(
+        actions: (p['actions'] as List<Object?>)
+            .map(
+              (i) => _navbar.NavbarAction.fromJson(i as Map<String, dynamic>),
+            )
+            .toList(),
+        showSeparator: p['showSeparator'] as bool,
+      ),
       loader: _navbar.loadLibrary,
     ),
   },

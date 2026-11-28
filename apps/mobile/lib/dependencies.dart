@@ -16,6 +16,8 @@ import 'ui/diagnostics/diagnostics_cubit.dart';
 import 'ui/game/game_cubit.dart';
 
 class Dependencies {
+  static final appConfig = AppConfig.defaults();
+
   static late final AppSettingsStore _settingsStore;
   static late final AppLogger _logger;
 
@@ -25,7 +27,7 @@ class Dependencies {
   }
 
   static ConnectionCubit connectionCubit(BuildContext context) => ConnectionCubit(
-    appConfig: _appConfig,
+    appConfig: appConfig,
     apiClient: _apiClient,
     serviceRegistry: _serviceRegistry,
     settingsStore: _settingsStore,
@@ -49,7 +51,6 @@ class Dependencies {
     );
   }
 
-  static final _appConfig = AppConfig.defaults();
   static final _apiClient = RemoteRiftApiClient(
     client: HttpClient(),
     logger: _logger,

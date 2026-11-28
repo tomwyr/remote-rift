@@ -1,5 +1,9 @@
 class AppConfig({
   required final String apiMinVersion,
+  required final String privacyPolicyUrl,
 }) {
-  factory defaults() => AppConfig(apiMinVersion: '0.14.0');
+  factory defaults() => AppConfig(
+    apiMinVersion: '0.14.0',
+    privacyPolicyUrl: 'https://tomwyr.github.io/remote-rift/privacy/',
+  );
 }

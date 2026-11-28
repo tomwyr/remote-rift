@@ -1,15 +1,14 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
-import 'navbar.dart';
-
-class const SectionAbout({super.key}) extends StatelessComponent {
+class const SectionAbout({required final Component navigation, super.key})
+    extends StatelessComponent {
   @override
   Component build(BuildContext context) => header(
     id: 'overview',
     classes: 'site-hero min-h-screen min-h-[100svh] border-b border-gold/70 bg-[linear-gradient(90deg,transparent_0,transparent_calc(100%-1px),color-mix(in_srgb,var(--color-rift-blue)_5%,transparent)_calc(100%-1px)),linear-gradient(0deg,transparent_0,transparent_calc(100%-1px),color-mix(in_srgb,var(--color-rift-blue)_3%,transparent)_calc(100%-1px))] bg-[size:8rem_8rem]',
     [
-      const Navbar(),
+      navigation,
       div(
         classes: 'mx-auto grid min-h-[calc(100svh-5rem)] max-w-304 grid-cols-[minmax(0,1fr)_minmax(22rem,.9fr)] items-center gap-16 px-6 py-12 max-[800px]:min-h-0 max-[800px]:grid-cols-1 max-[800px]:gap-10 landscape:max-[800px]:grid-cols-[minmax(0,1fr)_auto] landscape:max-[800px]:gap-6 landscape:max-[800px]:py-8',
         [

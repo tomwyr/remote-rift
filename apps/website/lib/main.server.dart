@@ -7,10 +7,11 @@ library;
 import 'package:jaspr/dom.dart';
 // Server-specific Jaspr import.
 import 'package:jaspr/server.dart';
+import 'package:jaspr_router/jaspr_router.dart';
 
-// Imports the [App] component.
-import 'app.dart';
 import 'data/site_info.dart';
+import 'pages/home_page.dart';
+import 'pages/privacy_policy_page.dart';
 // This file is generated automatically by Jaspr, do not remove or edit.
 import 'main.server.options.dart';
 
@@ -29,7 +30,7 @@ void main() {
   // with the provided parameters and components.
   runApp(
     Document(
-      title: siteInfo.title,
+      lang: siteInfo.language,
       base: basePath,
       head: [
         meta(name: 'viewport', content: 'width=device-width, initial-scale=1'),
@@ -45,7 +46,20 @@ void main() {
           margin: .zero,
         ),
       ],
-      body: App(),
+      body: Router(
+        routes: [
+          Route(
+            path: '/',
+            title: siteInfo.title,
+            builder: (_, _) => const HomePage(),
+          ),
+          Route(
+            path: '/privacy',
+            title: 'Privacy Policy | ${siteInfo.title}',
+            builder: (_, _) => const PrivacyPolicyPage(),
+          ),
+        ],
+      ),
     ),
   );
 }

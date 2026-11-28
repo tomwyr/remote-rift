@@ -35,7 +35,15 @@ ServerOptions get defaultServerOptions => ServerOptions(
     _cursor_tracker.CursorTracker: ClientTarget<_cursor_tracker.CursorTracker>(
       'cursor_tracker',
     ),
-    _navbar.Navbar: ClientTarget<_navbar.Navbar>('navbar'),
+    _navbar.Navbar: ClientTarget<_navbar.Navbar>(
+      'navbar',
+      params: __navbarNavbar,
+    ),
   },
   styles: () => [..._theme.styles],
 );
+
+Map<String, Object?> __navbarNavbar(_navbar.Navbar c) => {
+  'actions': c.actions.map((i) => i.toJson()).toList(),
+  'showSeparator': c.showSeparator,
+};

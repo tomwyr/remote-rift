@@ -3,7 +3,7 @@ import '../models/footer_link.dart';
 const footerLinks = [
   FooterLink(
     title: "Privacy policy",
-    url: "privacy.html",
+    url: "privacy/",
   ),
   FooterLink(
     title: "Source code",
