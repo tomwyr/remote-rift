@@ -425,6 +425,9 @@ class Translations$settings$en {
 	/// en: 'Settings'
 	String get title => 'Settings';
 
+	/// en: 'About'
+	String get about => 'About';
+
 	/// en: 'Privacy policy'
 	String get privacyPolicy => 'Privacy policy';
 
@@ -724,6 +727,7 @@ extension on Translations {
 			'home.acceptGameButton' => 'Accept Game',
 			'home.declineGameButton' => 'Decline Game',
 			'settings.title' => 'Settings',
+			'settings.about' => 'About',
 			'settings.privacyPolicy' => 'Privacy policy',
 			'settings.privacyPolicyOpenFailed' => 'Couldn\'t open the privacy policy.',
 			'diagnostics.title' => 'Diagnostics',

@@ -125,6 +125,29 @@ class const AppCard({
   }
 }
 
+class const AppSectionCard({
+  super.key,
+  required final String label,
+  required final List<Widget> children,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.remoteRiftTheme.colorScheme;
+
+    return AppCard(
+      padding: const .all(20),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        spacing: 16,
+        children: [
+          AppEyebrow(label: label, accent: colors.gold),
+          ...children,
+        ],
+      ),
+    );
+  }
+}
+
 class const AppListDivider({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {

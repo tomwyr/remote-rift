@@ -24,27 +24,21 @@ class const DiagnosticsCard({super.key}) extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<DiagnosticsCubit>();
     final loaded = context.select((DiagnosticsCubit cubit) => cubit.state is Loaded);
-    final colors = context.remoteRiftTheme.colorScheme;
 
     return EventsListener(
       events: cubit.events,
       onEvent: _onEvent,
       child: Lifecycle(
         onInit: cubit.initialize,
-        child: AppCard(
-          padding: const .all(20),
-          child: Column(
-            crossAxisAlignment: .stretch,
-            spacing: 16,
-            children: [
-              AppEyebrow(label: t.diagnostics.title, accent: colors.gold),
-              if (loaded) ...[
-                const _LoggingPreference(),
-                const _LogActions(),
-              ] else
-                const Center(child: CircularProgressIndicator()),
-            ],
-          ),
+        child: AppSectionCard(
+          label: t.diagnostics.title,
+          children: [
+            if (loaded) ...[
+              const _LoggingPreference(),
+              const _LogActions(),
+            ] else
+              const Center(child: CircularProgressIndicator()),
+          ],
         ),
       ),
     );

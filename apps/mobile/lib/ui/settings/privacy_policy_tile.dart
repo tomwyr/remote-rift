@@ -9,6 +9,8 @@ class const PrivacyPolicyTile({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
+      contentPadding: .zero,
+      minTileHeight: 48,
       title: Text(t.settings.privacyPolicy),
       trailing: const Icon(Icons.open_in_new),
       onTap: () => _openPrivacyPolicy(context),

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../i18n/strings.g.dart';
 import '../diagnostics/diagnostics_card.dart';
-import 'privacy_policy_tile.dart';
+import 'about_card.dart';
 
 class const SettingsPage({super.key}) extends StatelessWidget {
   static void show(BuildContext context) {
@@ -21,7 +21,11 @@ class const SettingsPage({super.key}) extends StatelessWidget {
         top: false,
         child: ListView(
           padding: const .fromLTRB(20, 16, 20, 16),
-          children: [DiagnosticsCard.builder(), const PrivacyPolicyTile()],
+          children: [
+            DiagnosticsCard.builder(),
+            const SizedBox(height: 16),
+            const AboutCard(),
+          ],
         ),
       ),
     );

@@ -138,6 +138,7 @@ home:
 
 settings:
   title: "Settings"
+  about: "About"
   privacyPolicy: "Privacy policy"
   privacyPolicyOpenFailed: "Couldn't open the privacy policy."
 
