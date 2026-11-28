@@ -1,3 +1,8 @@
+## [0.16.4] - 2026-11-28
+
+- Added a Privacy policy link under About in Settings.
+- Added the iOS export compliance declaration.
+
 ## [0.16.3] - 2026-11-27
 
 - Fixed champion-select prompts so the app waits until planning ends to prompt for a pick or ban.
