@@ -12,6 +12,8 @@ update:
   inProgressDescription: "Downloading and installing the update. This may take a moment."
   errorTitle: "Update Failed"
   errorDescription: "An error occurred while updating. Please try again."
+  installLocationNotWritable: "The application cannot be updated in its current location."
+  installLocationNotWritableMacos: "The application cannot be updated in its current location. Move it to Applications in Finder, then reopen it and try again."
   errorRetryLabel: "Retry"
   installedTitle: "Update complete"
   installedDescription: "The latest version is ready to use."

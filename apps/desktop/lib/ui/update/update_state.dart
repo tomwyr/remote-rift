@@ -21,12 +21,15 @@ class UpdateAvailable({required final UpdateRelease update}) extends UpdateState
 
 class UpdateInProgress extends UpdateState;
 
-class UpdateError({required final UpdateRelease update}) extends UpdateState {
+class UpdateError({
+  required final UpdateRelease update,
+  required final ApplicationUpdaterError cause,
+}) extends UpdateState {
   @override
   bool get canRetry => true;
 
   @override
-  List<Object?> get props => [update];
+  List<Object?> get props => [update, cause];
 }
 
 enum UpdateEvent { installed, installationFailed }

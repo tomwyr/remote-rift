@@ -102,6 +102,12 @@ class Translations$update$en {
 	/// en: 'An error occurred while updating. Please try again.'
 	String get errorDescription => 'An error occurred while updating. Please try again.';
 
+	/// en: 'The application cannot be updated in its current location.'
+	String get installLocationNotWritable => 'The application cannot be updated in its current location.';
+
+	/// en: 'The application cannot be updated in its current location. Move it to Applications in Finder, then reopen it and try again.'
+	String get installLocationNotWritableMacos => 'The application cannot be updated in its current location. Move it to Applications in Finder, then reopen it and try again.';
+
 	/// en: 'Retry'
 	String get errorRetryLabel => 'Retry';
 
@@ -427,6 +433,8 @@ extension on Translations {
 			'update.inProgressDescription' => 'Downloading and installing the update. This may take a moment.',
 			'update.errorTitle' => 'Update Failed',
 			'update.errorDescription' => 'An error occurred while updating. Please try again.',
+			'update.installLocationNotWritable' => 'The application cannot be updated in its current location.',
+			'update.installLocationNotWritableMacos' => 'The application cannot be updated in its current location. Move it to Applications in Finder, then reopen it and try again.',
 			'update.errorRetryLabel' => 'Retry',
 			'update.installedTitle' => 'Update complete',
 			'update.installedDescription' => 'The latest version is ready to use.',

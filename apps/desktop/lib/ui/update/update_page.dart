@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remote_rift_ui/remote_rift_ui.dart';
+import 'package:remote_rift_updater/remote_rift_updater.dart';
 
 import '../../i18n/strings.g.dart';
 import '../widgets/app_shell.dart';
@@ -64,10 +67,10 @@ class const UpdatePage({super.key}) extends StatelessWidget {
             loading: true,
           ),
 
-          UpdateError() => AppStatusLayout(
+          UpdateError(:var cause) => AppStatusLayout(
             eyebrow: t.update.statusEyebrow,
             title: t.update.errorTitle,
-            description: t.update.errorDescription,
+            description: _resolveErrorDescription(cause),
             icon: .error(colorScheme),
             tone: .error,
             action: AppStatusAction(
@@ -83,4 +86,10 @@ class const UpdatePage({super.key}) extends StatelessWidget {
       ),
     );
   }
+
+  String _resolveErrorDescription(ApplicationUpdaterError cause) => switch (cause) {
+    .installLocationNotWritable when Platform.isMacOS => t.update.installLocationNotWritableMacos,
+    .installLocationNotWritable => t.update.installLocationNotWritable,
+    _ => t.update.errorDescription,
+  };
 }

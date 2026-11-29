@@ -48,9 +48,9 @@ class UpdateCubit({
     try {
       emit(UpdateInProgress());
       await _updater.installUpdate(update: update);
-    } on ApplicationUpdaterError {
+    } on ApplicationUpdaterError catch (cause) {
       if (isClosed) return;
-      emit(UpdateError(update: update));
+      emit(UpdateError(update: update, cause: cause));
     }
   }
 

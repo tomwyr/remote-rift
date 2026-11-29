@@ -68,7 +68,11 @@ class DesktopUpdater({
         _ => ApplicationUpdaterError.updateDownloadFailed,
       };
     } catch (error) {
-      if (error case FileSystemException() || ProcessException() || UpdateFileError()) {
+      if (error
+          case FileSystemException() ||
+              ProcessException() ||
+              UpdateFileError() ||
+              ApplicationUpdaterError()) {
         await _failInstallerStartup(downloadPath, error);
       }
       rethrow;
@@ -89,19 +93,13 @@ class DesktopUpdater({
       await _updateRunner.cleanupArchive(path);
     }
     final detail = switch (error) {
-      UpdateFileError() => error.name,
+      UpdateFileError(:var name) || ApplicationUpdaterError(:var name) => name,
       _ => null,
     };
     await _diagnostics.record(event: 'installer_start_failed', detail: detail);
-    throw ApplicationUpdaterError.installerStartupFailed;
+    throw switch (error) {
+      ApplicationUpdaterError() => error,
+      _ => ApplicationUpdaterError.installerStartupFailed,
+    };
   }
-}
-
-enum ApplicationUpdaterError implements Exception {
-  latestVersionUnavailable,
-  currentVersionUnavailable,
-  updateDownloadFailed,
-  updateDownloadInvalid,
-  archiveTooLarge,
-  installerStartupFailed,
 }

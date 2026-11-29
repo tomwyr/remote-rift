@@ -38,9 +38,11 @@ abstract class UpdateRunner({
     required String archivePath,
     required String expectedVersion,
   }) async {
+    final applicationDirectory = _fileUtils.getApplicationDirectory();
+    await _checkInstallLocation(applicationDirectory);
+
     final updaterDirectory = await Directory.systemTemp.createTemp('updater-helper-');
     final updaterPath = await _copyUpdater(updaterDirectory.path);
-    final applicationDirectory = _fileUtils.getApplicationDirectory();
 
     final updateArgs = [
       archivePath,
@@ -118,6 +120,18 @@ abstract class UpdateRunner({
 
   Future<void> cleanupArchive(String archivePath) async {
     await _cleanupStaging(archivePath);
+  }
+
+  Future<void> _checkInstallLocation(String applicationPath) async {
+    if (targetPlatform != .macos) return;
+
+    try {
+      final installDirectory = Directory(dirname(applicationPath));
+      final probe = await installDirectory.createTemp('.update-write-check-');
+      await probe.delete();
+    } on FileSystemException {
+      throw ApplicationUpdaterError.installLocationNotWritable;
+    }
   }
 
   Future<void> _extractUpdate({

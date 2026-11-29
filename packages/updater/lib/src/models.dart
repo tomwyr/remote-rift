@@ -39,6 +39,16 @@ class InvalidJournal extends UpdateStartupResult;
 
 class InvalidRecovery extends UpdateStartupResult;
 
+enum ApplicationUpdaterError implements Exception {
+  latestVersionUnavailable,
+  currentVersionUnavailable,
+  updateDownloadFailed,
+  updateDownloadInvalid,
+  archiveTooLarge,
+  installerStartupFailed,
+  installLocationNotWritable,
+}
+
 @JsonEnum(fieldRename: .snake)
 enum UpdateRecoveryCause { invalidArchive, fileSystem, process, unknown }
 
