@@ -8,6 +8,12 @@ class RemoteRiftTheme {
     final colors = RemoteRiftColorScheme.light();
 
     final buttonMinSize = RemoteRiftThemeExtension.buttonSize(buttonVariant);
+    final splashColor = colors.cyan.withValues(alpha: 0.10);
+    final buttonStyle = ButtonStyle(
+      overlayColor: .resolveWith((states) {
+        return states.contains(WidgetState.pressed) ? splashColor : null;
+      }),
+    );
 
     return ThemeData(
       extensions: [
@@ -27,6 +33,8 @@ class RemoteRiftTheme {
         error: colors.error,
       ),
       scaffoldBackgroundColor: colors.canvas,
+      highlightColor: colors.cyan.withValues(alpha: 0.06),
+      splashColor: splashColor,
       textTheme: Typography.material2021().black.apply(
         bodyColor: colors.navy,
         displayColor: colors.navy,
@@ -51,6 +59,9 @@ class RemoteRiftTheme {
           borderRadius: .circular(16),
           side: .new(color: colors.navy.withValues(alpha: 0.12)),
         ),
+      ),
+      listTileTheme: const ListTileThemeData(
+        shape: RoundedRectangleBorder(borderRadius: .all(.circular(8))),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.canvas,
@@ -83,24 +94,28 @@ class RemoteRiftTheme {
         }),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: colors.navy,
-          foregroundColor: colors.canvas,
-          minimumSize: buttonMinSize,
-          shape: RoundedRectangleBorder(
-            borderRadius: .circular(12),
-            side: .new(color: colors.navy),
+        style: buttonStyle.copyWith(
+          backgroundColor: ButtonStyleButton.defaultColor(colors.navy, null),
+          foregroundColor: ButtonStyleButton.defaultColor(colors.canvas, null),
+          minimumSize: .all(buttonMinSize),
+          shape: .all(
+            RoundedRectangleBorder(
+              borderRadius: .circular(12),
+              side: BorderSide(color: colors.navy),
+            ),
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: colors.navy,
-          minimumSize: buttonMinSize,
-          side: .new(color: colors.navy.withValues(alpha: 0.55)),
-          shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+        style: buttonStyle.copyWith(
+          foregroundColor: ButtonStyleButton.defaultColor(colors.navy, null),
+          minimumSize: .all(buttonMinSize),
+          side: .all(BorderSide(color: colors.navy.withValues(alpha: 0.55))),
+          shape: .all(RoundedRectangleBorder(borderRadius: .circular(12))),
         ),
       ),
+      textButtonTheme: TextButtonThemeData(style: buttonStyle),
+      iconButtonTheme: IconButtonThemeData(style: buttonStyle),
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: colors.navy,
         selectionHandleColor: colors.navy,

@@ -6,6 +6,7 @@ import 'package:remote_rift_ui/remote_rift_ui.dart';
 import '../../../data/champion_select_catalog_entry.dart';
 import '../../../data/models.dart';
 import '../../../i18n/strings.g.dart';
+import '../../widgets/app_search_field.dart';
 import '../../widgets/layout.dart';
 import '../champion_select_cubit.dart';
 import '../champion_select_state.dart';
@@ -252,14 +253,11 @@ class _CatalogPickerState extends State<_CatalogPicker> {
               ),
             ],
             const SizedBox(height: 12),
-            TextField(
+            AppSearchField(
+              labelText: t.championSelect.searchLabel,
+              hintText: t.championSelect.search,
               enabled: actionStatus != .submitting,
               onChanged: (value) => setState(() => _query = value),
-              decoration: InputDecoration(
-                labelText: t.championSelect.searchLabel,
-                hintText: t.championSelect.search,
-                prefixIcon: const Icon(Icons.search),
-              ),
             ),
             const SizedBox(height: 8),
             Expanded(
