@@ -86,7 +86,7 @@ class const ChampionSelectComponent({
     if (currentAction != null && currentAction != previousAction) {
       vibrateMillis(100);
     } else if (!previous.canLockIn && current.canLockIn) {
-      vibrateMillis(100);
+      hapticFeedback();
     }
   }
 }
