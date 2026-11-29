@@ -44,12 +44,11 @@ single shared codebase.
    Desktop and select the simulator's lockfile. Wait for Desktop to show
    **League client connected**.
 3. Create a lobby and start matchmaking. Drive the session from the
-   simulator or through
+   simulator, [Remote Rift Mobile](../mobile/README.md#usage), or
    [Desktop's MCP integration](../desktop/README.md#ai-integrations).
 
 To reconnect Desktop to the real League Client, select **Reset to default** in
-its lockfile settings. Mobile testing requires a separate development Connector
-configured to read the simulator's lockfile.
+its lockfile settings.
 
 ## Development
 

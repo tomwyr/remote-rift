@@ -9,10 +9,17 @@ import 'handlers.dart';
 
 part 'route_registration.dart';
 
-class ConnectorRoutes(final Router _router, final ConnectorFailureObserver? _onFailure) {
-  static Router configure(ConnectorFailureObserver? onFailure) {
+class ConnectorRoutes(
+  final Router _router,
+  final RemoteRiftConnector _connector,
+  final ConnectorFailureObserver? _onFailure,
+) {
+  static Router configure(
+    RemoteRiftConnector connector,
+    ConnectorFailureObserver? onFailure,
+  ) {
     final router = Router();
-    ConnectorRoutes(router, onFailure)
+    ConnectorRoutes(router, connector, onFailure)
       ..configureService()
       ..configureGameClient()
       ..configureStatus()
@@ -34,7 +41,7 @@ class ConnectorRoutes(final Router _router, final ConnectorFailureObserver? _onF
 
   void configureGameClient() {
     _post('/game-client/launch', (request) async {
-      await RemoteRiftConnector().launchGameClient();
+      await _connector.launchGameClient();
       return .noContent();
     });
   }
@@ -43,7 +50,7 @@ class ConnectorRoutes(final Router _router, final ConnectorFailureObserver? _onF
     String route(String value) => '/status/$value';
 
     _mountWs(route('watch'), (webSocket) async {
-      await for (var status in RemoteRiftConnector().getStatusStream()) {
+      await for (var status in _connector.getStatusStream()) {
         if (webSocket.status == .closed) break;
         webSocket.sink.addJson(status.sealedToJson());
       }
@@ -54,7 +61,7 @@ class ConnectorRoutes(final Router _router, final ConnectorFailureObserver? _onF
     String route(String value) => '/session/$value';
 
     _mountWs(route('watch'), (webSocket) async {
-      await for (var session in RemoteRiftConnector().getCurrentSessionStream()) {
+      await for (var session in _connector.getCurrentSessionStream()) {
         if (webSocket.status == .closed) break;
         webSocket.sink.addJson(session.toJson());
       }
@@ -68,12 +75,12 @@ class ConnectorRoutes(final Router _router, final ConnectorFailureObserver? _onF
       final queueId = request.intQueryParam('queueId');
       if (queueId == null) return .badRequest();
 
-      await RemoteRiftConnector().createLobby(queueId: queueId);
+      await _connector.createLobby(queueId: queueId);
       return .noContent();
     });
 
     _post(route('leave'), (request) async {
-      await RemoteRiftConnector().leaveLobby();
+      await _connector.leaveLobby();
       return .noContent();
     });
 
@@ -81,7 +88,7 @@ class ConnectorRoutes(final Router _router, final ConnectorFailureObserver? _onF
       final input = await request.decodeBodyOrNull(RolePreferenceInput.fromJson);
       if (input == null || input.first == input.second) return .badRequest();
 
-      await RemoteRiftConnector().updateLobbyRolePreferences(
+      await _connector.updateLobbyRolePreferences(
         first: input.first,
         second: input.second,
       );
@@ -93,22 +100,22 @@ class ConnectorRoutes(final Router _router, final ConnectorFailureObserver? _onF
     String route(String value) => '/queue/$value';
 
     _post(route('start'), (request) async {
-      await RemoteRiftConnector().searchMatch();
+      await _connector.searchMatch();
       return .noContent();
     });
 
     _post(route('stop'), (request) async {
-      await RemoteRiftConnector().stopMatchSearch();
+      await _connector.stopMatchSearch();
       return .noContent();
     });
 
     _post(route('accept'), (request) async {
-      await RemoteRiftConnector().acceptMatch();
+      await _connector.acceptMatch();
       return .noContent();
     });
 
     _post(route('decline'), (request) async {
-      await RemoteRiftConnector().declineMatch();
+      await _connector.declineMatch();
       return .noContent();
     });
   }
@@ -117,7 +124,7 @@ class ConnectorRoutes(final Router _router, final ConnectorFailureObserver? _onF
     String route(String value) => '/champ-select/$value';
 
     _get(route('catalog'), (request) async {
-      final catalog = await RemoteRiftConnector().getChampionSelectCatalog();
+      final catalog = await _connector.getChampionSelectCatalog();
       return .ok(catalog.toJson());
     });
 
@@ -126,21 +133,20 @@ class ConnectorRoutes(final Router _router, final ConnectorFailureObserver? _onF
       if (input == null || input.championId <= 0) {
         return .badRequest();
       }
-      final connector = RemoteRiftConnector();
       await switch (input.action) {
-        .pick => connector.pickChampion(championId: input.championId),
-        .ban => connector.banChampion(championId: input.championId),
+        .pick => _connector.pickChampion(championId: input.championId),
+        .ban => _connector.banChampion(championId: input.championId),
       };
       return .noContent();
     });
 
     _post(route('ban-none'), (request) async {
-      await RemoteRiftConnector().banNoChampion();
+      await _connector.banNoChampion();
       return .noContent();
     });
 
     _post(route('lock-in'), (request) async {
-      await RemoteRiftConnector().lockInChampion();
+      await _connector.lockInChampion();
       return .noContent();
     });
 
@@ -149,7 +155,7 @@ class ConnectorRoutes(final Router _router, final ConnectorFailureObserver? _onF
       if (input == null || input.spellId <= 0) {
         return .badRequest();
       }
-      await RemoteRiftConnector().changeSummonerSpell(
+      await _connector.changeSummonerSpell(
         spellId: input.spellId,
         slot: input.slot,
       );

@@ -28,13 +28,14 @@ class Dependencies {
   static final _connection = LcuConnection(
     path: LcuLockfilePath(configuration: _settingsStore),
   );
+  static final _connector = RemoteRiftConnector(lcuConnection: _connection);
 
   static Future<void> initialize() async {
     _logger = await DesktopLogger.open();
   }
 
   static ConnectionCubit connectionCubit(BuildContext context) => ConnectionCubit(
-    connector: RemoteRiftConnector(lcuConnection: _connection),
+    connector: _connector,
     logger: _logger,
   );
 
@@ -42,7 +43,10 @@ class Dependencies {
     settingsStore: _settingsStore,
     logger: _logger,
     runner: RemoteRiftApiServiceRunner(
-      service: RemoteRiftApiService(onFailure: _logger.connectorOperationFailed),
+      service: RemoteRiftApiService(
+        connector: _connector,
+        onFailure: _logger.connectorOperationFailed,
+      ),
       registry: .remoteRift(),
       logger: _logger,
     ),
