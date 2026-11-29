@@ -49,7 +49,7 @@ class const ChampionSelectComponent({
       bloc: cubit,
       listener: _vibrateOnStateChange,
       child: Lifecycle(
-        onInit: cubit.loadCatalog,
+        onInit: cubit.initialize,
         child: AppStatusLayout(
           body: GameDataBody(
             queueName: queueName,

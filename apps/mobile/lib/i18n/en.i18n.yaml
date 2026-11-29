@@ -55,6 +55,7 @@ championSelect:
   noChampion: "No champion selected"
   none: "None"
   favorites: "Favorites"
+  recent: "Recent"
   champions: "Champions"
   status:
     planning: "Prepare your loadout"

@@ -11,6 +11,8 @@ abstract class _$DataCWProxy {
 
   Data catalog(ChampionSelectCatalog catalog);
 
+  Data history(ChampionHistory history);
+
   Data actionStatuses(
     Map<ChampionSelectAction, ChampionSelectActionStatus> actionStatuses,
   );
@@ -25,6 +27,7 @@ abstract class _$DataCWProxy {
   Data call({
     ChampionSelect championSelect,
     ChampionSelectCatalog catalog,
+    ChampionHistory history,
     Map<ChampionSelectAction, ChampionSelectActionStatus> actionStatuses,
   });
 }
@@ -44,6 +47,9 @@ class _$DataCWProxyImpl implements _$DataCWProxy {
   Data catalog(ChampionSelectCatalog catalog) => call(catalog: catalog);
 
   @override
+  Data history(ChampionHistory history) => call(history: history);
+
+  @override
   Data actionStatuses(
     Map<ChampionSelectAction, ChampionSelectActionStatus> actionStatuses,
   ) => call(actionStatuses: actionStatuses);
@@ -59,6 +65,7 @@ class _$DataCWProxyImpl implements _$DataCWProxy {
   Data call({
     Object? championSelect = const $CopyWithPlaceholder(),
     Object? catalog = const $CopyWithPlaceholder(),
+    Object? history = const $CopyWithPlaceholder(),
     Object? actionStatuses = const $CopyWithPlaceholder(),
   }) {
     return Data(
@@ -72,6 +79,10 @@ class _$DataCWProxyImpl implements _$DataCWProxy {
           ? _value.catalog
           // ignore: cast_nullable_to_non_nullable
           : catalog as ChampionSelectCatalog,
+      history: history == const $CopyWithPlaceholder() || history == null
+          ? _value.history
+          // ignore: cast_nullable_to_non_nullable
+          : history as ChampionHistory,
       actionStatuses:
           actionStatuses == const $CopyWithPlaceholder() ||
               actionStatuses == null

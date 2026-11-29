@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:json_annotation/json_annotation.dart';
 import 'package:path/path.dart' as path;
-import 'package:path_provider/path_provider.dart';
 import 'package:remote_rift_core/remote_rift_core.dart';
 
 part 'app_settings_store.g.dart';
@@ -22,11 +21,6 @@ class AppSettingsStore(Directory directory) {
     fromJson: AppSettings.fromJson,
     toJson: (settings) => settings.toJson(),
   );
-
-  static Future<AppSettingsStore> open() async {
-    final directory = await getApplicationSupportDirectory();
-    return AppSettingsStore(directory);
-  }
 
   Future<AppSettings> load() async {
     try {

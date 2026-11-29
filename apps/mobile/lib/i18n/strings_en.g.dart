@@ -235,6 +235,9 @@ class Translations$championSelect$en {
 	/// en: 'Favorites'
 	String get favorites => 'Favorites';
 
+	/// en: 'Recent'
+	String get recent => 'Recent';
+
 	/// en: 'Champions'
 	String get champions => 'Champions';
 
@@ -663,6 +666,7 @@ extension on Translations {
 			'championSelect.noChampion' => 'No champion selected',
 			'championSelect.none' => 'None',
 			'championSelect.favorites' => 'Favorites',
+			'championSelect.recent' => 'Recent',
 			'championSelect.champions' => 'Champions',
 			'championSelect.status.planning' => 'Prepare your loadout',
 			'championSelect.status.playerBan' => 'Ban a champion',

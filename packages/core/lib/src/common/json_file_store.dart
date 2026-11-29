@@ -71,7 +71,7 @@ class JsonFileStore<T>({
   }
 
   Future<R> _runSerialized<R>(Future<R> Function() operation) async {
-    if (_operationInFlight case var inFlight?) {
+    for (var inFlight = _operationInFlight; inFlight != null; inFlight = _operationInFlight) {
       await inFlight;
     }
 

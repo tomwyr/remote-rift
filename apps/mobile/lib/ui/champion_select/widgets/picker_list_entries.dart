@@ -1,6 +1,5 @@
-import 'package:remote_rift_utils/remote_rift_utils.dart';
-
-import '../champion_select_state.dart';
+import '../../../data/champion_select_catalog_entry.dart';
+import '../../../data/models.dart';
 
 sealed class const ChampionSelectPickerEntry();
 
@@ -14,21 +13,24 @@ class const Catalog({
   required final ChampionSelectCatalogEntry entry,
 }) extends ChampionSelectPickerEntry;
 
-enum ChampionSelectPickerListSection { favorites, champions }
+enum ChampionSelectPickerListSection { favorites, recent, champions }
 
-extension ChampionSelectPickerListEntries on List<ChampionSelectCatalogEntry> {
+extension ChampionSelectPickerListEntries on ChampionSelectCatalogGroups {
   List<ChampionSelectPickerEntry> toPickerListEntries({
     required ChampionSelectAction action,
   }) {
-    final (favoriteEntries, regularEntries) = splitWhere((entry) => entry.isFavorite);
+    final showChampionsHeader =
+        regular.isNotEmpty &&
+        (action.allowsNoChampion || recent.isNotEmpty || favorites.isNotEmpty);
 
     return [
-      if (action == .banChampion) const NoChampion(),
-      if (favoriteEntries.isNotEmpty) const Section(section: .favorites),
-      for (final entry in favoriteEntries) Catalog(entry: entry),
-      if (favoriteEntries.isNotEmpty && regularEntries.isNotEmpty)
-        const Section(section: .champions),
-      for (final entry in regularEntries) Catalog(entry: entry),
+      if (action.allowsNoChampion) const NoChampion(),
+      if (favorites.isNotEmpty) const Section(section: .favorites),
+      for (var entry in favorites) Catalog(entry: entry),
+      if (recent.isNotEmpty) const Section(section: .recent),
+      for (var entry in recent) Catalog(entry: entry),
+      if (showChampionsHeader) const Section(section: .champions),
+      for (var entry in regular) Catalog(entry: entry),
     ];
   }
 }

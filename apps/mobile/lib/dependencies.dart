@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:remote_rift_core/remote_rift_core.dart';
 import 'package:remote_rift_logging/remote_rift_logging.dart';
 import 'package:remote_rift_ui/remote_rift_ui.dart';
@@ -8,6 +9,7 @@ import 'package:remote_rift_ui/remote_rift_ui.dart';
 import 'data/api_client.dart';
 import 'data/app_config.dart';
 import 'data/app_settings_store.dart';
+import 'data/champion_history_store.dart';
 import 'data/diagnostics_service.dart';
 import 'data/mobile_logger.dart';
 import 'ui/champion_select/champion_select_cubit.dart';
@@ -19,10 +21,13 @@ class Dependencies {
   static final appConfig = AppConfig.defaults();
 
   static late final AppSettingsStore _settingsStore;
+  static late final ChampionHistoryStore _championHistoryStore;
   static late final AppLogger _logger;
 
   static Future<void> initialize() async {
-    _settingsStore = await AppSettingsStore.open();
+    final directory = await getApplicationSupportDirectory();
+    _settingsStore = AppSettingsStore(directory);
+    _championHistoryStore = ChampionHistoryStore(directory);
     _logger = await MobileLogger.open();
   }
 
@@ -41,6 +46,7 @@ class Dependencies {
     required ChampionSelect championSelect,
   }) => ChampionSelectCubit(
     apiClient: _apiClient,
+    historyStore: _championHistoryStore,
     championSelect: championSelect,
   );
 

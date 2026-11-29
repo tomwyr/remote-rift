@@ -5,28 +5,45 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remote_rift_core/remote_rift_core.dart';
 
 import '../../data/api_client.dart';
+import '../../data/champion_history.dart';
+import '../../data/champion_history_store.dart';
 import '../../data/champion_select_catalog.dart';
+import '../../data/models.dart';
 import 'champion_select_state.dart';
 
 class ChampionSelectCubit({
   required final RemoteRiftApiClient _apiClient,
+  required final ChampionHistoryStore _historyStore,
   required ChampionSelect championSelect,
 }) extends Cubit<ChampionSelectState> {
   this : super(Initial(championSelect: championSelect));
 
   final _events = StreamController<ChampionSelectEvent>.broadcast();
+  var _history = ChampionHistory.empty();
+  var _nextHistoryRevision = 0;
+  var _historyRevision = 0;
+
   Stream<ChampionSelectEvent> get events => _events.stream;
 
+  void initialize() async {
+    await [loadCatalog(), _loadHistory()].wait;
+  }
+
   Future<void> loadCatalog() async {
-    final championSelect = state.championSelect;
-    emit(Loading(championSelect: championSelect));
+    emit(Loading(championSelect: state.championSelect));
     try {
       final catalog = await _apiClient.getChampSelectCatalog();
       if (isClosed) return;
-      emit(Data(championSelect: championSelect, catalog: catalog.sorted()));
+      emit(
+        Data(
+          championSelect: state.championSelect,
+          catalog: catalog.sorted(),
+          history: _history,
+        ),
+      );
     } catch (_) {
       if (isClosed) return;
-      emit(Failed(championSelect: championSelect));
+      emit(Failed(championSelect: state.championSelect));
     }
   }
 
@@ -40,15 +57,21 @@ class ChampionSelectCubit({
   }
 
   Future<void> pickChampion({required int championId}) async {
-    await _runAction(.pickChampion, () async {
+    final result = await _runAction(.pickChampion, () async {
       await _apiClient.pickChampion(championId: championId);
     });
+    if (result == .succeeded) {
+      await _recordHistory(.pick, championId);
+    }
   }
 
   Future<void> banChampion({required int championId}) async {
-    await _runAction(.banChampion, () async {
+    final result = await _runAction(.banChampion, () async {
       await _apiClient.banChampion(championId: championId);
     });
+    if (result == .succeeded) {
+      await _recordHistory(.ban, championId);
+    }
   }
 
   Future<void> banNoChampion() async {
@@ -76,22 +99,24 @@ class ChampionSelectCubit({
     );
   }
 
-  Future<void> _runAction(
+  Future<_ChampionSelectActionResult> _runAction(
     ChampionSelectAction action,
     AsyncCallback operation, {
     ChampionSelectEvent completedEvent = .actionCompleted,
   }) async {
     if (!_beginAction(action)) {
-      return;
+      return .skipped;
     }
     try {
       await operation();
-      if (isClosed) return;
+      if (isClosed) return .succeeded;
       _finishAction(action);
       _events.add(completedEvent);
+      return .succeeded;
     } catch (_) {
-      if (isClosed) return;
+      if (isClosed) return .failed;
       _finishAction(action, failed: true);
+      return .failed;
     }
   }
 
@@ -134,4 +159,37 @@ class ChampionSelectCubit({
   Future<void> close() async {
     await [_events.close(), super.close()].wait;
   }
+
+  Future<void> _loadHistory() async {
+    final revision = _historyRevision;
+    try {
+      final history = await _historyStore.load();
+      _publishHistory(history, revision);
+    } on ChampionHistoryError {
+      // The catalog can render with the default empty history.
+    }
+  }
+
+  Future<void> _recordHistory(ChampionSelectChampionAction action, int championId) async {
+    final revision = ++_nextHistoryRevision;
+    try {
+      final history = await _historyStore.record(action, championId);
+      _publishHistory(history, revision);
+    } on ChampionHistoryError {
+      // Keep the last published history when the write fails.
+    }
+  }
+
+  void _publishHistory(ChampionHistory history, int revision) {
+    if (isClosed || revision < _historyRevision) {
+      return;
+    }
+    _historyRevision = revision;
+    _history = history;
+    if (state case Data data) {
+      emit(data.copyWith(history: history));
+    }
+  }
 }
+
+enum _ChampionSelectActionResult { skipped, failed, succeeded }
