@@ -53,6 +53,7 @@ championSelect:
   spell2Label: "Spell 2"
   unavailable: "Unavailable"
   noChampion: "No champion selected"
+  none: "None"
   favorites: "Favorites"
   champions: "Champions"
   status:

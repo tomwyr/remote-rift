@@ -229,6 +229,9 @@ class Translations$championSelect$en {
 	/// en: 'No champion selected'
 	String get noChampion => 'No champion selected';
 
+	/// en: 'None'
+	String get none => 'None';
+
 	/// en: 'Favorites'
 	String get favorites => 'Favorites';
 
@@ -658,6 +661,7 @@ extension on Translations {
 			'championSelect.spell2Label' => 'Spell 2',
 			'championSelect.unavailable' => 'Unavailable',
 			'championSelect.noChampion' => 'No champion selected',
+			'championSelect.none' => 'None',
 			'championSelect.favorites' => 'Favorites',
 			'championSelect.champions' => 'Champions',
 			'championSelect.status.planning' => 'Prepare your loadout',

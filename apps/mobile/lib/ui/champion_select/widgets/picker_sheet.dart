@@ -267,11 +267,15 @@ class _CatalogPickerState extends State<_CatalogPicker> {
                       padding: .only(bottom: listBottomPadding),
                       itemCount: listEntries.length,
                       itemBuilder: (_, index) => switch (listEntries[index]) {
-                        NoChampion() => ListTile(
-                          enabled: actionStatus != .submitting,
-                          onTap: _banNoChampion,
-                          leading: const Icon(Icons.block),
-                          title: Text(t.championSelect.noChampion),
+                        NoChampion() => Column(
+                          children: [
+                            ListTile(
+                              enabled: actionStatus != .submitting,
+                              onTap: _banNoChampion,
+                              title: Text(t.championSelect.none),
+                            ),
+                            const AppListDivider(),
+                          ],
                         ),
                         Section(:final section) => _CatalogSectionHeader(
                           title: switch (section) {
