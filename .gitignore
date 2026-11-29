@@ -9,6 +9,9 @@ coverage/
 .flutter-plugins
 .flutter-plugins-dependencies
 
+# Local Dart and Flutter DevTools settings.
+devtools_options.yaml
+
 # Website generated output.
 apps/website/web/styles.css
 

@@ -17,9 +17,9 @@ connector-run-resolve-address:
 connector-run-custom-address host port="8080":
     cd packages/api && dart run lib/src/cli/main.dart --host {{host}} --port {{port}}
 
-# Runs the desktop application in debug mode.
-desktop-run:
-    cd apps/desktop && flutter run
+# Runs the desktop application in debug mode on the specified device.
+desktop-run device:
+    cd apps/desktop && flutter run -d {{device}}
 
 # Runs Remote Rift Simulator on macOS or Windows.
 simulator-run device:
