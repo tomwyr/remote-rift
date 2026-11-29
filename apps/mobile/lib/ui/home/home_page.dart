@@ -32,8 +32,8 @@ class const HomePage({super.key}) extends StatelessWidget {
         ),
         title: Text(t.app.title, style: Theme.of(context).textTheme.titleLarge),
         actions: [
-          const _SettingsButton(),
           _ConnectionStatusIcon(state: state),
+          const _SettingsButton(),
         ],
       ),
       body: SafeArea(
