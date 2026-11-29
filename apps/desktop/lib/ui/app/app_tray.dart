@@ -11,6 +11,7 @@ class AppTray {
       trayManager.setIcon(Assets.iconTray),
       trayManager.setContextMenu(_createMenu()),
     ]);
+    await trayManager.setToolTip(t.app.title);
     trayManager.addListener(AppTrayListener());
   }
 
