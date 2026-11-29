@@ -1,3 +1,8 @@
+## [0.14.2] - 2026-11-29
+
+- Fixed the Connector API to use the configured League Client lockfile.
+- Added a tooltip to the system tray icon.
+
 ## [0.14.1] - 2026-11-27
 
 - Improved how Desktop detects whether the League Client is reachable.

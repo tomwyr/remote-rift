@@ -1,3 +1,9 @@
+## [0.16.5] - 2026-11-29
+
+- Added recently picked and banned champions to the champion picker.
+- Refined champion picker search, the None option, and lock-in feedback.
+- Moved the connection indicator next to Settings.
+
 ## [0.16.4] - 2026-11-28
 
 - Added a Privacy policy link under About in Settings.
