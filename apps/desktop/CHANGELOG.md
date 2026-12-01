@@ -1,3 +1,7 @@
+## [0.14.4] - 2026-12-01
+
+- Kept Settings at the far right of the top bar when the Update button appears.
+
 ## [0.14.3] - 2026-12-01
 
 - Fixed macOS updates to preserve the app bundle, including symbolic links and executable permissions.

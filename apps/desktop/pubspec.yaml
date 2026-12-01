@@ -1,6 +1,6 @@
 name: remote_rift_desktop
 description: Desktop application exposing connection to the League Client.
-version: 0.14.3
+version: 0.14.4
 publish_to: none
 
 resolution: workspace
