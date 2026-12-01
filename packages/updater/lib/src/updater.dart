@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:remote_rift_utils/remote_rift_utils.dart';
 
-import 'file_utils.dart';
 import 'github/github_releases.dart';
 import 'models.dart';
 import 'update_diagnostics.dart';
 import 'update_downloader.dart';
+import 'update_file_error.dart';
 import 'update_release_catalog.dart';
 import 'update_runner.dart';
 

@@ -8,6 +8,7 @@ import 'models.dart';
 import 'platform.dart';
 import 'process_utils.dart';
 import 'update_diagnostics.dart';
+import 'update_file_error.dart';
 import 'update_journal_store.dart';
 
 abstract class UpdateRunner({
@@ -142,7 +143,7 @@ abstract class UpdateRunner({
     await _fileUtils.unzipFile(
       zipPath: zipPath,
       outputPath: outputPath,
-      requiredRoot: expectedArchiveRoot,
+      wrapperFolder: expectedArchiveRoot,
     );
     if (!await validateExtractedSource(sourcePath)) {
       throw UpdateFileError.invalidArchive;

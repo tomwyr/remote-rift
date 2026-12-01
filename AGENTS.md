@@ -180,7 +180,10 @@
 - Make instructions self-contained. Name who acts, what they act on, and when the action is due.
   Explain how a resource comes into scope before assigning responsibility for it.
 - Document resource lifetime and cleanup on the operation that creates or returns the resource.
-- Use implementation comments to explain the reason for a non-obvious decision.
+- Use implementation comments to explain a non-obvious reason or invariant at the same level of
+  detail as the code. Omit comments that repeat what the code already shows.
+- Give comments enough context for readers to understand why they matter at that point in the code.
+  Remove comments whose relevance depends on context you cannot state concisely.
 - Keep comments concise. Wrap them at 100 characters and separate sentences with periods.
 
 ## Tooling and verification

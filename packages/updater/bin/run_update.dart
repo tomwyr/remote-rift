@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:remote_rift_updater/src/file_utils.dart';
 import 'package:remote_rift_updater/src/platform.dart';
+import 'package:remote_rift_updater/src/update_file_error.dart';
 import 'package:remote_rift_updater/src/update_runner.dart';
 
 void main(List<String> args) async {
