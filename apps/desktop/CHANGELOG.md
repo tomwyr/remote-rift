@@ -1,3 +1,8 @@
+## [0.14.3] - 2026-12-01
+
+- Fixed macOS updates to preserve the app bundle, including symbolic links and executable permissions.
+- Kept Desktop open when the update location is unwritable.
+
 ## [0.14.2] - 2026-11-29
 
 - Fixed the Connector API to use the configured League Client lockfile.
