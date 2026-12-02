@@ -129,11 +129,10 @@ class const _ConnectionDetails({
         ),
         Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: OutlinedButton.icon(
+          child: OutlinedButton(
             style: OutlinedButton.styleFrom(minimumSize: _buttonMinimumSize),
             onPressed: () => _copyPath(context),
-            icon: const Icon(Icons.copy_outlined),
-            label: Text(t.connection.copyPath),
+            child: Text(t.connection.copyPath),
           ),
         ),
       ],
@@ -276,7 +275,8 @@ class const _ScenarioCard() extends StatelessWidget {
             ],
           ),
         ),
-        TextButton(
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(minimumSize: _buttonMinimumSize),
           onPressed: online && inSession ? cubit.reset : null,
           child: Text(t.actions.resetSession),
         ),
