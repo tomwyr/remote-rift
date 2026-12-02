@@ -1,8 +1,33 @@
 # Dart and Flutter working agreements
 
-## Planning
+## PRDs
 
-- Store created implementation plans in `docs/plans`.
+- Store PRDs in `docs/prds`. Use the structure and level of detail of comparable PRDs.
+- Keep PRDs focused on what users can see and do. Describe the user problem, proposed experience,
+  observable requirements, and scope.
+- Keep requirements concise and self-contained. Name who acts, what they do, and what they see.
+  Describe the normal flow before exceptions.
+- Reuse existing product terms and interaction patterns when they fit the feature. Use the agreed
+  labels for new controls and choices.
+
+## Implementation plans
+
+- Store implementation plans in `docs/plans`. Use the structure and level of detail of comparable
+  plans. Link the plan and its PRD to each other when both exist.
+- Keep steps concise and self-contained. Name the component, what triggers it, where its inputs
+  come from, and what it does. Describe the normal flow before exceptions.
+- Use the agreed product labels. Name the APIs and code paths that need to change.
+- Inspect comparable code paths and the applicable working agreements before drafting. Follow
+  existing conventions where they fit the feature. Name the components, state owners, and helpers
+  to reuse. Explain any departure the feature requires.
+- For remote calls, specify the endpoint, request shape, and source of each value. Distinguish
+  fields the protocol requires from fields an existing client sends. Reuse state already read by
+  shared guards. Add reads or validation only when the operation requires them. State how to
+  verify unconfirmed behavior.
+- Confirm backward compatibility requirements before planning legacy defaults, fallbacks, or
+  migrations. Follow the project's versioning conventions.
+- Review the full plan against the affected code paths and the PRD when one exists. Include
+  verification for the normal flow and the failures the feature must handle.
 
 ## Package READMEs
 
