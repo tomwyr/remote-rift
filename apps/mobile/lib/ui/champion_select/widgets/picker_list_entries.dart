@@ -3,7 +3,7 @@ import '../../../data/models.dart';
 
 sealed class const ChampionSelectPickerEntry();
 
-class const NoChampion() extends ChampionSelectPickerEntry;
+class const NoChampion({required final bool showDivider}) extends ChampionSelectPickerEntry;
 
 class const Section({
   required final ChampionSelectPickerListSection section,
@@ -13,23 +13,28 @@ class const Catalog({
   required final ChampionSelectCatalogEntry entry,
 }) extends ChampionSelectPickerEntry;
 
-enum ChampionSelectPickerListSection { favorites, recent, champions }
+enum ChampionSelectPickerListSection { favorites, recent, champions, spells }
 
 extension ChampionSelectPickerListEntries on ChampionSelectCatalogGroups {
-  List<ChampionSelectPickerEntry> toPickerListEntries({
+  List<ChampionSelectPickerEntry> toChampionPickerEntries({
     required ChampionSelectAction action,
   }) {
-    final showChampionsHeader =
-        regular.isNotEmpty &&
-        (action.allowsNoChampion || recent.isNotEmpty || favorites.isNotEmpty);
+    final showNone = action.allowsNoChampion && !isEmpty;
 
     return [
-      if (action.allowsNoChampion) const NoChampion(),
       if (favorites.isNotEmpty) const Section(section: .favorites),
       for (var entry in favorites) Catalog(entry: entry),
       if (recent.isNotEmpty) const Section(section: .recent),
       for (var entry in recent) Catalog(entry: entry),
-      if (showChampionsHeader) const Section(section: .champions),
+      if (showNone || regular.isNotEmpty) const Section(section: .champions),
+      if (showNone) NoChampion(showDivider: regular.isNotEmpty),
+      for (var entry in regular) Catalog(entry: entry),
+    ];
+  }
+
+  List<ChampionSelectPickerEntry> toSpellPickerEntries() {
+    return [
+      if (regular.isNotEmpty) const Section(section: .spells),
       for (var entry in regular) Catalog(entry: entry),
     ];
   }

@@ -148,13 +148,13 @@ class const AppSectionCard({
   }
 }
 
-class const AppListDivider({super.key}) extends StatelessWidget {
+class const AppListDivider({super.key, final double endIndent = 16}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Divider(
       height: 1,
       indent: 16,
-      endIndent: 16,
+      endIndent: endIndent,
       color: context.remoteRiftTheme.colorScheme.navy.withValues(alpha: 0.12),
     );
   }

@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remote_rift_core/remote_rift_core.dart';
 import 'package:remote_rift_ui/remote_rift_ui.dart';
 
-import '../../../data/champion_select_catalog_entry.dart';
 import '../../../data/models.dart';
 import '../../../i18n/strings.g.dart';
 import '../../widgets/app_search_field.dart';
@@ -131,7 +130,7 @@ class const ChampionSelectPickerSheet({
           guidance: guidance,
           child: _CatalogFailure(),
         ),
-        final Data state => _CatalogPicker(
+        Data state => _CatalogPicker(
           state: state,
           title: title,
           guidance: guidance,
@@ -226,7 +225,10 @@ class _CatalogPickerState extends State<_CatalogPicker> {
   Widget build(BuildContext context) {
     final items = widget.state.entries(widget.catalogType, widget.action, query: _query);
     final actionStatus = widget.state.statusOf(widget.action);
-    final listEntries = items.toPickerListEntries(action: widget.action);
+    final listEntries = switch (widget.catalogType) {
+      .champions => items.toChampionPickerEntries(action: widget.action),
+      .summonerSpells => items.toSpellPickerEntries(),
+    };
     final listBottomPadding = MediaQuery.paddingOf(context).bottom;
 
     return SafeArea(
@@ -261,25 +263,32 @@ class _CatalogPickerState extends State<_CatalogPicker> {
             ),
             const SizedBox(height: 8),
             Expanded(
-              child: items.isEmpty
+              child: listEntries.isEmpty
                   ? Center(child: Text(t.championSelect.noSearchResults))
                   : ListView.builder(
                       padding: .only(bottom: listBottomPadding),
                       itemCount: listEntries.length,
                       itemBuilder: (_, index) => switch (listEntries[index]) {
-                        NoChampion() => ListTile(
-                          enabled: actionStatus != .submitting,
-                          onTap: _banNoChampion,
-                          title: Text(t.championSelect.none),
+                        NoChampion(:var showDivider) => Column(
+                          mainAxisSize: .min,
+                          children: [
+                            ListTile(
+                              enabled: actionStatus != .submitting,
+                              onTap: _banNoChampion,
+                              title: Text(t.championSelect.none),
+                            ),
+                            if (showDivider) const AppListDivider(endIndent: 0),
+                          ],
                         ),
-                        Section(:final section) => _CatalogSectionHeader(
+                        Section(:var section) => _CatalogSectionHeader(
                           title: switch (section) {
                             .recent => t.championSelect.recent,
                             .favorites => t.championSelect.favorites,
                             .champions => t.championSelect.champions,
+                            .spells => t.championSelect.spellsLabel,
                           },
                         ),
-                        Catalog(:final entry) => ListTile(
+                        Catalog(:var entry) => ListTile(
                           key: ValueKey(entry.id),
                           enabled: entry.isEnabled && actionStatus != .submitting,
                           onTap: () => _select(entry.id),
