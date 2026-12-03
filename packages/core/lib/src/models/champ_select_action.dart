@@ -15,14 +15,14 @@ enum ChampionSelectSummonerSpellSlot { first, second }
 @JsonSerializable()
 class ChampionSelectChampionInput({
   required final int championId,
-  required final ChampionSelectChampionAction action,
+  required final ChampionAction action,
 }) {
   factory fromJson(Map<String, dynamic> json) => _$ChampionSelectChampionInputFromJson(json);
 
   Map<String, dynamic> toJson() => _$ChampionSelectChampionInputToJson(this);
 }
 
-enum ChampionSelectChampionAction { pick, ban }
+enum ChampionAction { pick, ban }
 
 @JsonSerializable()
 class ChangeSummonerSpellInput({

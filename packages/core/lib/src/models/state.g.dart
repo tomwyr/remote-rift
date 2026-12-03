@@ -119,7 +119,7 @@ ChampionSelect _$ChampionSelectFromJson(Map<String, dynamic> json) =>
           ? null
           : Champion.fromJson(json['champion'] as Map<String, dynamic>),
       championAction: $enumDecodeNullable(
-        _$ChampionSelectChampionActionEnumMap,
+        _$ChampionActionEnumMap,
         json['championAction'],
       ),
       unavailableChampionIds: (json['unavailableChampionIds'] as List<dynamic>)
@@ -147,8 +147,7 @@ Map<String, dynamic> _$ChampionSelectToJson(
   'turn': _$ChampionSelectTurnEnumMap[instance.turn],
   'timeLeft': const DurationMillisecondsConverter().toJson(instance.timeLeft),
   'champion': instance.champion?.toJson(),
-  'championAction':
-      _$ChampionSelectChampionActionEnumMap[instance.championAction],
+  'championAction': _$ChampionActionEnumMap[instance.championAction],
   'unavailableChampionIds': instance.unavailableChampionIds,
   'position': _$ChampionSelectPositionEnumMap[instance.position],
   'spell1': instance.spell1?.toJson(),
@@ -172,9 +171,9 @@ const _$ChampionSelectTurnEnumMap = {
   ChampionSelectTurn.enemyPick: 'enemyPick',
 };
 
-const _$ChampionSelectChampionActionEnumMap = {
-  ChampionSelectChampionAction.pick: 'pick',
-  ChampionSelectChampionAction.ban: 'ban',
+const _$ChampionActionEnumMap = {
+  ChampionAction.pick: 'pick',
+  ChampionAction.ban: 'ban',
 };
 
 const _$ChampionSelectPositionEnumMap = {

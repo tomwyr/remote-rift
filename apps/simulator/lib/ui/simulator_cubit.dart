@@ -69,21 +69,6 @@ class SimulatorCubit(final Simulator _simulator) extends Cubit<SimulatorViewStat
     _apply(stage, _simulator.advance);
   }
 
-  @override
-  Future<void> close() async {
-    try {
-      await _startupInFlight;
-      await _subscription?.cancel();
-      await _server?.close();
-    } finally {
-      try {
-        await _simulator.close();
-      } finally {
-        await super.close();
-      }
-    }
-  }
-
   void _start() async {
     if (_startupInFlight != null) return;
     final startup = _startServer();
@@ -129,5 +114,20 @@ class SimulatorCubit(final Simulator _simulator) extends Cubit<SimulatorViewStat
 
   void _publishSession(SimulatorSnapshot session) {
     emit((connection: state.connection, session: session));
+  }
+
+  @override
+  Future<void> close() async {
+    try {
+      await _startupInFlight;
+      await _subscription?.cancel();
+      await _server?.close();
+    } finally {
+      try {
+        await _simulator.close();
+      } finally {
+        await super.close();
+      }
+    }
   }
 }

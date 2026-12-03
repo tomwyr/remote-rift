@@ -10,19 +10,19 @@ ChampionSelectChampionInput _$ChampionSelectChampionInputFromJson(
   Map<String, dynamic> json,
 ) => ChampionSelectChampionInput(
   championId: (json['championId'] as num).toInt(),
-  action: $enumDecode(_$ChampionSelectChampionActionEnumMap, json['action']),
+  action: $enumDecode(_$ChampionActionEnumMap, json['action']),
 );
 
 Map<String, dynamic> _$ChampionSelectChampionInputToJson(
   ChampionSelectChampionInput instance,
 ) => <String, dynamic>{
   'championId': instance.championId,
-  'action': _$ChampionSelectChampionActionEnumMap[instance.action]!,
+  'action': _$ChampionActionEnumMap[instance.action]!,
 };
 
-const _$ChampionSelectChampionActionEnumMap = {
-  ChampionSelectChampionAction.pick: 'pick',
-  ChampionSelectChampionAction.ban: 'ban',
+const _$ChampionActionEnumMap = {
+  ChampionAction.pick: 'pick',
+  ChampionAction.ban: 'ban',
 };
 
 ChangeSummonerSpellInput _$ChangeSummonerSpellInputFromJson(

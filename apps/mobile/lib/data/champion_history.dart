@@ -2,8 +2,6 @@ import 'package:equatable/equatable.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:remote_rift_core/remote_rift_core.dart';
 
-import 'models.dart';
-
 part 'champion_history.g.dart';
 
 @JsonSerializable()
@@ -22,15 +20,14 @@ class ChampionHistory({
 
   Map<String, dynamic> toJson() => _$ChampionHistoryToJson(this);
 
-  List<int> idsFor(ChampionSelectAction action) {
+  List<int> idsFor(ChampionAction action) {
     return switch (action) {
-      .pickChampion => pickIds,
-      .banChampion => banIds,
-      .firstSpell || .secondSpell || .lockIn => const [],
+      .pick => pickIds,
+      .ban => banIds,
     };
   }
 
-  ChampionHistory recording(ChampionSelectChampionAction action, int championId) {
+  ChampionHistory recording(ChampionAction action, int championId) {
     return switch (action) {
       .pick => ChampionHistory(pickIds: [championId, ...pickIds], banIds: banIds),
       .ban => ChampionHistory(pickIds: pickIds, banIds: [championId, ...banIds]),

@@ -139,7 +139,7 @@ class ChampionSelect({
   required final ChampionSelectTurn? turn,
   @DurationMillisecondsConverter() required final Duration timeLeft,
   required final Champion? champion,
-  required final ChampionSelectChampionAction? championAction,
+  required final ChampionAction? championAction,
   required final List<int> unavailableChampionIds,
   required final ChampionSelectPosition? position,
   required final SummonerSpell? spell1,

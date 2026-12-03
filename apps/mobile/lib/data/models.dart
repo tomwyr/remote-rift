@@ -4,16 +4,6 @@ import '../i18n/strings.g.dart';
 
 enum LobbyRolePreferenceSlot { primary, secondary }
 
-enum ChampionSelectAction {
-  pickChampion,
-  banChampion,
-  firstSpell,
-  secondSpell,
-  lockIn;
-
-  bool get allowsNoChampion => this == .banChampion;
-}
-
 extension RemoteRiftErrorStrings on RemoteRiftError {
   String get title => switch (this) {
     .unableToConnect => t.gameError.unableToConnectTitle,

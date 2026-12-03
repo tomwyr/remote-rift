@@ -24,7 +24,7 @@ class ChampionHistoryStore(Directory directory) {
   }
 
   Future<ChampionHistory> record(
-    ChampionSelectChampionAction action,
+    ChampionAction action,
     int championId,
   ) async {
     try {

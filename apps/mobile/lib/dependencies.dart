@@ -13,6 +13,8 @@ import 'data/champion_history_store.dart';
 import 'data/diagnostics_service.dart';
 import 'data/mobile_logger.dart';
 import 'ui/champion_select/champion_select_cubit.dart';
+import 'ui/champion_select/champions/champions_cubit.dart';
+import 'ui/champion_select/spells/spells_cubit.dart';
 import 'ui/connection/connection_cubit.dart';
 import 'ui/diagnostics/diagnostics_cubit.dart';
 import 'ui/game/game_cubit.dart';
@@ -46,9 +48,19 @@ class Dependencies {
     required ChampionSelect championSelect,
   }) => ChampionSelectCubit(
     apiClient: _apiClient,
-    historyStore: _championHistoryStore,
     championSelect: championSelect,
   );
+
+  static ChampionsCubit championsCubit(BuildContext context) {
+    return ChampionsCubit(
+      apiClient: _apiClient,
+      historyStore: _championHistoryStore,
+    );
+  }
+
+  static SpellsCubit spellsCubit(BuildContext context) {
+    return SpellsCubit(apiClient: _apiClient);
+  }
 
   static DiagnosticsCubit diagnosticsCubit(BuildContext context) {
     return DiagnosticsCubit(

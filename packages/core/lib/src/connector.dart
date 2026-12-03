@@ -371,7 +371,7 @@ class RemoteRiftConnector._init({
     final player = session.localPlayer;
     final position = player?.assignedPosition?.toChampionSelectPosition();
     final (championId, championAction) = session.isPlanning
-        ? (player?.preferredChampionId, ChampionSelectChampionAction.pick)
+        ? (player?.preferredChampionId, ChampionAction.pick)
         : (session.localChampionId, session.localChampionAction);
     final actionAvailability = session.toChampionSelectActionAvailability();
 

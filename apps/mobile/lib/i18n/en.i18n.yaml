@@ -22,6 +22,11 @@ gameState:
   actionFailed: "Action not completed"
   actionRecoveryDescription: "Review the current game state, then try again if the action is still available."
 
+picker:
+  search: "Search choices"
+  searchLabel: "Search"
+  noSearchResults: "No matching choices"
+
 championSelect:
   title: "Champion select"
   description: "Review your current champion-select choices."
@@ -40,9 +45,6 @@ championSelect:
   banAction: "Ban champion"
   lockInAction: "Lock In"
   retry: "Retry"
-  search: "Search choices"
-  searchLabel: "Search"
-  noSearchResults: "No matching choices"
   actionFailed: "Couldn't send that action. Try again."
   catalogFailed: "Couldn't load choices. Check your connection and retry."
   catalogFailureTitle: "Choices unavailable"

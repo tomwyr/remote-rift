@@ -104,7 +104,7 @@ extension ChampSelectSessionExtensions on lcu.ChampSelectSession {
     return championId != null && championId > 0 ? championId : null;
   }
 
-  ChampionSelectChampionAction? get localChampionAction {
+  ChampionAction? get localChampionAction {
     return switch (localChampionActionAssignment?.type) {
       .pick => .pick,
       .ban => .ban,

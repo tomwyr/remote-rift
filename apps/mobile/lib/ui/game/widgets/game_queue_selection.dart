@@ -6,6 +6,7 @@ import 'package:remote_rift_utils/remote_rift_utils.dart';
 
 import '../../../data/models.dart';
 import '../../../i18n/strings.g.dart';
+import '../../widgets/app_bottom_sheet.dart';
 import '../../widgets/layout.dart';
 import '../game_cubit.dart';
 
@@ -20,13 +21,13 @@ class const GameQueueSelectionButton({
 
     return TextButton.icon(
       style: TextButton.styleFrom(
-        minimumSize: const .new(0, 40),
+        minimumSize: const Size(0, 40),
         tapTargetSize: .shrinkWrap,
         padding: const .symmetric(horizontal: 10, vertical: 6),
         foregroundColor: colors.navy,
         shape: RoundedRectangleBorder(
           borderRadius: .circular(10),
-          side: .new(color: colors.navy.withValues(alpha: 0.45)),
+          side: BorderSide(color: colors.navy.withValues(alpha: 0.45)),
         ),
       ),
       onPressed: !loading && availableQueues.isNotEmpty
@@ -59,20 +60,11 @@ class const GameQueueSelectionModal({
   static Future<GameQueue?> show(
     BuildContext context, {
     required List<GameQueue> availableQueues,
-  }) {
+  }) async {
     final cubit = context.read<GameCubit>();
 
-    final heightRatio = switch (MediaQuery.orientationOf(context)) {
-      .portrait => 0.7,
-      .landscape => 0.85,
-    };
-    final maxHeight = MediaQuery.sizeOf(context).height * heightRatio;
-
-    return showModalBottomSheet<GameQueue>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      constraints: .new(maxHeight: maxHeight, minWidth: .infinity),
+    return await AppBottomSheet.show<GameQueue>(
+      context,
       builder: (_) => BlocProvider.value(
         value: cubit,
         child: GameQueueSelectionModal(availableQueues: availableQueues),
@@ -81,34 +73,32 @@ class const GameQueueSelectionModal({
   }
 
   void _selectAndPop(BuildContext context, GameQueue queue) {
-    context.read<GameCubit>().createLobby(queueId: queue.id);
+    final cubit = context.read<GameCubit>();
+    cubit.createLobby(queueId: queue.id);
     Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
-    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
+    final sections = _resolveData();
 
-    return SafeArea(
-      top: false,
-      bottom: false,
-      child: ListView(
-        padding: const .fromLTRB(20, 4, 20, 0),
-        children: [
-          const _QueueSelectionHeader(),
-          const SizedBox(height: 12),
-
-          for (var (index, (:title, :queues)) in _resolveData().indexed) ...[
-            if (index > 0) const SizedBox(height: 12),
-            _QueuesSection(
-              title: title,
-              queues: queues,
-              onSelect: (queue) => _selectAndPop(context, queue),
-            ),
+    return AppBottomSheet(
+      title: t.gameQueue.selectionTitle,
+      eyebrow: t.home.gameModeLabel,
+      child: Expanded(
+        child: ListView(
+          padding: .zero,
+          children: [
+            for (var (index, (:title, :queues)) in sections.indexed) ...[
+              if (index > 0) const SizedBox(height: 12),
+              _QueuesSection(
+                title: title,
+                queues: queues,
+                onSelect: (queue) => _selectAndPop(context, queue),
+              ),
+            ],
           ],
-
-          SizedBox(height: bottomPadding),
-        ],
+        ),
       ),
     );
   }
@@ -131,37 +121,10 @@ class const GameQueueSelectionModal({
   }
 }
 
-class const _QueueSelectionHeader() extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const .only(bottom: 14),
-      child: Column(
-        crossAxisAlignment: .start,
-        children: [
-          Text(
-            t.home.gameModeLabel.toUpperCase(),
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: context.remoteRiftTheme.colorScheme.gold,
-              fontWeight: .w800,
-              letterSpacing: 1.2,
-            ),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            t.gameQueue.selectionTitle,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class const _QueuesSection({
   required final String title,
   required final Iterable<GameQueue> queues,
-  required final void Function(GameQueue queueId) onSelect,
+  required final ValueChanged<GameQueue> onSelect,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {

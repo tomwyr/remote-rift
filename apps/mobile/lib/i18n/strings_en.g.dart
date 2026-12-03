@@ -43,6 +43,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	// Translations
 	late final Translations$app$en app = Translations$app$en._(_root);
 	late final Translations$gameState$en gameState = Translations$gameState$en._(_root);
+	late final Translations$picker$en picker = Translations$picker$en._(_root);
 	late final Translations$championSelect$en championSelect = Translations$championSelect$en._(_root);
 	late final Translations$lobbyRolePreferences$en lobbyRolePreferences = Translations$lobbyRolePreferences$en._(_root);
 	late final Translations$gameError$en gameError = Translations$gameError$en._(_root);
@@ -131,6 +132,24 @@ class Translations$gameState$en {
 	String get actionRecoveryDescription => 'Review the current game state, then try again if the action is still available.';
 }
 
+// Path: picker
+class Translations$picker$en {
+	Translations$picker$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Search choices'
+	String get search => 'Search choices';
+
+	/// en: 'Search'
+	String get searchLabel => 'Search';
+
+	/// en: 'No matching choices'
+	String get noSearchResults => 'No matching choices';
+}
+
 // Path: championSelect
 class Translations$championSelect$en {
 	Translations$championSelect$en._(this._root);
@@ -189,15 +208,6 @@ class Translations$championSelect$en {
 
 	/// en: 'Retry'
 	String get retry => 'Retry';
-
-	/// en: 'Search choices'
-	String get search => 'Search choices';
-
-	/// en: 'Search'
-	String get searchLabel => 'Search';
-
-	/// en: 'No matching choices'
-	String get noSearchResults => 'No matching choices';
 
 	/// en: 'Couldn't send that action. Try again.'
 	String get actionFailed => 'Couldn\'t send that action. Try again.';
@@ -634,6 +644,9 @@ extension on Translations {
 			'gameState.unknownDescription' => 'The game is running, but its current state cannot be identified. Restart the League Client and Remote Rift Desktop, or join manually this time.',
 			'gameState.actionFailed' => 'Action not completed',
 			'gameState.actionRecoveryDescription' => 'Review the current game state, then try again if the action is still available.',
+			'picker.search' => 'Search choices',
+			'picker.searchLabel' => 'Search',
+			'picker.noSearchResults' => 'No matching choices',
 			'championSelect.title' => 'Champion select',
 			'championSelect.description' => 'Review your current champion-select choices.',
 			'championSelect.pickTitle' => 'Choose champion',
@@ -651,9 +664,6 @@ extension on Translations {
 			'championSelect.banAction' => 'Ban champion',
 			'championSelect.lockInAction' => 'Lock In',
 			'championSelect.retry' => 'Retry',
-			'championSelect.search' => 'Search choices',
-			'championSelect.searchLabel' => 'Search',
-			'championSelect.noSearchResults' => 'No matching choices',
 			'championSelect.actionFailed' => 'Couldn\'t send that action. Try again.',
 			'championSelect.catalogFailed' => 'Couldn\'t load choices. Check your connection and retry.',
 			'championSelect.catalogFailureTitle' => 'Choices unavailable',
