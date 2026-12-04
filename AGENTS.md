@@ -21,6 +21,10 @@
 
 - Share a visual primitive within an app once it has two established uses; move identical widgets used
   by multiple apps into a shared package.
+- Keep shared widgets focused on common presentation and interaction. Resolve action-specific policy
+  in feature widgets and map feature models to shared UI inputs at the presentation boundary; sharing
+  a widget does not require shared model hierarchies or state lifecycles.
+- Group localization keys by the component or feature that owns their meaning.
 
 ## Model boundaries
 
@@ -78,19 +82,24 @@
 - Give states value equality; every `Equatable.props` value, including nested models and collection elements, must have stable value equality.
 - Include every property that can change an emitted state's consumer-visible result in its equality.
 - When every state needs an initial snapshot, provide it at construction; load asynchronously from the owning lifecycle, not cubit creation.
+- Let each page or feature provide its own cubit through its established builder/provider convention.
 - Keep displayed feature data in feature state; avoid drilling parallel snapshots through descendants that can select feature state.
 - Keep asynchronous action progress and recoverable failure in state; widgets must not catch cubit action failures or duplicate action flags.
 - Expose Cubit commands called by widgets as `void`; keep their asynchronous work and resulting state
   transitions inside the Cubit rather than returning futures to the UI.
 - Keep platform UI interactions, such as native file selection, at the widget boundary. Cubits accept
   the selected input, perform feature validation and persistence, and emit recoverable typed failures.
-- For actions sharing a finite lifecycle, use an action-to-status map with one status per action instead of separate pending and failure collections; omitted entries are neutral.
+- For a fixed set of actions, use an explicit value-equal status wrapper with named properties and
+  generated `CopyWith`.
+- Name state variants relative to each top-level cubit's state hierarchy, following the established
+  `Initial`, `Loading`, `Failed`, and `Data` convention where applicable.
 - A sealed state base may provide a finite status valid for every variant; data-bearing variants override it with resolved status so widgets need not extract subtypes.
 - Put capabilities derived from emitted state, such as retryability after failure, on the applicable variant; widgets consume them, while cubits expose commands rather than accepting state solely to answer them.
 - When actions can race a state stream, retain the initiating snapshot revision and discard completions after a newer snapshot arrives; never overwrite current state with stale completion.
 - Model transient UI effects separately from persistent state with typed events; widgets consume them at their UI boundary rather than deriving effects from transitions.
 - For a modal route requiring an existing bloc, re-expose it with `BlocProvider.value`; do not create feature cubits solely for access in a new route context.
 - Extract a self-contained sheet or substantial state branch into a meaningful widget that owns local UI state and resolves context dependencies instead of receiving forwarded callbacks or blocs.
+- Name extracted widgets for the UI they build rather than the state variant that supplies their data.
 - Use modal-route constraints for sheet bounds and `SafeArea` for system insets; do not manually recompute viewport height or safe-area padding unless required interaction behavior cannot use them.
 - Use `context.select` for narrow dependencies and `context.watch` for complete state; do not add builders solely to read bloc state.
 - Resolve `context.select`, `context.watch`, and `context.read` before constructing widget subtrees; do not nest them in constructor arguments, and extract meaningful state branches when that keeps dependencies with presentation.
@@ -108,6 +117,8 @@
 - In primary constructors, use `final` field parameters only when values are used after construction; keep values used only for initialization as ordinary parameters.
 - Use primary constructors to assign fields and validate inputs. Use a factory for setup that
   derives the initial state.
+- Name transformation factories for the operation they perform, such as `.sorted`; reserve conversion
+  names such as `.from` for resolving model properties from other inputs.
 - Use private properties only when they protect an invariant or hide an implementation detail.
 - Use public constructors for simple data holders. Make a constructor private only when callers
   must use a specific creation path to enforce an invariant.
@@ -124,7 +135,9 @@
 - Put reusable collection operations in shared extensions on their natural receiver types.
 - Keep the steps in longer methods at a consistent level of detail. Extract self-contained
   low-level work such as parsing bytes so the calling method shows the order of operations.
-- Separate self-contained phases of long methods with blank lines; extract helpers only for meaningful operations, not parameter forwarding.
+- Separate self-contained phases of long methods with blank lines. Keep cohesive steps together,
+  such as loading and publishing a result or deriving and emitting an updated state; extract helpers
+  only for meaningful operations, not parameter forwarding.
 - Let scope helpers create and clean up temporary resources before passing them to callbacks; keep resource operations at callers when that clarifies sequence.
 - Keep consecutive important asynchronous effects explicit at call sites; do not hide persistence inside a fetching helper.
 - In async contexts, await futures instead of returning them directly.
@@ -133,9 +146,13 @@
 - Do not nest an async method call inside another call; await it into a named local first.
 - Keep serialization models with related package models, prefer generated serializers, and preserve serialized names unless intentionally changing the schema.
 - In `build` methods, group resolved locals and separate them from the returned widget tree with a blank line.
+- Keep readable styling, text fallbacks, and simple callbacks inline in widget construction. The
+  separation of resolved data from widgets does not require extracting individual widget properties.
 - Define const constructors only for widgets; do not require const call sites for ordinary models, but use const where language or framework semantics require it, such as annotation metadata.
-- Resolve non-simple constructor arguments before construction; keep final property assignments simple, including asynchronous values and method calls.
-- Order model members as declared properties, adjacent `fromJson`/`toJson` APIs, then equality or derived members such as `props`.
+- Resolve non-trivial data transformations and asynchronous inputs before constructing models or
+  records. Keep ordinary widget construction and inherent styling nested where readable.
+- Order model members as declared properties, adjacent `fromJson`/`toJson` APIs, then derived members
+  and methods. Place `Equatable.props` last in each class.
 - Use `=>` only where comparable declarations use expression bodies, and only for simple
   redirections, one straightforward condition, or a single switch expression.
 - Use a conditional expression when returning one of two simple values.
@@ -159,15 +176,20 @@
 - Use positional parameters for unambiguous private method inputs; use named parameters when they clarify the call site.
 - Do not create separate types solely for identical shape and behavior; keep distinct domain concepts separate even when their current fields match.
 - When a UI list displays distinct widget variants, model its rows as sealed entry types, resolve them before rendering, then switch on the row type in the list builder.
+- Pass each complete sealed entry subtype to its corresponding renderer widget and use a consistent
+  naming pattern for those widgets.
 - Name subclasses relative to their shared base; do not repeat the base type's context in every subclass name.
-- Keep private and local names concise when the scope supplies the context. Name a transformed
+- Keep private and local names concise when the scope supplies the context, such as `cubit` and
+  `state`; qualify cubit variables when multiple cubits coexist in the same scope. Name a transformed
   result for what the transformation produced.
 - Prefer positional record results when result positions are unambiguous at the call site.
 - Omit trailing commas when an invocation fits cleanly on one line.
 - Order top-level types from the main abstraction to its supporting types. Place private top-level
-  declarations below public ones.
+  declarations below public ones, except that a `StatefulWidget` and its `State` class stay adjacent.
 - Place getters before methods. Within each group, put public members first and order private
-  methods by call flow, with helpers after their callers.
+  methods by call flow, with helpers after their callers; the exceptions are `Equatable.props` and
+  Cubit `close()`, which go last. Keep event controllers adjacent to their stream getters, separated
+  from other members by blank lines.
 - Remove unused public APIs rather than retaining speculative entry points.
 - Put localized enum display values in named shared presentation extensions, not widget-local extensions.
 - Do not add `// ignore` directives; make unambiguous fixes or ask when intent is unclear.
