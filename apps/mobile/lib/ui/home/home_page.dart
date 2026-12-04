@@ -21,7 +21,7 @@ class const HomePage({super.key}) extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<ConnectionCubit>().state;
+    final titleStyle = Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: .w600);
 
     return Scaffold(
       appBar: AppBar(
@@ -30,11 +30,16 @@ class const HomePage({super.key}) extends StatelessWidget {
           padding: context.remoteRiftTheme.appBarLeadingPadding,
           child: Image.asset(Assets.logo),
         ),
-        title: Text(t.app.title, style: Theme.of(context).textTheme.titleLarge),
-        actions: [
-          _ConnectionStatusIcon(state: state),
-          const _SettingsButton(),
-        ],
+        title: Column(
+          mainAxisSize: .min,
+          crossAxisAlignment: .start,
+          spacing: 2,
+          children: [
+            Text(t.app.title, style: titleStyle, maxLines: 1, overflow: .ellipsis),
+            const _ConnectionStatus(),
+          ],
+        ),
+        actions: const [_SettingsButton()],
       ),
       body: SafeArea(
         top: false,
@@ -57,27 +62,32 @@ class const _SettingsButton() extends StatelessWidget {
   }
 }
 
-class const _ConnectionStatusIcon({
-  required final ConnectionState state,
-}) extends StatelessWidget {
+class const _ConnectionStatus() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final state = context.watch<ConnectionCubit>().state;
     final colors = context.remoteRiftTheme.colorScheme;
     final isConnected = state is Connected;
     final label = state.statusLabel;
 
-    return Padding(
-      padding: const .only(right: 20),
-      child: Tooltip(
-        message: label,
-        child: Semantics(
-          label: label,
-          child: Icon(
-            isConnected ? Icons.wifi_rounded : Icons.wifi_off_rounded,
-            color: isConnected ? colors.ready : colors.gold,
+    return Row(
+      mainAxisSize: .min,
+      spacing: 6,
+      children: [
+        Icon(
+          isConnected ? Icons.wifi_rounded : Icons.wifi_off_rounded,
+          color: isConnected ? colors.ready : colors.gold,
+          size: 16,
+        ),
+        Flexible(
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall,
+            maxLines: 1,
+            overflow: .ellipsis,
           ),
         ),
-      ),
+      ],
     );
   }
 }

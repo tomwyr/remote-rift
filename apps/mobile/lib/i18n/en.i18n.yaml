@@ -110,9 +110,9 @@ gameQueue:
     other: "Other"
 
 connection:
-  statusReady: "Local link ready"
-  statusConnecting: "Connecting"
-  statusCheck: "Check connection"
+  statusReady: "Connected"
+  statusConnecting: "Connecting…"
+  statusUnavailable: "Unavailable"
   connectingTitle: "Connecting..."
   connectingDescription: "Looking for Remote Rift Desktop on your local network."
   loadingTitle: "Checking game state..."

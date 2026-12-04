@@ -51,7 +51,7 @@ extension ConnectionStateStrings on ConnectionState {
   String get statusLabel => switch (this) {
     Connected() => t.connection.statusReady,
     Connecting() || Initial() => t.connection.statusConnecting,
-    _ => t.connection.statusCheck,
+    _ => t.connection.statusUnavailable,
   };
 }
 

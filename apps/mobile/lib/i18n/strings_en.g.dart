@@ -339,14 +339,14 @@ class Translations$connection$en {
 
 	// Translations
 
-	/// en: 'Local link ready'
-	String get statusReady => 'Local link ready';
+	/// en: 'Connected'
+	String get statusReady => 'Connected';
 
-	/// en: 'Connecting'
-	String get statusConnecting => 'Connecting';
+	/// en: 'Connecting…'
+	String get statusConnecting => 'Connecting…';
 
-	/// en: 'Check connection'
-	String get statusCheck => 'Check connection';
+	/// en: 'Unavailable'
+	String get statusUnavailable => 'Unavailable';
 
 	/// en: 'Connecting...'
 	String get connectingTitle => 'Connecting...';
@@ -717,9 +717,9 @@ extension on Translations {
 			'gameQueue.groupLabel.aram' => 'ARAM',
 			'gameQueue.groupLabel.alternative' => 'Alternative',
 			'gameQueue.groupLabel.other' => 'Other',
-			'connection.statusReady' => 'Local link ready',
-			'connection.statusConnecting' => 'Connecting',
-			'connection.statusCheck' => 'Check connection',
+			'connection.statusReady' => 'Connected',
+			'connection.statusConnecting' => 'Connecting…',
+			'connection.statusUnavailable' => 'Unavailable',
 			'connection.connectingTitle' => 'Connecting...',
 			'connection.connectingDescription' => 'Looking for Remote Rift Desktop on your local network.',
 			'connection.loadingTitle' => 'Checking game state...',
