@@ -106,8 +106,7 @@ class RemoteRiftApiClient.withClients({
   }
 
   Future<ChampionSelectCatalog> getChampSelectCatalog() async {
-    final url = '${await _httpBaseUrl}/champ-select/catalog';
-    final response = await _get(.parse(url));
+    final response = await _get('/champ-select/catalog');
     return .fromJson(jsonDecode(response.body));
   }
 
@@ -160,8 +159,9 @@ class RemoteRiftApiClient.withClients({
     recordCompletion(null);
   }
 
-  Future<Response> _get(Uri url) async {
-    return _request(() => _httpClient.get(url));
+  Future<Response> _get(String route) async {
+    final url = Uri.parse('${await _httpBaseUrl}$route');
+    return await _request(() => _httpClient.get(url));
   }
 
   Future<Response> _request(Future<Response> Function() request) async {
