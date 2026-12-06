@@ -141,8 +141,23 @@ extension ChampionSelectDiagnostics on AppLogger {
     _recordConnectorOperation('/champ-select/spell', error);
   }
 
-  void selectRuneSetCompleted(Object? error) {
-    _recordConnectorOperation('/champ-select/rune-set', error);
+  void runeSetCatalogCompleted(RuneSetCatalog catalog) {
+    _recordConnectorOperation(
+      '/champ-select/rune-sets',
+      null,
+      details: {
+        'savedCount': catalog.saved.length,
+        'recommendedCount': catalog.recommended.length,
+      },
+    );
+  }
+
+  void runeSetCatalogFailed(Object error) {
+    _recordConnectorOperation('/champ-select/rune-sets', error);
+  }
+
+  void selectRuneSetCompleted(RuneSetSelectionType type, Object? error) {
+    _recordConnectorOperation('/champ-select/rune-set', error, action: type.name);
   }
 
   void lockInChampionCompleted(Object? error) {
@@ -155,6 +170,7 @@ extension on AppLogger {
     String operation,
     Object? error, {
     String? action,
+    Map<String, Object>? details,
   }) {
     _recordOutcome(
       'connector.operation.completed',
@@ -163,6 +179,7 @@ extension on AppLogger {
         'operation': operation,
         if (action != null) 'action': action,
         if (error case ApiRequestError(:var statusCode)) 'statusCode': statusCode,
+        ...?details,
       },
     );
   }

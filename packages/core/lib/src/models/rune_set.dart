@@ -53,6 +53,8 @@ class RuneSetOption({
 }
 
 sealed class RuneSetSelection() extends Equatable {
+  RuneSetSelectionType get type;
+
   factory fromJson(Map<String, dynamic> json) {
     return switch (json['type']) {
       'saved' => SavedRuneSetSelection.fromJson(json),
@@ -66,6 +68,7 @@ sealed class RuneSetSelection() extends Equatable {
 
 @JsonSerializable()
 class SavedRuneSetSelection(final int pageId) extends RuneSetSelection {
+  @override
   @JsonKey(includeToJson: true)
   final RuneSetSelectionType type = .saved;
 
@@ -87,6 +90,7 @@ class RecommendedRuneSetSelection({
   required final int secondaryStyleId,
   required final List<int> perkIds,
 }) extends RuneSetSelection {
+  @override
   @JsonKey(includeToJson: true)
   final RuneSetSelectionType type = .recommended;
 

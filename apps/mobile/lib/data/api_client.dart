@@ -112,15 +112,23 @@ class RemoteRiftApiClient.withClients({
   }
 
   Future<RuneSetCatalog> getRuneSets() async {
-    final url = '${await _httpBaseUrl}/champ-select/rune-sets';
-    final response = await _get(.parse(url));
-    return .fromJson(jsonDecode(response.body));
+    final RuneSetCatalog catalog;
+    try {
+      final url = '${await _httpBaseUrl}/champ-select/rune-sets';
+      final response = await _get(.parse(url));
+      catalog = .fromJson(jsonDecode(response.body));
+    } catch (error) {
+      _logger.runeSetCatalogFailed(error);
+      rethrow;
+    }
+    _logger.runeSetCatalogCompleted(catalog);
+    return catalog;
   }
 
   Future<void> selectRuneSet(RuneSetSelection selection) async {
     await _post(
       '/champ-select/rune-set',
-      _logger.selectRuneSetCompleted,
+      (error) => _logger.selectRuneSetCompleted(selection.type, error),
       body: jsonEncode(selection.toJson()),
     );
   }
