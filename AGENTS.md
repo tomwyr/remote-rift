@@ -57,6 +57,8 @@
 - Keep transport code independent of consuming apps and their call sites. Keep endpoint-specific
   encodings with the endpoint's transport code and out of shared transport models.
 - Put product-facing naming, normalization, and derived state in application models and mappers.
+- Add value checks and normalization only when supported by the protocol, observed data, or an
+  explicit application invariant.
 - Use enums for finite protocol values and configure JSON casing with `@JsonEnum(fieldRename:)`; do not add redundant `@JsonValue` annotations or `alwaysCreate`.
 - Let generated serializers encode and decode protocol enums; do not manually map JSON strings or serialize enum names.
 - Require fields unless absence is meaningful and expected; nullable fields represent genuinely unknown or unavailable data.
@@ -96,6 +98,9 @@
 - Throw typed feature domain/state errors from orchestration; do not use generic argument errors for invalid external or current-state conditions.
 - Keep equivalent client operations consistent in request encoding, headers, and error handling; add HTTP-status translation or protocol metadata only when endpoint-specific.
 - Keep feature-specific guards at feature boundaries; do not alter shared action-helper behavior, including concurrency semantics, without a shared requirement.
+- Carry forward data fetched in an earlier step when its source, freshness, and fields meet the
+  next operation's requirements. Fetch again when the next operation needs updated values, an
+  authoritative check, or additional fields.
 - Own mutable runtime configuration at the shared connection boundary. Callers depend on connection
   operations, not on a mutable configuration object.
 - Persist feature configuration through typed JSON-serializable stores. Keep file-storage mechanics in
@@ -113,6 +118,8 @@
 - Let each page or feature provide its own cubit through its established builder/provider convention.
 - Keep displayed feature data in feature state; avoid drilling parallel snapshots through descendants that can select feature state.
 - Keep asynchronous action progress and recoverable failure in state; widgets must not catch cubit action failures or duplicate action flags.
+- Follow comparable features for loading, empty states, errors, and retries. Add a separate state or
+  control when the feature requires different behavior.
 - Expose Cubit commands called by widgets as `void`; keep their asynchronous work and resulting state
   transitions inside the Cubit rather than returning futures to the UI.
 - Keep platform UI interactions, such as native file selection, at the widget boundary. Cubits accept
@@ -125,6 +132,9 @@
 - Put capabilities derived from emitted state, such as retryability after failure, on the applicable variant; widgets consume them, while cubits expose commands rather than accepting state solely to answer them.
 - When actions can race a state stream, retain the initiating snapshot revision and discard completions after a newer snapshot arrives; never overwrite current state with stale completion.
 - Model transient UI effects separately from persistent state with typed events; widgets consume them at their UI boundary rather than deriving effects from transitions.
+- Keep Cubit `close()` focused on resource teardown.
+- Keep displayed data available until the view has finished rendering it. Before applying a
+  delayed UI effect, check that its intended destination still owns the interaction.
 - For a modal route requiring an existing bloc, re-expose it with `BlocProvider.value`; do not create feature cubits solely for access in a new route context.
 - Extract a self-contained sheet or substantial state branch into a meaningful widget that owns local UI state and resolves context dependencies instead of receiving forwarded callbacks or blocs.
 - Name extracted widgets for the UI they build rather than the state variant that supplies their data.
