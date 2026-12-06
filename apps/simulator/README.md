@@ -20,8 +20,8 @@ single shared codebase.
 
 - **Server** - Serves the League Client API over authenticated HTTPS on
   localhost and writes the simulator's lockfile.
-- **Simulation** - Manages the lobby, gameflow, timers, and offline champion
-  and spell catalogs.
+- **Simulation** - Manages the lobby, gameflow, timers, and offline champion,
+  summoner spell, and rune set catalogs.
 - **UI** - Uses widgets and a cubit to display session state and provide
   scenario controls.
 
@@ -46,6 +46,12 @@ single shared codebase.
 3. Create a lobby and start matchmaking. Drive the session from the
    simulator, [Remote Rift Mobile](../mobile/README.md#usage), or
    [Desktop's MCP integration](../desktop/README.md#ai-integrations).
+
+During champion select, open **Runes** in Mobile to choose a saved page. Hover
+or pick a champion in Draft, or enter ARAM with an assigned champion, to see
+recommendations from the offline catalog. Applying another recommendation
+reuses the temporary page. Each simulated champion select starts with the
+default saved page.
 
 To reconnect Desktop to the real League Client, select **Reset to default** in
 its lockfile settings.

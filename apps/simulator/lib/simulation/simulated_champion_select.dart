@@ -21,6 +21,12 @@ class SimulatedChampionSelect(SimulatorQueue queue, LobbyPositionPreferences pre
   var _intendedChampionId = 0;
   var _spell1Id = 4;
   var _spell2Id = queue.isDraft ? 14 : 32;
+  var _currentPerkPage = savedPerkPages.first;
+  PerkPage? _temporaryPerkPage;
+
+  List<PerkPage> get perkPages => [...savedPerkPages, ?_temporaryPerkPage];
+
+  PerkPage get currentPerkPage => _currentPerkPage;
 
   ChampSelectSession session(SimulatorStage stage, Duration remaining) {
     return ChampSelectSession(
@@ -89,6 +95,42 @@ class SimulatedChampionSelect(SimulatorQueue queue, LobbyPositionPreferences pre
     return true;
   }
 
+  bool selectPerkPage(int id) {
+    final page = savedPerkPages.where((page) => page.id == id).firstOrNull;
+    if (page == null) return false;
+
+    _currentPerkPage = page;
+    return true;
+  }
+
+  bool applyRecommendedPerkPage(SimulatorStage stage, TemporaryPerkPage page) {
+    final championId = _selectedChampionId(stage);
+    if (championId != page.recommendationChampionId) return false;
+
+    final selectedPerkIds = page.selectedPerkIds;
+    final matchesRecommendation = recommendedPerkPages(championId).any(
+      (recommendation) =>
+          recommendation.recommendationId == page.runeRecommendationId &&
+          recommendation.primaryPerkStyleId == page.primaryStyleId &&
+          recommendation.secondaryPerkStyleId == page.subStyleId &&
+          recommendation.perks.length == selectedPerkIds.length &&
+          recommendation.perks.indexed.every((entry) => selectedPerkIds[entry.$1] == entry.$2.id),
+    );
+    if (!matchesRecommendation) return false;
+
+    final temporaryPage = PerkPage(
+      id: 3,
+      name: page.name,
+      isTemporary: true,
+      isEditable: false,
+      runeRecommendationId: page.runeRecommendationId,
+      recommendationChampionId: championId,
+    );
+    _temporaryPerkPage = temporaryPage;
+    _currentPerkPage = temporaryPage;
+    return true;
+  }
+
   void completeTurn(SimulatorStage stage) {
     final action = _actionsByStage[stage];
     if (action == null || action.completed) return;
@@ -102,6 +144,14 @@ class SimulatedChampionSelect(SimulatorQueue queue, LobbyPositionPreferences pre
       }
     }
     action.completed = true;
+  }
+
+  int _selectedChampionId(SimulatorStage stage) {
+    final pick = _actionsByStage[SimulatorStage.localPick];
+    if (pick != null && pick.championId > 0 && (stage == .localPick || pick.completed)) {
+      return pick.championId;
+    }
+    return _intendedChampionId;
   }
 
   bool _isAvailable(int id) {

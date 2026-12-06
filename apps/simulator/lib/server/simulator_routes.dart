@@ -39,7 +39,13 @@ class SimulatorRoutes(final Simulator _simulator, final String _authorization) {
       ..get(LcuRoutes.championGrid, (_) => _json(champions))
       ..get(LcuRoutes.summonerSpells, (_) => _json(spells))
       ..patch('${LcuRoutes.championSelectActions}/<id>', _updateChampionAction)
-      ..patch(LcuRoutes.championSelectLocalSelection, _updateChampionSelection);
+      ..patch(LcuRoutes.championSelectLocalSelection, _updateChampionSelection)
+      ..get(LcuRoutes.perkPages, (_) => _json(_simulator.perkPages))
+      ..post(LcuRoutes.perkPages, _applyRecommendedPerkPage)
+      ..get(LcuRoutes.currentPerkPage, (_) => _json(_simulator.currentPerkPage))
+      ..put(LcuRoutes.currentPerkPage, _selectPerkPage)
+      ..get(LcuRoutes.recommendedPagesPosition, _recommendedPagesPosition)
+      ..get(LcuRoutes.recommendedPages, _recommendedPages);
 
     return (request) async {
       if (request.headers[HttpHeaders.authorizationHeader] != _authorization) {
@@ -110,9 +116,39 @@ class SimulatorRoutes(final Simulator _simulator, final String _authorization) {
     );
   }
 
-  Future<Response> _performWithJson<T>(
+  Future<Response> _selectPerkPage(Request request) async {
+    return await _performWithJson(request, (int id) => id, _simulator.selectPerkPage);
+  }
+
+  Future<Response> _applyRecommendedPerkPage(Request request) async {
+    return await _performWithJson(request, (Map<String, dynamic> json) {
+      if (json['isTemporary'] != true) throw SimulatorRequestError.invalidInput;
+      return TemporaryPerkPage.fromJson(json);
+    }, _simulator.applyRecommendedPerkPage);
+  }
+
+  Response _recommendedPagesPosition(Request request, String id) {
+    if (!championNamesById.containsKey(int.tryParse(id))) return Response.badRequest();
+    // Let the client fall back to the assigned role in Draft and to NONE in ARAM.
+    return _json(RuneRecommendationPosition.none.toJson());
+  }
+
+  Response _recommendedPages(Request request, String id, String position, String mapId) {
+    final championId = int.tryParse(id);
+    final map = int.tryParse(mapId);
+    if (championId == null ||
+        map == null ||
+        map != _simulator.gameflowSession?.map?.id ||
+        !RuneRecommendationPosition.values.any((value) => value.toJson() == position)) {
+      return Response.badRequest();
+    }
+
+    return _json(recommendedPerkPages(championId));
+  }
+
+  Future<Response> _performWithJson<T, Json>(
     Request request,
-    T Function(Map<String, dynamic>) decode,
+    T Function(Json) decode,
     void Function(T) action,
   ) async {
     // A new stage can reuse the same phase and action IDs as an earlier stage.
@@ -124,11 +160,11 @@ class SimulatorRoutes(final Simulator _simulator, final String _authorization) {
     return _perform(() => action(input));
   }
 
-  Future<T> _readJson<T>(Request request, T Function(Map<String, dynamic>) decode) async {
+  Future<T> _readJson<T, Json>(Request request, T Function(Json) decode) async {
     try {
       final body = await request.readAsString();
       final json = jsonDecode(body);
-      if (json is! Map<String, dynamic>) throw SimulatorRequestError.invalidInput;
+      if (json is! Json) throw SimulatorRequestError.invalidInput;
       return decode(json);
     } catch (error) {
       if (error case FormatException() || TypeError() || ArgumentError()) {

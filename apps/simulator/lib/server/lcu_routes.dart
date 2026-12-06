@@ -19,4 +19,11 @@ class LcuRoutes {
   static const championSelectLocalSelection = '$championSelectSession/my-selection';
   static const championGrid = '$_championSelect/all-grid-champions';
   static const summonerSpells = '/lol-game-data/assets/v1/summoner-spells.json';
+
+  static const _perks = '/lol-perks/v1';
+  static const perkPages = '$_perks/pages';
+  static const currentPerkPage = '$_perks/currentpage';
+  static const recommendedPagesPosition = '$_perks/recommended-pages-position/champion/<id>';
+  static const recommendedPages =
+      '$_perks/recommended-pages/champion/<id>/position/<position>/map/<mapId>';
 }

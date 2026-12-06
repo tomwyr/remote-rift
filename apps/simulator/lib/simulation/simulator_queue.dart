@@ -5,6 +5,7 @@ enum SimulatorQueue({
   required final String name,
   required final String gameMode,
   required final String modeGroup,
+  required final int mapId,
   required final bool isDraft,
 }) {
   draft(
@@ -12,6 +13,7 @@ enum SimulatorQueue({
     name: 'Normal Draft Pick',
     gameMode: 'CLASSIC',
     modeGroup: GameSelectModeGroup.summonersRift,
+    mapId: 11,
     isDraft: true,
   ),
   aram(
@@ -19,6 +21,7 @@ enum SimulatorQueue({
     name: 'ARAM',
     gameMode: 'ARAM',
     modeGroup: GameSelectModeGroup.aram,
+    mapId: 12,
     isDraft: false,
   ),
 }

@@ -144,7 +144,7 @@ class const _OptionEntry<T>({
                 if (secondaryLabel != null)
                   TextSpan(
                     text: '  $secondaryLabel',
-                    style: theme.textTheme.labelLarge?.copyWith(color: secondaryColor),
+                    style: TextStyle(color: secondaryColor),
                   ),
               ],
             ),

@@ -46,7 +46,10 @@ class Simulator {
     if (queue == null) return null;
 
     final gameflowQueue = queue.toLcuGameflowQueue();
-    return GameflowSession(gameData: GameflowGameData(queue: gameflowQueue));
+    return GameflowSession(
+      gameData: GameflowGameData(queue: gameflowQueue),
+      map: GameflowMap(id: queue.mapId),
+    );
   }
 
   LobbyDetails? get lobby {
@@ -93,6 +96,16 @@ class Simulator {
   ChampSelectSession get championSelectSession {
     final (championSelect, timeLeft) = _activeChampionSelect();
     return championSelect.session(_stage, timeLeft);
+  }
+
+  List<PerkPage> get perkPages {
+    final (championSelect, _) = _activeChampionSelect();
+    return championSelect.perkPages;
+  }
+
+  PerkPage get currentPerkPage {
+    final (championSelect, _) = _activeChampionSelect();
+    return championSelect.currentPerkPage;
   }
 
   Duration? get _timeLeft {
@@ -197,6 +210,20 @@ class Simulator {
     }
   }
 
+  void selectPerkPage(int id) {
+    final championSelect = _requireRuneSelection();
+    if (!championSelect.selectPerkPage(id)) {
+      throw SimulatorRequestError.invalidInput;
+    }
+  }
+
+  void applyRecommendedPerkPage(TemporaryPerkPage page) {
+    final championSelect = _requireRuneSelection();
+    if (!championSelect.applyRecommendedPerkPage(_stage, page)) {
+      throw SimulatorRequestError.invalidInput;
+    }
+  }
+
   void advance() {
     switch (_stage) {
       case .home || .lobby:
@@ -264,6 +291,12 @@ class Simulator {
       return (championSelect, timeLeft);
     }
     throw SimulatorRequestError.invalidState;
+  }
+
+  SimulatedChampionSelect _requireRuneSelection() {
+    final (championSelect, timeLeft) = _activeChampionSelect();
+    if (timeLeft == Duration.zero) throw SimulatorRequestError.invalidState;
+    return championSelect;
   }
 
   void _enter(SimulatorStage stage) {
