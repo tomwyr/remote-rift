@@ -144,8 +144,11 @@ class Translations$runes$en {
 	/// en: 'Runes'
 	String get label => 'Runes';
 
-	/// en: 'Choose rune set'
-	String get pickerTitle => 'Choose rune set';
+	/// en: 'Choose runes'
+	String get pickerTitle => 'Choose runes';
+
+	/// en: 'Select a rune set to use in this match.'
+	String get pickerGuidance => 'Select a rune set to use in this match.';
 
 	/// en: 'Recommended'
 	String get recommended => 'Recommended';
@@ -641,7 +644,8 @@ extension on Translations {
 			'gameState.actionFailed' => 'Action not completed',
 			'gameState.actionRecoveryDescription' => 'Review the current game state, then try again if the action is still available.',
 			'runes.label' => 'Runes',
-			'runes.pickerTitle' => 'Choose rune set',
+			'runes.pickerTitle' => 'Choose runes',
+			'runes.pickerGuidance' => 'Select a rune set to use in this match.',
 			'runes.recommended' => 'Recommended',
 			'runes.saved' => 'Saved',
 			'picker.search' => 'Search choices',

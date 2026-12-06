@@ -448,16 +448,12 @@ class RemoteRiftConnector._init({
     if (championId == null) return [];
 
     try {
-      final (gameflow, recommendedPosition) = await (
-        _lcuApi.getGameflowSession(),
-        _lcuApi.getRecommendedPagesPosition(championId),
-      ).waitUnwrapped;
+      final gameflow = await _lcuApi.getGameflowSession();
       final mapId = gameflow.map?.id;
-      final position = recommendedPosition ?? session.localPlayer?.assignedPosition;
-      if (mapId == null || position == null) {
-        return [];
-      }
+      if (mapId == null) return [];
 
+      final recommendedPosition = await _lcuApi.getRecommendedPagesPosition(championId);
+      final position = _resolveRunePosition(recommendedPosition, session);
       final pages = await _lcuApi.getRecommendedPerkPages(
         championId: championId,
         mapId: mapId,
@@ -468,6 +464,17 @@ class RemoteRiftConnector._init({
       // Saved pages are available even if the recommendation endpoints fail.
       return [];
     }
+  }
+
+  lcu.RuneRecommendationPosition _resolveRunePosition(
+    lcu.RuneRecommendationPosition? recommendedPosition,
+    lcu.ChampSelectSession session,
+  ) {
+    if (recommendedPosition != null && recommendedPosition != .none) {
+      return recommendedPosition;
+    }
+    final assignedPosition = session.localPlayer?.assignedPosition;
+    return assignedPosition?.toRuneRecommendationPosition() ?? .none;
   }
 
   Future<void> _applyRuneRecommendation(

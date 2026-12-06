@@ -44,12 +44,14 @@ RuneSetOption _$RuneSetOptionFromJson(Map<String, dynamic> json) =>
       selection: RuneSetSelection.fromJson(
         json['selection'] as Map<String, dynamic>,
       ),
+      secondaryPathName: json['secondaryPathName'] as String?,
     );
 
 Map<String, dynamic> _$RuneSetOptionToJson(RuneSetOption instance) =>
     <String, dynamic>{
       'name': instance.name,
       'selection': instance.selection.toJson(),
+      'secondaryPathName': instance.secondaryPathName,
     };
 
 SavedRuneSetSelection _$SavedRuneSetSelectionFromJson(

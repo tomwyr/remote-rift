@@ -51,15 +51,9 @@ abstract final class ChampionSelectPickerEntries {
 
   static List<PickerEntry<int>> spells(
     SummonerSpellCatalog catalog, {
-    required String query,
     required String? selectedName,
   }) {
-    final normalizedQuery = query.toLowerCase();
-
-    final spells = [
-      for (var spell in catalog.spells)
-        if (spell.name.toLowerCase().contains(normalizedQuery)) spell,
-    ];
+    final spells = catalog.spells;
 
     return [
       if (spells.isNotEmpty) Section(title: t.championSelect.spellsLabel),
@@ -73,11 +67,11 @@ abstract final class ChampionSelectPickerEntries {
     required ActiveRuneSet? runeSet,
   }) {
     return [
-      if (catalog.recommended.isNotEmpty) Section(title: t.runes.recommended),
-      for (var option in catalog.recommended) _runeOption(option, runeSet),
-
       if (catalog.saved.isNotEmpty) Section(title: t.runes.saved),
       for (var option in catalog.saved) _runeOption(option, runeSet),
+
+      if (catalog.recommended.isNotEmpty) Section(title: t.runes.recommended),
+      for (var option in catalog.recommended) _runeOption(option, runeSet),
     ];
   }
 
@@ -98,6 +92,7 @@ abstract final class ChampionSelectPickerEntries {
     return Option(
       value: option.selection,
       label: option.name,
+      secondaryLabel: option.secondaryPathName,
       selected: runeSet?.matches(option.selection) ?? false,
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 class RemoteRiftColorScheme({
   required final Color canvas,
   required final Color navy,
+  required final Color mutedNavy,
   required final Color panel,
   required final Color gold,
   required final Color cyan,
@@ -16,6 +17,7 @@ class RemoteRiftColorScheme({
   factory light() => RemoteRiftColorScheme(
     canvas: const .fromARGB(255, 255, 255, 255),
     navy: const .fromARGB(255, 10, 20, 40),
+    mutedNavy: const .fromARGB(166, 10, 20, 40),
     panel: const .fromARGB(255, 14, 27, 43),
     gold: const .fromARGB(255, 200, 170, 110),
     cyan: const .fromARGB(255, 10, 200, 185),
@@ -40,6 +42,7 @@ class RemoteRiftColorScheme({
     return RemoteRiftColorScheme(
       canvas: .lerp(a.canvas, b.canvas, t)!,
       navy: .lerp(a.navy, b.navy, t)!,
+      mutedNavy: .lerp(a.mutedNavy, b.mutedNavy, t)!,
       panel: .lerp(a.panel, b.panel, t)!,
       gold: .lerp(a.gold, b.gold, t)!,
       cyan: .lerp(a.cyan, b.cyan, t)!,

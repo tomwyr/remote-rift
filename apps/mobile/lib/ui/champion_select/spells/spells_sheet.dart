@@ -100,12 +100,12 @@ class const _SpellPicker({
 
     return Expanded(
       child: PickerSheet<int>(
-        entriesBuilder: (query) => ChampionSelectPickerEntries.spells(
+        entriesBuilder: (_) => ChampionSelectPickerEntries.spells(
           data.catalog,
-          query: query,
           selectedName: selectedName,
         ),
         onSelected: (spellId) => cubit.changeSummonerSpell(spellId: spellId, slot: slot),
+        showSearch: false,
         submitting: submitting,
         failureMessage: failureMessage,
       ),

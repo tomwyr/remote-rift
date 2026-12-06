@@ -24,7 +24,8 @@ gameState:
 
 runes:
   label: "Runes"
-  pickerTitle: "Choose rune set"
+  pickerTitle: "Choose runes"
+  pickerGuidance: "Select a rune set to use in this match."
   recommended: "Recommended"
   saved: "Saved"
 

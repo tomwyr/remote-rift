@@ -32,6 +32,7 @@ class const RunesSheet({super.key}) extends StatelessWidget {
 
     return AppBottomSheet(
       title: t.runes.pickerTitle,
+      description: t.runes.pickerGuidance,
       child: Lifecycle(
         onInit: cubit.loadCatalog,
         onDispose: cubit.clearCatalog,

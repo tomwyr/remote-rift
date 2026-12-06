@@ -1,4 +1,6 @@
-import '../lcu/lcu_runes.dart' as lcu;
+import 'package:remote_rift_utils/remote_rift_utils.dart';
+
+import '../lcu/lcu_models.dart' as lcu;
 import '../models/rune_set.dart';
 
 extension PerkPageMapper on lcu.PerkPage {
@@ -16,7 +18,11 @@ extension PerkPageMapper on lcu.PerkPage {
       return null;
     }
 
-    return RuneSetOption(name: name, selection: SavedRuneSetSelection(id));
+    return RuneSetOption(
+      name: name,
+      selection: SavedRuneSetSelection(id),
+      secondaryPathName: null,
+    );
   }
 }
 
@@ -31,29 +37,35 @@ extension PerkPagesMapper on List<lcu.PerkPage> {
 extension RecommendedPerkPagesMapper on List<lcu.RecommendedPerkPage> {
   List<RuneSetOption> toRecommendedRuneSetOptions({required int championId}) {
     return map((page) {
-      final name = page.optionName;
+      final keystoneName = page.keystone.name;
+      final secondaryPathName = page.secondaryPathName;
       final perkIds = [for (var perk in page.perks) perk.id];
       final selection = RecommendedRuneSetSelection(
         recommendationId: page.recommendationId,
         championId: championId,
-        keystoneName: page.keystone.name,
+        keystoneName: keystoneName,
         primaryStyleId: page.primaryPerkStyleId,
         secondaryStyleId: page.secondaryPerkStyleId,
         perkIds: perkIds,
       );
-      return RuneSetOption(name: name, selection: selection);
+      return RuneSetOption(
+        name: keystoneName,
+        selection: selection,
+        secondaryPathName: secondaryPathName,
+      );
     }).toList();
   }
 }
 
 extension RecommendedPerkPageMapper on lcu.RecommendedPerkPage {
-  String get optionName {
+  String? get secondaryPathName {
     final styleName = perks
         .where((perk) => perk.styleId == secondaryPerkStyleId)
         .map((perk) => perk.styleIdName)
         .nonNulls
         .firstOrNull;
-    return styleName != null ? '${keystone.name} + $styleName' : keystone.name;
+    if (styleName == null || styleName.isEmpty) return null;
+    return styleName.capitalizeFirst();
   }
 }
 
@@ -67,5 +79,17 @@ extension RecommendedRuneSetSelectionMapper on RecommendedRuneSetSelection {
       runeRecommendationId: recommendationId,
       recommendationChampionId: championId,
     );
+  }
+}
+
+extension RuneRecommendationPositionMapper on lcu.ChampPosition {
+  lcu.RuneRecommendationPosition toRuneRecommendationPosition() {
+    return switch (this) {
+      .top => .top,
+      .jungle => .jungle,
+      .middle => .middle,
+      .bottom => .bottom,
+      .utility => .utility,
+    };
   }
 }

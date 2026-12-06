@@ -11,7 +11,7 @@ class const AppSearchField({
   @override
   Widget build(BuildContext context) {
     final colors = context.remoteRiftTheme.colorScheme;
-    final mutedNavy = colors.navy.withValues(alpha: 0.65);
+    final mutedNavy = colors.mutedNavy;
     final searchBorder = OutlineInputBorder(
       borderRadius: .circular(12),
       borderSide: BorderSide(color: colors.navy.withValues(alpha: 0.24)),

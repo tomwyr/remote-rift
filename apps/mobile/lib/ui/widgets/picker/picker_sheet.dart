@@ -122,15 +122,33 @@ class const _OptionEntry<T>({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final enabled = option.enabled && !submitting;
+    final secondaryLabel = option.secondaryLabel;
+    final secondaryColor = enabled && secondaryLabel != null
+        ? context.remoteRiftTheme.colorScheme.mutedNavy
+        : theme.disabledColor;
+
     return Column(
       mainAxisSize: .min,
       children: [
         ListTile(
           key: ValueKey(option.value),
-          enabled: option.enabled && !submitting,
+          enabled: enabled,
           onTap: () => onSelected(option.value),
           selected: option.selected,
-          title: Text(option.label),
+          title: Text.rich(
+            TextSpan(
+              text: option.label,
+              children: [
+                if (secondaryLabel != null)
+                  TextSpan(
+                    text: '  $secondaryLabel',
+                    style: theme.textTheme.labelLarge?.copyWith(color: secondaryColor),
+                  ),
+              ],
+            ),
+          ),
           trailing: option.selected ? const Icon(Icons.check) : null,
         ),
         if (option.showDivider) const AppListDivider(endIndent: 0),

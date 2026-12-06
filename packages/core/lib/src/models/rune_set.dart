@@ -43,13 +43,14 @@ class RuneSetCatalog({
 class RuneSetOption({
   required final String name,
   required final RuneSetSelection selection,
+  required final String? secondaryPathName,
 }) extends Equatable {
   factory fromJson(Map<String, dynamic> json) => _$RuneSetOptionFromJson(json);
 
   Map<String, dynamic> toJson() => _$RuneSetOptionToJson(this);
 
   @override
-  List<Object?> get props => [name, selection];
+  List<Object?> get props => [name, selection, secondaryPathName];
 }
 
 sealed class RuneSetSelection() extends Equatable {

@@ -7,7 +7,6 @@ import 'package:time/time.dart';
 
 import 'lcu_connection.dart';
 import 'lcu_models.dart';
-import 'lcu_runes.dart';
 
 class LcuApiClient({
   required final LcuConnection _lcuConnection,
@@ -166,7 +165,7 @@ class LcuApiClient({
     await _request(.put, 'lol-perks/v1/currentpage', pageId);
   }
 
-  Future<ChampPosition?> getRecommendedPagesPosition(int championId) async {
+  Future<RuneRecommendationPosition?> getRecommendedPagesPosition(int championId) async {
     return await _requestJson(
       .get,
       'lol-perks/v1/recommended-pages-position/champion/$championId',
@@ -177,7 +176,7 @@ class LcuApiClient({
   Future<List<RecommendedPerkPage>> getRecommendedPerkPages({
     required int championId,
     required int mapId,
-    required ChampPosition position,
+    required RuneRecommendationPosition position,
   }) async {
     final encodedPosition = position.toJson();
     return await _requestJsonList(
