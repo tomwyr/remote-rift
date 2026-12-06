@@ -4,6 +4,9 @@ import 'log_storage_queue.dart';
 
 /// Reports file storage status and manages retained records independently of capture.
 abstract interface class FileLogStorage {
+  /// Provides empty storage without accessing the file system.
+  factory empty() = _EmptyLogStorage;
+
   /// The result of the most recent file storage operation.
   LogStorageStatus get storageStatus;
 
@@ -18,4 +21,18 @@ abstract interface class FileLogStorage {
 
   /// Removes retained records.
   Future<void> clear();
+}
+
+final class _EmptyLogStorage implements FileLogStorage {
+  @override
+  LogStorageStatus get storageStatus => .ready;
+
+  @override
+  Stream<LogStorageStatus> get storageStatusChanges => .empty();
+
+  @override
+  Future<File?> snapshot(Directory temporaryDirectory) async => null;
+
+  @override
+  Future<void> clear() async {}
 }

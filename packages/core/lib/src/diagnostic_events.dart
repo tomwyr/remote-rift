@@ -1,0 +1,114 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:remote_rift_logging/remote_rift_logging.dart';
+
+import 'connector.dart';
+import 'lcu/lcu_api_client.dart';
+import 'lcu/lcu_connection.dart';
+import 'lcu/lcu_models.dart';
+import 'models/champ_select_action.dart';
+import 'models/rune_set.dart';
+
+extension ChampionSelectDiagnostics on AppLogger {
+  void spellChangeCompleted(int spellId, ChampionSelectSummonerSpellSlot slot, [Object? error]) {
+    _recordOutcome(
+      'league_client.summoner_spell.change.completed',
+      error: error,
+      details: {'spellId': spellId, 'slot': slot.name},
+    );
+  }
+
+  void championSelectionCompleted(ChampSelectActionType action, int championId, [Object? error]) {
+    final noBan = action == .ban && championId == -1;
+    _recordOutcome(
+      'league_client.champion.selection.completed',
+      error: error,
+      details: {
+        'action': noBan ? 'ban_none' : action.name,
+        if (!noBan) 'championId': championId,
+      },
+    );
+  }
+}
+
+extension RuneRecommendationDiagnostics on AppLogger {
+  void runeCatalogLoaded({
+    required int championId,
+    required RuneRecommendationPosition position,
+    required int recommendedCount,
+  }) {
+    _recordOutcome(
+      _runeCatalogEvent,
+      details: {
+        'championId': championId,
+        'position': position.toJson(),
+        'recommendedCount': recommendedCount,
+      },
+    );
+  }
+
+  void runeCatalogSkipped([int? championId]) {
+    record(
+      _runeCatalogEvent,
+      .info,
+      details: {
+        'outcome': 'skipped',
+        if (championId != null) 'championId': championId,
+      },
+    );
+  }
+
+  void runeCatalogFailed(int championId, Object error) {
+    _recordOutcome(
+      _runeCatalogEvent,
+      error: error,
+      details: {'championId': championId},
+    );
+  }
+
+  void runeApplyCompleted(RuneSetSelection selection, [Object? error]) {
+    if (selection case RecommendedRuneSetSelection(:var championId)) {
+      _recordOutcome(
+        'league_client.rune_recommendation.apply.completed',
+        error: error,
+        details: {'championId': championId},
+      );
+    }
+  }
+}
+
+const _runeCatalogEvent = 'league_client.rune_recommendation.catalog.completed';
+
+extension on AppLogger {
+  void _recordOutcome(
+    String event, {
+    required Map<String, Object> details,
+    Object? error,
+  }) {
+    record(
+      event,
+      error == null ? .info : .warning,
+      details: {
+        ...details,
+        'outcome': error == null ? 'success' : 'failure',
+        if (error != null) 'failure': error.failureCode,
+      },
+    );
+  }
+}
+
+extension on Object {
+  String get failureCode => switch (this) {
+    LcuConnectionError() || LcuApiClientError.unreachable => 'game_client_connection_failed',
+    RemoteRiftStateError() => 'operation_rejected',
+    LcuApiClientError.requestRejected => 'http_error',
+    LcuApiClientError.connectionLost || SocketException() || HttpException() => 'transport',
+    TimeoutException() => 'timeout',
+    LcuApiClientError.invalidResponse ||
+    FormatException() ||
+    TypeError() ||
+    ArgumentError() => 'invalid_response',
+    _ => 'unexpected',
+  };
+}

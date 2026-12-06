@@ -28,7 +28,7 @@ class Dependencies {
   static final _connection = LcuConnection(
     path: LcuLockfilePath(configuration: _settingsStore),
   );
-  static final _connector = RemoteRiftConnector(lcuConnection: _connection);
+  static final _connector = RemoteRiftConnector(lcuConnection: _connection, logger: _logger);
 
   static Future<void> initialize() async {
     _logger = await DesktopLogger.open();
@@ -64,7 +64,7 @@ class Dependencies {
     return McpIntegrationCubit(
       settingsStore: _settingsStore,
       runner: McpServerRunner(
-        connector: RemoteRiftConnector(lcuConnection: _connection),
+        connector: RemoteRiftConnector(lcuConnection: _connection, logger: _logger),
         secretStore: McpSecretStore(secureStorage: secureStorage),
       ),
     );

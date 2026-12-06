@@ -1,7 +1,9 @@
+import 'package:remote_rift_logging/remote_rift_logging.dart';
 import 'package:remote_rift_utils/remote_rift_utils.dart';
 import 'package:time/time.dart';
 
 import 'common/http_client.dart';
+import 'diagnostic_events.dart';
 import 'game_data_store.dart';
 import 'game_client/game_client_launcher.dart';
 import 'lcu/lcu_api_client.dart';
@@ -25,10 +27,12 @@ class RemoteRiftConnector._init({
   required final LcuApiClient _lcuApi,
   required final GameDataStore _gameDataStore,
   required final GameClientLauncher _gameClientLauncher,
+  required final AppLogger _logger,
 }) {
   factory({
     LcuConnection? lcuConnection,
     GameClientLauncher? gameClientLauncher,
+    AppLogger? logger,
   }) {
     final lcuApi = LcuApiClient(
       lcuConnection: lcuConnection ?? LcuConnection(),
@@ -38,6 +42,7 @@ class RemoteRiftConnector._init({
       lcuApi: lcuApi,
       gameDataStore: GameDataStore(lcuApi: lcuApi),
       gameClientLauncher: gameClientLauncher ?? GameClientLauncher(),
+      logger: logger ?? .mute(),
     );
   }
 
@@ -207,20 +212,26 @@ class RemoteRiftConnector._init({
     required int spellId,
     required ChampionSelectSummonerSpellSlot slot,
   }) async {
-    await _runChampionSelectAction(.changeSummonerSpells, (session, player) async {
-      final otherSpellId = switch (slot) {
-        .first => player.spell2Id,
-        .second => player.spell1Id,
-      };
-      if (spellId <= 0 || spellId == otherSpellId) {
-        throw RemoteRiftStateError.championSelectActionRejected;
-      }
-      final update = switch (slot) {
-        .first => lcu.ChampSelectMySelectionUpdate(spell1Id: spellId),
-        .second => lcu.ChampSelectMySelectionUpdate(spell2Id: spellId),
-      };
-      await _lcuApi.updateMyChampSelectSelection(update);
-    });
+    try {
+      await _runChampionSelectAction(.changeSummonerSpells, (session, player) async {
+        final otherSpellId = switch (slot) {
+          .first => player.spell2Id,
+          .second => player.spell1Id,
+        };
+        if (spellId <= 0 || spellId == otherSpellId) {
+          throw RemoteRiftStateError.championSelectActionRejected;
+        }
+        final update = switch (slot) {
+          .first => lcu.ChampSelectMySelectionUpdate(spell1Id: spellId),
+          .second => lcu.ChampSelectMySelectionUpdate(spell2Id: spellId),
+        };
+        await _lcuApi.updateMyChampSelectSelection(update);
+      });
+    } catch (error) {
+      _logger.spellChangeCompleted(spellId, slot, error);
+      rethrow;
+    }
+    _logger.spellChangeCompleted(spellId, slot);
   }
 
   Future<RuneSetCatalog> getChampionSelectRuneSets() async {
@@ -239,20 +250,26 @@ class RemoteRiftConnector._init({
   }
 
   Future<void> selectRuneSet(RuneSetSelection selection) async {
-    await _runChampionSelectAction(.selectRuneSet, (session, _) async {
-      switch (selection) {
-        case SavedRuneSetSelection(:var pageId):
-          await _lcuApi.selectPerkPage(pageId);
-        case RecommendedRuneSetSelection recommended:
-          await _applyRuneRecommendation(session, recommended);
-      }
+    try {
+      await _runChampionSelectAction(.selectRuneSet, (session, _) async {
+        switch (selection) {
+          case SavedRuneSetSelection(:var pageId):
+            await _lcuApi.selectPerkPage(pageId);
+          case RecommendedRuneSetSelection recommended:
+            await _applyRuneRecommendation(session, recommended);
+        }
 
-      final activePage = await _lcuApi.getCurrentPerkPage();
-      final runeSet = activePage?.toActiveRuneSet();
-      if (runeSet?.matches(selection) != true) {
-        throw RemoteRiftStateError.championSelectActionRejected;
-      }
-    });
+        final activePage = await _lcuApi.getCurrentPerkPage();
+        final runeSet = activePage?.toActiveRuneSet();
+        if (runeSet?.matches(selection) != true) {
+          throw RemoteRiftStateError.championSelectActionRejected;
+        }
+      });
+    } catch (error) {
+      _logger.runeApplyCompleted(selection, error);
+      rethrow;
+    }
+    _logger.runeApplyCompleted(selection);
   }
 
   Future<ChampionSelectCatalog> getChampionSelectCatalog() async {
@@ -445,12 +462,18 @@ class RemoteRiftConnector._init({
 
   Future<List<RuneSetOption>> _getRuneRecommendations(lcu.ChampSelectSession session) async {
     final championId = session.selectedChampionId;
-    if (championId == null) return [];
+    if (championId == null) {
+      _logger.runeCatalogSkipped();
+      return [];
+    }
 
     try {
       final gameflow = await _lcuApi.getGameflowSession();
       final mapId = gameflow.map?.id;
-      if (mapId == null) return [];
+      if (mapId == null) {
+        _logger.runeCatalogSkipped(championId);
+        return [];
+      }
 
       final recommendedPosition = await _lcuApi.getRecommendedPagesPosition(championId);
       final position = _resolveRunePosition(recommendedPosition, session);
@@ -459,10 +482,20 @@ class RemoteRiftConnector._init({
         mapId: mapId,
         position: position,
       );
-      return pages.toRecommendedRuneSetOptions(championId: championId);
-    } on LcuApiClientError {
-      // Saved pages are available even if the recommendation endpoints fail.
-      return [];
+      final recommendations = pages.toRecommendedRuneSetOptions(championId: championId);
+      _logger.runeCatalogLoaded(
+        championId: championId,
+        position: position,
+        recommendedCount: recommendations.length,
+      );
+      return recommendations;
+    } catch (error) {
+      _logger.runeCatalogFailed(championId, error);
+      if (error is LcuApiClientError) {
+        // Saved pages are available even if the recommendation endpoints fail.
+        return [];
+      }
+      rethrow;
     }
   }
 
@@ -513,14 +546,20 @@ class RemoteRiftConnector._init({
     required ChampionSelectActionType actionType,
     required lcu.ChampSelectActionType lcuActionType,
   }) async {
-    await _runChampionSelectAction(actionType, (session, player) async {
-      await _selectChampionInAction(
-        session: session,
-        championId: championId,
-        actionType: actionType,
-        lcuActionType: lcuActionType,
-      );
-    });
+    try {
+      await _runChampionSelectAction(actionType, (session, player) async {
+        await _selectChampionInAction(
+          session: session,
+          championId: championId,
+          actionType: actionType,
+          lcuActionType: lcuActionType,
+        );
+      });
+    } catch (error) {
+      _logger.championSelectionCompleted(lcuActionType, championId, error);
+      rethrow;
+    }
+    _logger.championSelectionCompleted(lcuActionType, championId);
   }
 
   Future<void> _selectChampionInAction({

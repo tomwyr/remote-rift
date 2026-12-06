@@ -19,6 +19,9 @@ class AppLogger._(
 ) {
   final _enabledTargets = <LogTarget>{};
 
+  /// Creates a logger with no output targets or retained records.
+  factory mute() => AppLogger._(const {}, .empty(), '', '', '');
+
   /// Opens a logger with file and console output disabled.
   ///
   /// Opening the logger prunes retained file logs according to [config]. Open only one logger
@@ -62,6 +65,8 @@ class AppLogger._(
       for (final target in _targets.entries)
         if (_enabledTargets.contains(target.key)) target.value,
     ];
+    if (targets.isEmpty) return;
+
     final record = LogRecord(
       schemaVersion: 1,
       timestamp: clock.now().toUtc(),
