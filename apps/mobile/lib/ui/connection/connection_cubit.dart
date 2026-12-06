@@ -64,9 +64,9 @@ class ConnectionCubit({
   Future<void> _initializeDiagnostics() async {
     try {
       final settings = await _settingsStore.load();
-      _logger.setCaptureEnabled(settings.diagnosticLoggingEnabled);
+      _logger.setEnabled(.file, settings.diagnosticLoggingEnabled);
     } on AppSettingsError {
-      // Leave capture off when the saved preference cannot be read.
+      // Leave file capture off when the saved preference cannot be read.
     }
 
     _logger.appStarted();

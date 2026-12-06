@@ -15,7 +15,7 @@ class MockServiceRegistry extends Mock implements ServiceRegistry;
 
 class FakeAppLogger extends Fake implements AppLogger {
   @override
-  void setCaptureEnabled(bool enabled) {}
+  void setEnabled(LogTarget target, bool enabled) {}
 
   @override
   Future<void> record(String event, LogSeverity severity, {Map<String, Object?>? details}) async {}

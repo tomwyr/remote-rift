@@ -2,32 +2,27 @@ import 'dart:io';
 
 import 'package:clock/clock.dart';
 
+import 'file_log_storage.dart';
 import 'log_config.dart';
+import 'log_output.dart';
 import 'log_record.dart';
-import 'log_storage.dart';
-import 'log_storage_queue.dart';
 
-/// Records application events and manages retained logs.
+/// Routes diagnostic records to the enabled targets.
 class AppLogger._(
-  final LogStorage _storage,
+  final Map<LogTarget, LogOutput> _targets,
+
+  /// The file target's storage handle for status, snapshots, and clearing.
+  final FileLogStorage logStorage,
   final String _app,
   final String _appVersion,
   final String _sessionId,
 ) {
-  final _queue = LogStorageQueue(_storage.invalidate);
-  var _captureEnabled = false;
+  final _enabledTargets = <LogTarget>{};
 
-  /// The result of the most recent storage operation.
-  LogStorageStatus get storageStatus => _queue.status;
-
-  /// Emits subsequent changes to [storageStatus].
-  Stream<LogStorageStatus> get storageStatusChanges => _queue.statusChanges;
-
-  /// Opens a logger with capture disabled and prunes existing records to the retention limits.
+  /// Opens a logger with file and console output disabled.
   ///
-  /// Open one logger per [storageDirectory] to serialize storage operations.
-  /// Omit [config] to use the default limits. If pruning fails, the returned logger reports
-  /// [LogStorageStatus.unavailable] through [storageStatus].
+  /// Opening the logger prunes retained file logs according to [config]. Open only one logger
+  /// per [storageDirectory] so writes, snapshots, and clearing share a queue.
   static Future<AppLogger> open({
     required Directory storageDirectory,
     required String app,
@@ -35,36 +30,41 @@ class AppLogger._(
     required String sessionId,
     LogConfig? config,
   }) async {
-    final retention = config ?? LogConfig();
-    final storage = LogStorage(storageDirectory, retention);
-    final logger = AppLogger._(storage, app, appVersion, sessionId);
-    try {
-      await logger._queue.run(storage.prune);
-    } on LogStorageError {
-      // Return the logger so callers can observe the failure and retry storage operations.
+    final file = FileLogOutput(storageDirectory, config: config);
+    final targets = {
+      LogTarget.file: file,
+      LogTarget.console: ConsoleLogOutput(),
+    };
+    await [for (final target in targets.values) target.initialize()].wait;
+    return AppLogger._(targets, file, app, appVersion, sessionId);
+  }
+
+  /// Controls whether [target] receives new records.
+  void setEnabled(LogTarget target, bool enabled) {
+    if (enabled) {
+      _enabledTargets.add(target);
+    } else {
+      _enabledTargets.remove(target);
     }
-    return logger;
   }
 
-  void setCaptureEnabled(bool enabled) {
-    _captureEnabled = enabled;
-  }
-
-  /// Records an event if capture is enabled.
+  /// Sends one event record to each enabled target.
   ///
-  /// Supply a stable [event] name and allowlisted JSON [details]. If writing fails,
-  /// [storageStatus] reports the failure.
+  /// Supply a stable [event] name and allowlisted JSON [details] for both file and console output.
   Future<void> record(
     String event,
     LogSeverity severity, {
     Map<String, Object?>? details,
   }) async {
-    if (!_captureEnabled) return;
+    if (_enabledTargets.isEmpty) return;
 
-    final timestamp = clock.now().toUtc();
+    final targets = [
+      for (final target in _targets.entries)
+        if (_enabledTargets.contains(target.key)) target.value,
+    ];
     final record = LogRecord(
       schemaVersion: 1,
-      timestamp: timestamp,
+      timestamp: clock.now().toUtc(),
       app: _app,
       appVersion: _appVersion,
       sessionId: _sessionId,
@@ -72,33 +72,8 @@ class AppLogger._(
       event: event,
       details: details,
     );
-    final bytes = record.encodeLine();
-
-    try {
-      await _queue.run(() => _storage.append(timestamp, bytes));
-    } on LogStorageError {
-      // Report the failure through storageStatus so the operation being logged can continue.
-    }
-  }
-
-  /// Prepares the retained records for sharing or export.
-  ///
-  /// Returns [EmptySnapshot] if there are no records. Otherwise, creates a subdirectory of
-  /// [temporaryDirectory] and returns a [SnapshotFile] in it. The caller deletes the subdirectory
-  /// after sharing or export finishes.
-  Future<LogSnapshot> prepareSnapshot(Directory temporaryDirectory) async {
-    final file = await _queue.run(() => _storage.snapshot(temporaryDirectory));
-    return file == null ? EmptySnapshot() : SnapshotFile(file);
-  }
-
-  Future<void> clear() async {
-    await _queue.run(_storage.clear);
+    await [for (final target in targets) target.log(record)].wait;
   }
 }
 
-sealed class LogSnapshot;
-
-class EmptySnapshot extends LogSnapshot;
-
-/// A file containing the log records retained at the time of the snapshot.
-class SnapshotFile(final File file) extends LogSnapshot;
+enum LogTarget { file, console }

@@ -1,6 +1,8 @@
 default:
     @just --list
 
+diagnostics := "false"
+
 # Runs every workspace member with tests.
 test-all:
     ./scripts/test-all.sh
@@ -19,7 +21,7 @@ connector-run-custom-address host port="8080":
 
 # Runs the desktop application in debug mode on the specified device.
 desktop-run device:
-    cd apps/desktop && flutter run -d {{device}}
+    cd apps/desktop && flutter run -d {{device}} --dart-define=CONSOLE_DIAGNOSTICS={{quote(diagnostics)}}
 
 # Runs Remote Rift Simulator on macOS or Windows.
 simulator-run device:
@@ -27,11 +29,11 @@ simulator-run device:
 
 # Runs the desktop application in debug mode with a custom Connector address.
 desktop-run-custom-address host port="8080":
-    cd apps/desktop && flutter run --dart-define=API_HOST={{host}} --dart-define=API_PORT={{port}}
+    cd apps/desktop && flutter run --dart-define=API_HOST={{host}} --dart-define=API_PORT={{port}} --dart-define=CONSOLE_DIAGNOSTICS={{quote(diagnostics)}}
 
 # Runs the mobile application in debug mode.
 mobile-run:
-    cd apps/mobile && flutter run
+    cd apps/mobile && flutter run --dart-define=CONSOLE_DIAGNOSTICS={{quote(diagnostics)}}
 
 # Starts the website development servers.
 website-dev:

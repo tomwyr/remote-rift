@@ -77,7 +77,7 @@ class Dependencies {
   static DiagnosticsCubit diagnosticsCubit(BuildContext context) {
     return DiagnosticsCubit(
       settingsStore: _settingsStore,
-      service: DiagnosticsService(logger: _logger),
+      service: DiagnosticsService(logger: _logger, logStorage: _logger.logStorage),
     );
   }
 

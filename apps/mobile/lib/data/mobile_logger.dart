@@ -6,16 +6,20 @@ import 'package:path_provider/path_provider.dart';
 import 'package:remote_rift_logging/remote_rift_logging.dart';
 import 'package:uuid/uuid.dart';
 
+import 'app_config.dart';
+
 abstract final class MobileLogger {
   static Future<AppLogger> open() async {
     final supportDirectory = await getApplicationSupportDirectory();
     final directory = Directory(path.join(supportDirectory.path, 'diagnostics'));
     final packageInfo = await PackageInfo.fromPlatform();
-    return await AppLogger.open(
+    final logger = await AppLogger.open(
       storageDirectory: directory,
       app: 'mobile',
       appVersion: packageInfo.version,
       sessionId: const Uuid().v4(),
     );
+    logger.setEnabled(.console, AppConfig.consoleDiagnosticsEnabled);
+    return logger;
   }
 }
