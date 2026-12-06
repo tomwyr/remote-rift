@@ -1,4 +1,5 @@
 import '../lcu/lcu_models.dart' as lcu;
+import '../models/champion.dart';
 import '../models/state.dart';
 
 extension LobbyPositionPreferencesMapper on lcu.LobbyPositionPreferences {
@@ -24,7 +25,7 @@ extension on (lcu.LobbyPositionPreference, lcu.LobbyPositionPreference) {
 }
 
 extension LobbyPositionPreferenceMapper on lcu.LobbyPositionPreference {
-  LobbyRole? toLobbyRoleOrNull() {
+  ChampionPosition? toChampionPositionOrNull() {
     return switch (this) {
       .top => .top,
       .jungle => .jungle,
@@ -36,7 +37,7 @@ extension LobbyPositionPreferenceMapper on lcu.LobbyPositionPreference {
   }
 }
 
-extension LobbyRoleMapper on LobbyRole {
+extension LobbyPositionMapper on ChampionPosition {
   lcu.LobbyPositionPreference toLcuLobbyPositionPreference() {
     return switch (this) {
       .top => .top,
@@ -52,8 +53,8 @@ LobbyRoleSelection? _toLobbyRoleSelectionOrNull(
   lcu.LobbyPositionPreference first,
   lcu.LobbyPositionPreference second,
 ) {
-  final firstRole = first.toLobbyRoleOrNull();
-  final secondRole = second.toLobbyRoleOrNull();
+  final firstRole = first.toChampionPositionOrNull();
+  final secondRole = second.toChampionPositionOrNull();
   if (firstRole == null || secondRole == null || firstRole == secondRole) return null;
 
   return LobbyRoleSelection(first: firstRole, second: secondRole);

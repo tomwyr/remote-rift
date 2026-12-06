@@ -141,6 +141,10 @@ extension ChampionSelectDiagnostics on AppLogger {
     _recordConnectorOperation('/champ-select/spell', error);
   }
 
+  void selectRuneSetCompleted(Object? error) {
+    _recordConnectorOperation('/champ-select/rune-set', error);
+  }
+
   void lockInChampionCompleted(Object? error) {
     _recordConnectorOperation('/champ-select/lock-in', error);
   }

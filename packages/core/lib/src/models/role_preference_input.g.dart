@@ -8,21 +8,21 @@ part of 'role_preference_input.dart';
 
 RolePreferenceInput _$RolePreferenceInputFromJson(Map<String, dynamic> json) =>
     RolePreferenceInput(
-      first: $enumDecode(_$LobbyRoleEnumMap, json['first']),
-      second: $enumDecode(_$LobbyRoleEnumMap, json['second']),
+      first: $enumDecode(_$ChampionPositionEnumMap, json['first']),
+      second: $enumDecode(_$ChampionPositionEnumMap, json['second']),
     );
 
 Map<String, dynamic> _$RolePreferenceInputToJson(
   RolePreferenceInput instance,
 ) => <String, dynamic>{
-  'first': _$LobbyRoleEnumMap[instance.first]!,
-  'second': _$LobbyRoleEnumMap[instance.second]!,
+  'first': _$ChampionPositionEnumMap[instance.first]!,
+  'second': _$ChampionPositionEnumMap[instance.second]!,
 };
 
-const _$LobbyRoleEnumMap = {
-  LobbyRole.top: 'top',
-  LobbyRole.jungle: 'jungle',
-  LobbyRole.middle: 'middle',
-  LobbyRole.bottom: 'bottom',
-  LobbyRole.support: 'support',
+const _$ChampionPositionEnumMap = {
+  ChampionPosition.top: 'top',
+  ChampionPosition.jungle: 'jungle',
+  ChampionPosition.middle: 'middle',
+  ChampionPosition.bottom: 'bottom',
+  ChampionPosition.support: 'support',
 };

@@ -3,7 +3,9 @@ import 'package:json_annotation/json_annotation.dart';
 
 import '../converters/duration.dart';
 import 'champ_select_action.dart';
+import 'champion.dart';
 import 'queue.dart';
+import 'rune_set.dart';
 
 part 'state.g.dart';
 
@@ -104,8 +106,8 @@ class const FillLobbyRolePreferences() extends LobbyRolePreferences {
 
 @JsonSerializable()
 class LobbyRoleSelection({
-  required final LobbyRole first,
-  required final LobbyRole second,
+  required final ChampionPosition first,
+  required final ChampionPosition second,
 }) extends LobbyRolePreferences {
   @JsonKey(includeToJson: true)
   final LobbyRolePreferencesState state = .selection;
@@ -141,10 +143,12 @@ class ChampionSelect({
   required final Champion? champion,
   required final ChampionAction? championAction,
   required final List<int> unavailableChampionIds,
-  required final ChampionSelectPosition? position,
+  required final ChampionPosition? position,
   required final SummonerSpell? spell1,
   required final SummonerSpell? spell2,
   required final ChampionSelectActionAvailability actionAvailability,
+  required final int? selectedChampionId,
+  required final ActiveRuneSet? runeSet,
 }) extends RemoteRiftState {
   factory fromJson(Map<String, dynamic> json) => _$ChampionSelectFromJson(json);
 
@@ -162,19 +166,9 @@ class ChampionSelect({
     spell1,
     spell2,
     actionAvailability,
+    selectedChampionId,
+    runeSet,
   ];
-}
-
-@JsonSerializable()
-class Champion({
-  required final String name,
-}) extends Equatable {
-  factory fromJson(Map<String, dynamic> json) => _$ChampionFromJson(json);
-
-  Map<String, dynamic> toJson() => _$ChampionToJson(this);
-
-  @override
-  List<Object?> get props => [name];
 }
 
 @JsonSerializable()
@@ -198,9 +192,6 @@ enum GameLobbyState { idle, searching }
 @JsonEnum(fieldRename: .snake)
 enum LobbyRolePreferencesState { unselected, fill, selection }
 
-@JsonEnum(fieldRename: .snake)
-enum LobbyRole { top, jungle, middle, bottom, support }
-
 enum GameFoundState { pending, accepted, declined }
 
 enum ChampionSelectPhase { planning, banPick, finalization, gameStarting }
@@ -213,5 +204,3 @@ enum ChampionSelectTurn {
   enemyBan,
   enemyPick,
 }
-
-enum ChampionSelectPosition { top, jungle, middle, bottom, support }

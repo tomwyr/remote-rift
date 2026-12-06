@@ -182,7 +182,7 @@ extension RemoteRiftMcpTools on McpServer {
     );
   }
 
-  LobbyRole _role(String value, String name) {
+  ChampionPosition _role(String value, String name) {
     return switch (value) {
       'top' => .top,
       'jungle' => .jungle,

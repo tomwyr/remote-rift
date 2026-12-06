@@ -74,8 +74,8 @@ class RemoteRiftApiClient.withClients({
   }
 
   Future<void> updateLobbyRolePreferences({
-    required LobbyRole first,
-    required LobbyRole second,
+    required ChampionPosition first,
+    required ChampionPosition second,
   }) async {
     final input = RolePreferenceInput(first: first, second: second);
     await _post(
@@ -109,6 +109,20 @@ class RemoteRiftApiClient.withClients({
     final url = '${await _httpBaseUrl}/champ-select/catalog';
     final response = await _get(.parse(url));
     return .fromJson(jsonDecode(response.body));
+  }
+
+  Future<RuneSetCatalog> getRuneSets() async {
+    final url = '${await _httpBaseUrl}/champ-select/rune-sets';
+    final response = await _get(.parse(url));
+    return .fromJson(jsonDecode(response.body));
+  }
+
+  Future<void> selectRuneSet(RuneSetSelection selection) async {
+    await _post(
+      '/champ-select/rune-set',
+      _logger.selectRuneSetCompleted,
+      body: jsonEncode(selection.toJson()),
+    );
   }
 
   Future<void> pickChampion({required int championId}) async {

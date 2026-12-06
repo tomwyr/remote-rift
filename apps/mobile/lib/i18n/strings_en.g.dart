@@ -43,6 +43,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	// Translations
 	late final Translations$app$en app = Translations$app$en._(_root);
 	late final Translations$gameState$en gameState = Translations$gameState$en._(_root);
+	late final Translations$runes$en runes = Translations$runes$en._(_root);
 	late final Translations$picker$en picker = Translations$picker$en._(_root);
 	late final Translations$championSelect$en championSelect = Translations$championSelect$en._(_root);
 	late final Translations$lobbyRolePreferences$en lobbyRolePreferences = Translations$lobbyRolePreferences$en._(_root);
@@ -130,6 +131,27 @@ class Translations$gameState$en {
 
 	/// en: 'Review the current game state, then try again if the action is still available.'
 	String get actionRecoveryDescription => 'Review the current game state, then try again if the action is still available.';
+}
+
+// Path: runes
+class Translations$runes$en {
+	Translations$runes$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Runes'
+	String get label => 'Runes';
+
+	/// en: 'Choose rune set'
+	String get pickerTitle => 'Choose rune set';
+
+	/// en: 'Recommended'
+	String get recommended => 'Recommended';
+
+	/// en: 'Saved'
+	String get saved => 'Saved';
 }
 
 // Path: picker
@@ -283,8 +305,6 @@ class Translations$lobbyRolePreferences$en {
 
 	/// en: 'Choose your preferred role for this game.'
 	String get selectionDescription => 'Choose your preferred role for this game.';
-
-	late final Translations$lobbyRolePreferences$role$en role = Translations$lobbyRolePreferences$role$en._(_root);
 }
 
 // Path: gameError
@@ -571,30 +591,6 @@ class Translations$championSelect$position$en {
 	String get support => 'Support';
 }
 
-// Path: lobbyRolePreferences.role
-class Translations$lobbyRolePreferences$role$en {
-	Translations$lobbyRolePreferences$role$en._(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'Top'
-	String get top => 'Top';
-
-	/// en: 'Jungle'
-	String get jungle => 'Jungle';
-
-	/// en: 'Middle'
-	String get middle => 'Middle';
-
-	/// en: 'Bottom'
-	String get bottom => 'Bottom';
-
-	/// en: 'Support'
-	String get support => 'Support';
-}
-
 // Path: gameQueue.groupLabel
 class Translations$gameQueue$groupLabel$en {
 	Translations$gameQueue$groupLabel$en._(this._root);
@@ -644,6 +640,10 @@ extension on Translations {
 			'gameState.unknownDescription' => 'The game is running, but its current state cannot be identified. Restart the League Client and Remote Rift Desktop, or join manually this time.',
 			'gameState.actionFailed' => 'Action not completed',
 			'gameState.actionRecoveryDescription' => 'Review the current game state, then try again if the action is still available.',
+			'runes.label' => 'Runes',
+			'runes.pickerTitle' => 'Choose rune set',
+			'runes.recommended' => 'Recommended',
+			'runes.saved' => 'Saved',
 			'picker.search' => 'Search choices',
 			'picker.searchLabel' => 'Search',
 			'picker.noSearchResults' => 'No matching choices',
@@ -700,11 +700,6 @@ extension on Translations {
 			'lobbyRolePreferences.primarySelectionTitle' => 'Select Primary Role',
 			'lobbyRolePreferences.secondarySelectionTitle' => 'Select Secondary Role',
 			'lobbyRolePreferences.selectionDescription' => 'Choose your preferred role for this game.',
-			'lobbyRolePreferences.role.top' => 'Top',
-			'lobbyRolePreferences.role.jungle' => 'Jungle',
-			'lobbyRolePreferences.role.middle' => 'Middle',
-			'lobbyRolePreferences.role.bottom' => 'Bottom',
-			'lobbyRolePreferences.role.support' => 'Support',
 			'gameError.unableToConnectTitle' => 'Unable to connect',
 			'gameError.unableToConnectDescription' => 'The game client could not be reached. Make sure that it is running to interact with the game.',
 			'gameError.unknownTitle' => 'Unknown game state',

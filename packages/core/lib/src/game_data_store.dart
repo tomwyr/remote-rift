@@ -1,5 +1,6 @@
 import 'lcu/lcu_api_client.dart';
 import 'mappers/champion_select.dart';
+import 'models/champion.dart';
 import 'models/state.dart';
 
 class GameDataStore({

@@ -63,23 +63,23 @@ Map<String, dynamic> _$FillLobbyRolePreferencesToJson(
 
 LobbyRoleSelection _$LobbyRoleSelectionFromJson(Map<String, dynamic> json) =>
     LobbyRoleSelection(
-      first: $enumDecode(_$LobbyRoleEnumMap, json['first']),
-      second: $enumDecode(_$LobbyRoleEnumMap, json['second']),
+      first: $enumDecode(_$ChampionPositionEnumMap, json['first']),
+      second: $enumDecode(_$ChampionPositionEnumMap, json['second']),
     );
 
 Map<String, dynamic> _$LobbyRoleSelectionToJson(LobbyRoleSelection instance) =>
     <String, dynamic>{
-      'first': _$LobbyRoleEnumMap[instance.first]!,
-      'second': _$LobbyRoleEnumMap[instance.second]!,
+      'first': _$ChampionPositionEnumMap[instance.first]!,
+      'second': _$ChampionPositionEnumMap[instance.second]!,
       'state': _$LobbyRolePreferencesStateEnumMap[instance.state]!,
     };
 
-const _$LobbyRoleEnumMap = {
-  LobbyRole.top: 'top',
-  LobbyRole.jungle: 'jungle',
-  LobbyRole.middle: 'middle',
-  LobbyRole.bottom: 'bottom',
-  LobbyRole.support: 'support',
+const _$ChampionPositionEnumMap = {
+  ChampionPosition.top: 'top',
+  ChampionPosition.jungle: 'jungle',
+  ChampionPosition.middle: 'middle',
+  ChampionPosition.bottom: 'bottom',
+  ChampionPosition.support: 'support',
 };
 
 Found _$FoundFromJson(Map<String, dynamic> json) => Found(
@@ -126,7 +126,7 @@ ChampionSelect _$ChampionSelectFromJson(Map<String, dynamic> json) =>
           .map((e) => (e as num).toInt())
           .toList(),
       position: $enumDecodeNullable(
-        _$ChampionSelectPositionEnumMap,
+        _$ChampionPositionEnumMap,
         json['position'],
       ),
       spell1: json['spell1'] == null
@@ -138,6 +138,10 @@ ChampionSelect _$ChampionSelectFromJson(Map<String, dynamic> json) =>
       actionAvailability: ChampionSelectActionAvailability.fromJson(
         json['actionAvailability'] as Map<String, dynamic>,
       ),
+      selectedChampionId: (json['selectedChampionId'] as num?)?.toInt(),
+      runeSet: json['runeSet'] == null
+          ? null
+          : ActiveRuneSet.fromJson(json['runeSet'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$ChampionSelectToJson(
@@ -149,10 +153,12 @@ Map<String, dynamic> _$ChampionSelectToJson(
   'champion': instance.champion?.toJson(),
   'championAction': _$ChampionActionEnumMap[instance.championAction],
   'unavailableChampionIds': instance.unavailableChampionIds,
-  'position': _$ChampionSelectPositionEnumMap[instance.position],
+  'position': _$ChampionPositionEnumMap[instance.position],
   'spell1': instance.spell1?.toJson(),
   'spell2': instance.spell2?.toJson(),
   'actionAvailability': instance.actionAvailability.toJson(),
+  'selectedChampionId': instance.selectedChampionId,
+  'runeSet': instance.runeSet?.toJson(),
 };
 
 const _$ChampionSelectPhaseEnumMap = {
@@ -174,21 +180,6 @@ const _$ChampionSelectTurnEnumMap = {
 const _$ChampionActionEnumMap = {
   ChampionAction.pick: 'pick',
   ChampionAction.ban: 'ban',
-};
-
-const _$ChampionSelectPositionEnumMap = {
-  ChampionSelectPosition.top: 'top',
-  ChampionSelectPosition.jungle: 'jungle',
-  ChampionSelectPosition.middle: 'middle',
-  ChampionSelectPosition.bottom: 'bottom',
-  ChampionSelectPosition.support: 'support',
-};
-
-Champion _$ChampionFromJson(Map<String, dynamic> json) =>
-    Champion(name: json['name'] as String);
-
-Map<String, dynamic> _$ChampionToJson(Champion instance) => <String, dynamic>{
-  'name': instance.name,
 };
 
 SummonerSpell _$SummonerSpellFromJson(Map<String, dynamic> json) =>

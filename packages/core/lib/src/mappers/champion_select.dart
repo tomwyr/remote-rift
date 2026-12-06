@@ -1,5 +1,6 @@
 import '../lcu/lcu_models.dart' as lcu;
 import '../models/champ_select_action.dart';
+import '../models/champion.dart';
 import '../models/state.dart';
 
 extension ChampSelectSessionExtensions on lcu.ChampSelectSession {
@@ -102,6 +103,18 @@ extension ChampSelectSessionExtensions on lcu.ChampSelectSession {
   int? get localChampionId {
     final championId = localChampionActionAssignment?.championId;
     return championId != null && championId > 0 ? championId : null;
+  }
+
+  int? get selectedChampionId {
+    final player = localPlayer;
+    if (player == null) return null;
+
+    final action = activeLocalAction;
+    if (action case lcu.ChampSelectActionAssignment(type: .pick, championId: var id?) when id > 0) {
+      return id;
+    }
+
+    return player.preferredChampionId;
   }
 
   ChampionAction? get localChampionAction {
@@ -230,8 +243,8 @@ extension ChampSelectTimerPhaseMapper on lcu.ChampSelectTimerPhase {
   }
 }
 
-extension ChampSelectAssignedPositionMapper on lcu.ChampSelectAssignedPosition {
-  ChampionSelectPosition toChampionSelectPosition() {
+extension ChampPositionMapper on lcu.ChampPosition {
+  ChampionPosition toChampionPosition() {
     return switch (this) {
       .top => .top,
       .jungle => .jungle,

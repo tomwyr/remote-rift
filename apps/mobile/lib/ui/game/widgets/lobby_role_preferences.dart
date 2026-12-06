@@ -97,7 +97,7 @@ class const _SelectedRolePreferences({
 
 class const _RolePreferenceRow({
   required final String label,
-  required final LobbyRole role,
+  required final ChampionPosition role,
   required final VoidCallback? onTap,
 }) extends StatelessWidget {
   @override
@@ -121,8 +121,8 @@ class const _RolePreferenceRow({
 class const LobbyRolePreferenceModal({
   super.key,
   required final String title,
-  required final LobbyRole? current,
-  required final LobbyRole? unavailable,
+  required final ChampionPosition? current,
+  required final ChampionPosition? unavailable,
 }) extends StatelessWidget {
   static Future<void> selectInitial(BuildContext context) async {
     final cubit = context.read<GameCubit>();
@@ -148,7 +148,7 @@ class const LobbyRolePreferenceModal({
 
   static Future<void> selectAndUpdate(
     BuildContext context, {
-    required LobbyRole current,
+    required ChampionPosition current,
     required LobbyRolePreferenceSlot slot,
   }) async {
     final cubit = context.read<GameCubit>();
@@ -167,11 +167,11 @@ class const LobbyRolePreferenceModal({
     cubit.updateLobbyRolePreference(role: role, slot: slot);
   }
 
-  static Future<LobbyRole?> select(
+  static Future<ChampionPosition?> select(
     BuildContext context, {
     required String title,
-    LobbyRole? current,
-    LobbyRole? unavailable,
+    ChampionPosition? current,
+    ChampionPosition? unavailable,
   }) {
     return showModalBottomSheet(
       context: context,
@@ -203,7 +203,7 @@ class const LobbyRolePreferenceModal({
           const SizedBox(height: 5),
           Text(t.lobbyRolePreferences.selectionDescription),
           const SizedBox(height: 12),
-          for (final role in LobbyRole.values.where((role) => role != unavailable))
+          for (final role in ChampionPosition.values.where((role) => role != unavailable))
             ListTile(
               contentPadding: const .symmetric(horizontal: 14),
               onTap: () => Navigator.of(context).pop(role),

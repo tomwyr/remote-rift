@@ -14,6 +14,7 @@ class const PickerSheet<T>({
   required final ValueChanged<T> onSelected,
   final bool submitting = false,
   final String? failureMessage,
+  final bool showSearch = true,
 }) extends StatefulWidget {
   @override
   State<PickerSheet<T>> createState() => _PickerSheetState<T>();
@@ -43,13 +44,15 @@ class _PickerSheetState<T> extends State<PickerSheet<T>> {
           ),
           const SizedBox(height: 12),
         ],
-        AppSearchField(
-          labelText: t.picker.searchLabel,
-          hintText: t.picker.search,
-          enabled: !widget.submitting,
-          onChanged: (value) => setState(() => _query = value),
-        ),
-        const SizedBox(height: 8),
+        if (widget.showSearch) ...[
+          AppSearchField(
+            labelText: t.picker.searchLabel,
+            hintText: t.picker.search,
+            enabled: !widget.submitting,
+            onChanged: (value) => setState(() => _query = value),
+          ),
+          const SizedBox(height: 8),
+        ],
         Expanded(
           child: _EntryList(
             entries: entries,

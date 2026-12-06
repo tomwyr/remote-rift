@@ -17,6 +17,8 @@ import '../widgets/time_countdown.dart';
 import 'champion_select_cubit.dart';
 import 'champion_select_state.dart';
 import 'champions/champions_card.dart';
+import 'runes/runes_card.dart';
+import 'runes/runes_scope.dart';
 import 'spells/spells_card.dart';
 
 class const ChampionSelectComponent({
@@ -35,8 +37,9 @@ class const ChampionSelectComponent({
       child: Builder(
         builder: (context) {
           context.read<ChampionSelectCubit>().updateChampionSelect(championSelect);
-
-          return ChampionSelectComponent(queueName: queueName);
+          return RunesScope(
+            child: ChampionSelectComponent(queueName: queueName),
+          );
         },
       ),
     );
@@ -93,6 +96,7 @@ class const _BodyContent() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final championSelect = context.watch<ChampionSelectCubit>().state.championSelect;
+    final canSelectRunes = championSelect.actionAvailability.selectRuneSet;
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -107,6 +111,7 @@ class const _BodyContent() extends StatelessWidget {
           title: championSelect.position?.displayName ?? t.championSelect.unavailable,
         ),
         SpellsCard.builder(),
+        if (canSelectRunes) const RunesCard(),
       ],
     );
   }

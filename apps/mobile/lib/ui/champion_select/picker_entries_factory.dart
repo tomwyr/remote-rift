@@ -68,6 +68,19 @@ abstract final class ChampionSelectPickerEntries {
     ];
   }
 
+  static List<PickerEntry<RuneSetSelection>> runes(
+    RuneSetCatalog catalog, {
+    required ActiveRuneSet? runeSet,
+  }) {
+    return [
+      if (catalog.recommended.isNotEmpty) Section(title: t.runes.recommended),
+      for (var option in catalog.recommended) _runeOption(option, runeSet),
+
+      if (catalog.saved.isNotEmpty) Section(title: t.runes.saved),
+      for (var option in catalog.saved) _runeOption(option, runeSet),
+    ];
+  }
+
   static Option<int?> _championOption(
     ChampionSelectCatalogChampion champion,
     Set<int> unavailableIds,
@@ -78,6 +91,14 @@ abstract final class ChampionSelectPickerEntries {
       label: champion.name,
       enabled: !unavailableIds.contains(champion.id),
       selected: champion.name == selectedName,
+    );
+  }
+
+  static Option<RuneSetSelection> _runeOption(RuneSetOption option, ActiveRuneSet? runeSet) {
+    return Option(
+      value: option.selection,
+      label: option.name,
+      selected: runeSet?.matches(option.selection) ?? false,
     );
   }
 }

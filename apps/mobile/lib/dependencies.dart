@@ -14,6 +14,8 @@ import 'data/diagnostics_service.dart';
 import 'data/mobile_logger.dart';
 import 'ui/champion_select/champion_select_cubit.dart';
 import 'ui/champion_select/champions/champions_cubit.dart';
+import 'ui/champion_select/runes/runes_cubit.dart';
+import 'ui/champion_select/runes/runes_state.dart';
 import 'ui/champion_select/spells/spells_cubit.dart';
 import 'ui/connection/connection_cubit.dart';
 import 'ui/diagnostics/diagnostics_cubit.dart';
@@ -60,6 +62,10 @@ class Dependencies {
 
   static SpellsCubit spellsCubit(BuildContext context) {
     return SpellsCubit(apiClient: _apiClient);
+  }
+
+  static RunesCubit runesCubit(BuildContext context, {required RuneSessionSnapshot session}) {
+    return RunesCubit(apiClient: _apiClient, session: session);
   }
 
   static DiagnosticsCubit diagnosticsCubit(BuildContext context) {

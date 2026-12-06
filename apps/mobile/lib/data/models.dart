@@ -45,22 +45,12 @@ extension ChampionSelectTurnStrings on ChampionSelectTurn {
   };
 }
 
-extension ChampionSelectPositionStrings on ChampionSelectPosition {
+extension ChampionPositionStrings on ChampionPosition {
   String get displayName => switch (this) {
     .top => t.championSelect.position.top,
     .jungle => t.championSelect.position.jungle,
     .middle => t.championSelect.position.middle,
     .bottom => t.championSelect.position.bottom,
     .support => t.championSelect.position.support,
-  };
-}
-
-extension LobbyRoleStrings on LobbyRole {
-  String get displayName => switch (this) {
-    .top => t.lobbyRolePreferences.role.top,
-    .jungle => t.lobbyRolePreferences.role.jungle,
-    .middle => t.lobbyRolePreferences.role.middle,
-    .bottom => t.lobbyRolePreferences.role.bottom,
-    .support => t.lobbyRolePreferences.role.support,
   };
 }

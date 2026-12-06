@@ -128,6 +128,21 @@ class ConnectorRoutes(
       return .ok(catalog.toJson());
     });
 
+    _get(route('rune-sets'), (request) async {
+      final catalog = await _connector.getChampionSelectRuneSets();
+      return .ok(catalog.toJson());
+    });
+
+    _post(route('rune-set'), (request) async {
+      final selection = await request.decodeBodyOrNull(RuneSetSelection.fromJson);
+      if (selection == null) {
+        return .badRequest();
+      }
+
+      await _connector.selectRuneSet(selection);
+      return .noContent();
+    });
+
     _post(route('champion'), (request) async {
       final input = await request.decodeBodyOrNull(ChampionSelectChampionInput.fromJson);
       if (input == null || input.championId <= 0) {

@@ -11,10 +11,16 @@ GameflowSession _$GameflowSessionFromJson(Map<String, dynamic> json) =>
       gameData: GameflowGameData.fromJson(
         json['gameData'] as Map<String, dynamic>,
       ),
+      map: json['map'] == null
+          ? null
+          : GameflowMap.fromJson(json['map'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$GameflowSessionToJson(GameflowSession instance) =>
-    <String, dynamic>{'gameData': instance.gameData.toJson()};
+    <String, dynamic>{
+      'gameData': instance.gameData.toJson(),
+      'map': instance.map?.toJson(),
+    };
 
 GameflowGameData _$GameflowGameDataFromJson(Map<String, dynamic> json) =>
     GameflowGameData(
@@ -39,6 +45,12 @@ Map<String, dynamic> _$GameflowQueueToJson(GameflowQueue instance) =>
       'description': instance.description,
       'gameMode': instance.gameMode,
     };
+
+GameflowMap _$GameflowMapFromJson(Map<String, dynamic> json) =>
+    GameflowMap(id: (json['id'] as num?)?.toInt());
+
+Map<String, dynamic> _$GameflowMapToJson(GameflowMap instance) =>
+    <String, dynamic>{'id': instance.id};
 
 ChampSelectSession _$ChampSelectSessionFromJson(Map<String, dynamic> json) =>
     ChampSelectSession(
@@ -126,7 +138,7 @@ ChampSelectPlayer _$ChampSelectPlayerFromJson(Map<String, dynamic> json) =>
       championId: (json['championId'] as num?)?.toInt(),
       championPickIntent: (json['championPickIntent'] as num?)?.toInt(),
       assignedPosition: $enumDecodeNullable(
-        _$ChampSelectAssignedPositionEnumMap,
+        _$ChampPositionEnumMap,
         normalizeAssignedPosition(json, 'assignedPosition'),
       ),
       spell1Id: (json['spell1Id'] as num?)?.toInt(),
@@ -138,18 +150,17 @@ Map<String, dynamic> _$ChampSelectPlayerToJson(ChampSelectPlayer instance) =>
       'cellId': instance.cellId,
       'championId': instance.championId,
       'championPickIntent': instance.championPickIntent,
-      'assignedPosition':
-          _$ChampSelectAssignedPositionEnumMap[instance.assignedPosition],
+      'assignedPosition': instance.assignedPosition?.toJson(),
       'spell1Id': instance.spell1Id,
       'spell2Id': instance.spell2Id,
     };
 
-const _$ChampSelectAssignedPositionEnumMap = {
-  ChampSelectAssignedPosition.top: 'top',
-  ChampSelectAssignedPosition.jungle: 'jungle',
-  ChampSelectAssignedPosition.middle: 'middle',
-  ChampSelectAssignedPosition.bottom: 'bottom',
-  ChampSelectAssignedPosition.utility: 'utility',
+const _$ChampPositionEnumMap = {
+  ChampPosition.top: 'top',
+  ChampPosition.jungle: 'jungle',
+  ChampPosition.middle: 'middle',
+  ChampPosition.bottom: 'bottom',
+  ChampPosition.utility: 'utility',
 };
 
 ChampSelectMySelectionUpdate _$ChampSelectMySelectionUpdateFromJson(

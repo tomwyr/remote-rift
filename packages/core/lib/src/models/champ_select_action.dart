@@ -8,6 +8,7 @@ enum ChampionSelectActionType {
   banChampion,
   lockInChampion,
   changeSummonerSpells,
+  selectRuneSet,
 }
 
 enum ChampionSelectSummonerSpellSlot { first, second }
@@ -80,6 +81,7 @@ class const ChampionSelectActionAvailability({
   required final bool banChampion,
   required final bool lockInChampion,
   required final bool changeSummonerSpells,
+  required final bool selectRuneSet,
 }) extends Equatable {
   factory pick({required bool lockInChampion}) {
     return ChampionSelectActionAvailability(
@@ -87,6 +89,7 @@ class const ChampionSelectActionAvailability({
       banChampion: false,
       lockInChampion: lockInChampion,
       changeSummonerSpells: true,
+      selectRuneSet: true,
     );
   }
 
@@ -96,6 +99,7 @@ class const ChampionSelectActionAvailability({
       banChampion: true,
       lockInChampion: lockInChampion,
       changeSummonerSpells: true,
+      selectRuneSet: true,
     );
   }
 
@@ -104,6 +108,7 @@ class const ChampionSelectActionAvailability({
     banChampion: false,
     lockInChampion: false,
     changeSummonerSpells: true,
+    selectRuneSet: true,
   );
 
   static const spells = ChampionSelectActionAvailability(
@@ -111,6 +116,7 @@ class const ChampionSelectActionAvailability({
     banChampion: false,
     lockInChampion: false,
     changeSummonerSpells: true,
+    selectRuneSet: true,
   );
 
   static const unavailable = ChampionSelectActionAvailability(
@@ -118,6 +124,7 @@ class const ChampionSelectActionAvailability({
     banChampion: false,
     lockInChampion: false,
     changeSummonerSpells: false,
+    selectRuneSet: false,
   );
 
   factory fromJson(Map<String, dynamic> json) => _$ChampionSelectActionAvailabilityFromJson(json);
@@ -130,9 +137,16 @@ class const ChampionSelectActionAvailability({
       .banChampion => banChampion,
       .lockInChampion => lockInChampion,
       .changeSummonerSpells => changeSummonerSpells,
+      .selectRuneSet => selectRuneSet,
     };
   }
 
   @override
-  List<Object?> get props => [pickChampion, banChampion, lockInChampion, changeSummonerSpells];
+  List<Object?> get props => [
+    pickChampion,
+    banChampion,
+    lockInChampion,
+    changeSummonerSpells,
+    selectRuneSet,
+  ];
 }

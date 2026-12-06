@@ -54,6 +54,8 @@
 ## Model boundaries
 
 - Keep transport models faithful to remote protocols: preserve wire names, shapes, and raw domain terminology.
+- Keep transport code independent of consuming apps and their call sites. Keep endpoint-specific
+  encodings with the endpoint's transport code and out of shared transport models.
 - Put product-facing naming, normalization, and derived state in application models and mappers.
 - Use enums for finite protocol values and configure JSON casing with `@JsonEnum(fieldRename:)`; do not add redundant `@JsonValue` annotations or `alwaysCreate`.
 - Let generated serializers encode and decode protocol enums; do not manually map JSON strings or serialize enum names.
@@ -82,7 +84,8 @@
 - Define interfaces from consumers' minimal needs; expose provider names, protocol models, or transport types only when genuinely required.
 - Let shared packages own reusable contracts and infrastructure. Keep consumer-specific domain
   concepts and policies with the consumers that own them.
-- Export a package type only when a package consumer needs it; internal implementation types stay unexported.
+- Export public contracts needed by package consumers. Keep implementation-only types private or in
+  unexported libraries. Use `show` only when the export needs an intentional restriction.
 - Treat malformed gateway inputs as invalid input to that gateway; reserve invalid-response errors for remote-service data.
 - Define extensions on non-null receivers; handle nullable values explicitly at call sites.
 - Move self-contained parameter logic into a natural extension; inline one-line helpers that provide no useful abstraction.
@@ -171,6 +174,7 @@
 - Do not nest an async method call inside another call; await it into a named local first.
 - Keep serialization models with related package models, prefer generated serializers, and preserve serialized names unless intentionally changing the schema.
 - In `build` methods, group resolved locals and separate them from the returned widget tree with a blank line.
+  In short setup callbacks, keep locals with the return statement that uses them.
 - Keep readable styling, text fallbacks, and simple callbacks inline in widget construction. The
   separation of resolved data from widgets does not require extracting individual widget properties.
 - Define const constructors only for widgets; do not require const call sites for ordinary models, but use const where language or framework semantics require it, such as annotation metadata.

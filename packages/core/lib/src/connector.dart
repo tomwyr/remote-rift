@@ -10,9 +10,12 @@ import 'lcu/lcu_models.dart' as lcu;
 import 'mappers/champion_select.dart';
 import 'mappers/lobby_role_preferences.dart';
 import 'mappers/queue.dart';
+import 'mappers/rune_set.dart';
 import 'models/champ_select_action.dart';
+import 'models/champion.dart';
 import 'models/queue.dart';
 import 'models/response.dart';
+import 'models/rune_set.dart';
 import 'models/session.dart';
 import 'models/state.dart';
 import 'models/status.dart';
@@ -91,8 +94,8 @@ class RemoteRiftConnector._init({
   }
 
   Future<void> updateLobbyRolePreferences({
-    required LobbyRole first,
-    required LobbyRole second,
+    required ChampionPosition first,
+    required ChampionPosition second,
   }) async {
     if (first == second) throw RemoteRiftStateError.invalidRolePreferences;
     if (await _lcuApi.getGameflowPhase() != .lobby) {
@@ -217,6 +220,38 @@ class RemoteRiftConnector._init({
         .second => lcu.ChampSelectMySelectionUpdate(spell2Id: spellId),
       };
       await _lcuApi.updateMyChampSelectSelection(update);
+    });
+  }
+
+  Future<RuneSetCatalog> getChampionSelectRuneSets() async {
+    if (await _lcuApi.getGameflowPhase() != .champSelect) {
+      throw RemoteRiftStateError.notChampionSelect;
+    }
+    final session = await _lcuApi.getChampSelectSession();
+    if (session.localPlayer == null) {
+      throw RemoteRiftStateError.championSelectUnavailable;
+    }
+
+    final pages = await _lcuApi.getPerkPages();
+    final saved = pages.toSavedRuneSetOptions();
+    final recommended = await _getRuneRecommendations(session);
+    return RuneSetCatalog(saved: saved, recommended: recommended);
+  }
+
+  Future<void> selectRuneSet(RuneSetSelection selection) async {
+    await _runChampionSelectAction(.selectRuneSet, (session, _) async {
+      switch (selection) {
+        case SavedRuneSetSelection(:var pageId):
+          await _lcuApi.selectPerkPage(pageId);
+        case RecommendedRuneSetSelection recommended:
+          await _applyRuneRecommendation(session, recommended);
+      }
+
+      final activePage = await _lcuApi.getCurrentPerkPage();
+      final runeSet = activePage?.toActiveRuneSet();
+      if (runeSet?.matches(selection) != true) {
+        throw RemoteRiftStateError.championSelectActionRejected;
+      }
     });
   }
 
@@ -369,16 +404,17 @@ class RemoteRiftConnector._init({
     if (phase == null || timeLeftInPhase == null) return Unknown();
 
     final player = session.localPlayer;
-    final position = player?.assignedPosition?.toChampionSelectPosition();
+    final position = player?.assignedPosition?.toChampionPosition();
     final (championId, championAction) = session.isPlanning
         ? (player?.preferredChampionId, ChampionAction.pick)
         : (session.localChampionId, session.localChampionAction);
     final actionAvailability = session.toChampionSelectActionAvailability();
 
-    final (champion, spell1, spell2) = await (
+    final (champion, spell1, spell2, runeSet) = await (
       _gameDataStore.getChampion(championId),
       _gameDataStore.getSummonerSpell(player?.spell1Id),
       _gameDataStore.getSummonerSpell(player?.spell2Id),
+      _getRuneSet(),
     ).wait;
 
     return ChampionSelect(
@@ -392,7 +428,63 @@ class RemoteRiftConnector._init({
       spell1: spell1,
       spell2: spell2,
       actionAvailability: actionAvailability,
+      selectedChampionId: session.selectedChampionId,
+      runeSet: runeSet,
     );
+  }
+
+  Future<ActiveRuneSet?> _getRuneSet() async {
+    try {
+      final page = await _lcuApi.getCurrentPerkPage();
+      return page?.toActiveRuneSet();
+    } on LcuApiClientError {
+      // Keep session updates available when the active rune page cannot be read.
+      return null;
+    }
+  }
+
+  Future<List<RuneSetOption>> _getRuneRecommendations(lcu.ChampSelectSession session) async {
+    final championId = session.selectedChampionId;
+    if (championId == null) return [];
+
+    try {
+      final (gameflow, recommendedPosition) = await (
+        _lcuApi.getGameflowSession(),
+        _lcuApi.getRecommendedPagesPosition(championId),
+      ).waitUnwrapped;
+      final mapId = gameflow.map?.id;
+      final position = recommendedPosition ?? session.localPlayer?.assignedPosition;
+      if (mapId == null || position == null) {
+        return [];
+      }
+
+      final pages = await _lcuApi.getRecommendedPerkPages(
+        championId: championId,
+        mapId: mapId,
+        position: position,
+      );
+      return pages.toRecommendedRuneSetOptions(championId: championId);
+    } on LcuApiClientError {
+      // Saved pages are available even if the recommendation endpoints fail.
+      return [];
+    }
+  }
+
+  Future<void> _applyRuneRecommendation(
+    lcu.ChampSelectSession session,
+    RecommendedRuneSetSelection selection,
+  ) async {
+    final championId = selection.championId;
+    if (session.selectedChampionId != championId) {
+      throw RemoteRiftStateError.championSelectActionRejected;
+    }
+
+    final champion = await _gameDataStore.getChampion(championId);
+    if (champion == null) {
+      throw RemoteRiftStateError.championSelectActionRejected;
+    }
+    final temporaryPage = selection.toTemporaryPerkPage(championName: champion.name);
+    await _lcuApi.createTemporaryPerkPage(temporaryPage);
   }
 
   Future<List<GameQueue>> _getAvailableQueues() async {

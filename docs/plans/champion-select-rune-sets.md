@@ -32,8 +32,8 @@ shows the active set on a **Runes** card and opens a picker on tap.
 ## 2. Add connector reads and actions
 
 - Add value-equal rune models in core and map LCU responses in mapper extensions.
-  Identify a saved page by its numeric ID. Identify a recommendation by its
-  string ID within a specific champion, role, and map.
+  Identify a saved page by its numeric ID. Match an active recommendation by
+  its recommendation ID and champion ID.
 - Add a rune selection action and required availability flag to
   `ChampionSelectActionType` and `ChampionSelectActionAvailability`.
   Use the existing session mapper's local-player and remaining-time checks.
@@ -43,46 +43,47 @@ shows the active set on a **Runes** card and opens a picker on tap.
   detect changes. Continue publishing champion, spell, and timer updates
   when the active page read fails.
 - Register `GET /champ-select/rune-sets` in `ConnectorRoutes.configureChampSelect`.
-  Return permanent pages by name and recommendations by keystone name.
-  If options share a keystone, add a distinguishing rune or style to their
-  labels. Return saved pages when recommendations are unavailable.
+  Return permanent pages by name. Label each recommendation with its keystone
+  and secondary path name, read from a perk whose style ID matches the page's
+  secondary style ID. Use the keystone alone if the path name is unavailable.
+  Return saved pages when recommendations are unavailable.
 - Register `POST /champ-select/rune-set` beside the GET. Use `decodeBodyOrNull`
   to decode JSON with a saved or recommended discriminator. A saved pick carries
   the page ID. A recommended pick carries the recommendation ID, champion ID,
-  role, and map ID from the picker response. Return 400
+  keystone name, style IDs, and ordered perk IDs from the picker response. Return 400
   for malformed input and 204 after the connector command succeeds. Use
   Mobile's existing request and completion logging helpers.
 - Run the write through `_runChampionSelectAction` to check the gameflow phase,
   local player, and action availability. Send a saved page ID directly to
   the LCU. For a recommendation, compare the submitted champion ID with the
   picked or hovered champion ID in the session the helper already fetched.
-  Use the submitted role and map ID to fetch the build by recommendation ID.
+  Apply the submitted build directly and let the LCU validate the page.
   Read `GET /lol-perks/v1/currentpage` after either write. Confirm the saved
   page ID or the recommendation ID and champion before reporting success.
 
 ## 3. Add the Mobile card and picker
 
-- Use `context.select` to read rune availability and the active page name from
-  the live session. When selection is available, show a **Runes** card using
-  `AppStatusSection`. Show the existing **Unavailable** label if the name is unknown.
-- Open a **Choose rune set** sheet on tap. Provide the existing
-  `ChampionSelectCubit` through `BlocProvider.value`. Use modal constraints
-  and `SafeArea`. Share the champion picker’s section header and use sealed
-  row types for headers and options. Show **Recommended** and **Saved** when
-  they have choices. Mark the active choice by its saved page ID or by its
-  recommendation ID and champion ID.
+- Provide `RunesCubit` through `RunesScope` for the champion-select session and
+  update its rune snapshot from the live session. Compose the **Runes** card when selection is
+  available. Use `context.select` to read the active name for the
+  `AppStatusSection` and show **Unavailable** when the name is unknown.
+- Open **Choose rune set** using `AppBottomSheet` and re-expose the existing
+  `RunesCubit` through `BlocProvider.value`. Map rune choices to the shared
+  `PickerSheet` entries in the presentation layer. Show **Recommended** and
+  **Saved** when they have choices. Mark the active choice by its saved page ID
+  or by its recommendation ID and champion ID.
 - Keep rune choices, load errors, and submission status in value-equal
-  `ChampionSelectState` fields independent of the champion and spell catalog.
-  Load choices on sheet open and when the player’s champion or assigned role
-  changes. Track the latest request and discard results after a newer request
-  or sheet dismissal. Show **Retry** if loading fails.
-- Use `void` cubit commands and an action-to-status map for submission. Block
-  another pick in the rune command until the write finishes, even if the sheet
-  closes. On success, emit a typed event that `EventsListener` uses to close
-  the submitting sheet. Skip the event if the sheet closed or the champion or
-  role changed. On failure, keep the sheet open and let state determine whether
-  **Retry** is available. Disable picks when champion select ends.
-- Add new strings under `championSelect` in `apps/mobile/lib/i18n/en.i18n.yaml`.
+  `RunesState` fields independent of the champion and spell pickers.
+  The sheet requests choices on mount and when the player's champion or assigned
+  role changes. It clears the catalog on dismissal. The cubit discards results
+  from superseded requests. Show **Retry** if loading fails.
+- Use a `void` cubit command and store the submission status in `RunesState`.
+  Block another pick until the write finishes, even if the sheet
+  closes. On success, emit a typed event if the catalog revision is still
+  current so the submitting sheet can close.
+  On failure, show an error and keep the sheet open so the player can tap a
+  rune set to submit again. Disable picks when champion select ends.
+- Add rune-specific strings under `runes` in `apps/mobile/lib/i18n/en.i18n.yaml`.
 
 ## Verification
 
@@ -96,6 +97,6 @@ shows the active set on a **Runes** card and opens a picker on tap.
   Client and confirm Mobile follows.
 - Check saved pages before choosing a champion, recommendation refresh after a
   hover change, and a queue without an assigned role. Check list and write
-  failures, retry, rapid taps, a stale recommendation, and leaving champion
+  failures, retry, rapid taps, a selection for a previous champion, and leaving champion
   select during a write. Confirm the rune picker opens if the champion and
   spell catalog fails.

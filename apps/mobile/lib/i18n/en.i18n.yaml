@@ -22,6 +22,12 @@ gameState:
   actionFailed: "Action not completed"
   actionRecoveryDescription: "Review the current game state, then try again if the action is still available."
 
+runes:
+  label: "Runes"
+  pickerTitle: "Choose rune set"
+  recommended: "Recommended"
+  saved: "Saved"
+
 picker:
   search: "Search choices"
   searchLabel: "Search"
@@ -85,12 +91,6 @@ lobbyRolePreferences:
   primarySelectionTitle: "Select Primary Role"
   secondarySelectionTitle: "Select Secondary Role"
   selectionDescription: "Choose your preferred role for this game."
-  role:
-    top: "Top"
-    jungle: "Jungle"
-    middle: "Middle"
-    bottom: "Bottom"
-    support: "Support"
 
 gameError:
   unableToConnectTitle: "Unable to connect"

@@ -7,6 +7,7 @@ import 'package:time/time.dart';
 
 import 'lcu_connection.dart';
 import 'lcu_models.dart';
+import 'lcu_runes.dart';
 
 class LcuApiClient({
   required final LcuConnection _lcuConnection,
@@ -149,6 +150,47 @@ class LcuApiClient({
     );
   }
 
+  Future<List<PerkPage>> getPerkPages() async {
+    return await _requestJsonList(.get, 'lol-perks/v1/pages', decode: (json) => .fromJson(json));
+  }
+
+  Future<PerkPage?> getCurrentPerkPage() async {
+    return await _requestJson(
+      .get,
+      'lol-perks/v1/currentpage',
+      decode: (json) => .fromJson(json),
+    );
+  }
+
+  Future<void> selectPerkPage(int pageId) async {
+    await _request(.put, 'lol-perks/v1/currentpage', pageId);
+  }
+
+  Future<ChampPosition?> getRecommendedPagesPosition(int championId) async {
+    return await _requestJson(
+      .get,
+      'lol-perks/v1/recommended-pages-position/champion/$championId',
+      decode: (json) => .fromJson(json),
+    );
+  }
+
+  Future<List<RecommendedPerkPage>> getRecommendedPerkPages({
+    required int championId,
+    required int mapId,
+    required ChampPosition position,
+  }) async {
+    final encodedPosition = position.toJson();
+    return await _requestJsonList(
+      .get,
+      'lol-perks/v1/recommended-pages/champion/$championId/position/$encodedPosition/map/$mapId',
+      decode: (json) => .fromJson(json),
+    );
+  }
+
+  Future<void> createTemporaryPerkPage(TemporaryPerkPage page) async {
+    await _request(.post, 'lol-perks/v1/pages', page.toJson());
+  }
+
   Future<T> _requestJson<T>(
     HttpMethod method,
     String path, {
@@ -178,7 +220,7 @@ class LcuApiClient({
   Future<Response> _request(
     HttpMethod method,
     String path, [
-    Map<String, dynamic>? body,
+    Object? body,
   ]) async {
     final response = await _performRequest(method, path, body);
     if (!response.isSuccessful) {
@@ -190,7 +232,7 @@ class LcuApiClient({
   Future<Response> _performRequest(
     HttpMethod method,
     String path, [
-    Map<String, dynamic>? body,
+    Object? body,
   ]) async {
     Future<Response> execute() async {
       final lockfileData = await _lcuConnection.getLockfileData();
@@ -218,7 +260,7 @@ class LcuApiClient({
   Future<Response> _runRequest(
     HttpMethod method,
     String path,
-    Map<String, dynamic>? body,
+    Object? body,
     LcuLockfileData lockfileData,
   ) async {
     final baseUrl = 'https://127.0.0.1:${lockfileData.port}';

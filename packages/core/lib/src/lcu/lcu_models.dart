@@ -28,6 +28,7 @@ enum GameflowPhase {
 @JsonSerializable()
 class GameflowSession({
   required final GameflowGameData gameData,
+  final GameflowMap? map,
 }) {
   factory fromJson(Map<String, dynamic> json) => _$GameflowSessionFromJson(json);
 
@@ -53,6 +54,13 @@ class GameflowQueue({
   factory fromJson(Map<String, dynamic> json) => _$GameflowQueueFromJson(json);
 
   Map<String, dynamic> toJson() => _$GameflowQueueToJson(this);
+}
+
+@JsonSerializable()
+class GameflowMap({required final int? id}) {
+  factory fromJson(Map<String, dynamic> json) => _$GameflowMapFromJson(json);
+
+  Map<String, dynamic> toJson() => _$GameflowMapToJson(this);
 }
 
 @JsonSerializable()
@@ -99,8 +107,7 @@ class ChampSelectPlayer({
   final int? cellId,
   final int? championId,
   final int? championPickIntent,
-  @JsonKey(readValue: normalizeAssignedPosition)
-  final ChampSelectAssignedPosition? assignedPosition,
+  @JsonKey(readValue: normalizeAssignedPosition) final ChampPosition? assignedPosition,
   final int? spell1Id,
   final int? spell2Id,
 }) {
@@ -120,7 +127,19 @@ class ChampSelectMySelectionUpdate({
 }
 
 @JsonEnum(fieldRename: .snake)
-enum ChampSelectAssignedPosition { top, jungle, middle, bottom, utility }
+enum ChampPosition {
+  top,
+  jungle,
+  middle,
+  bottom,
+  utility;
+
+  static ChampPosition fromJson(String json) {
+    return $enumDecode(_$ChampPositionEnumMap, json);
+  }
+
+  String toJson() => _$ChampPositionEnumMap[this]!;
+}
 
 @JsonSerializable()
 class ChampSelectTimer({

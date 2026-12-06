@@ -103,6 +103,7 @@ ChampionSelectActionAvailability _$ChampionSelectActionAvailabilityFromJson(
   banChampion: json['banChampion'] as bool,
   lockInChampion: json['lockInChampion'] as bool,
   changeSummonerSpells: json['changeSummonerSpells'] as bool,
+  selectRuneSet: json['selectRuneSet'] as bool,
 );
 
 Map<String, dynamic> _$ChampionSelectActionAvailabilityToJson(
@@ -112,4 +113,5 @@ Map<String, dynamic> _$ChampionSelectActionAvailabilityToJson(
   'banChampion': instance.banChampion,
   'lockInChampion': instance.lockInChampion,
   'changeSummonerSpells': instance.changeSummonerSpells,
+  'selectRuneSet': instance.selectRuneSet,
 };

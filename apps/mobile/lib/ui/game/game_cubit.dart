@@ -50,8 +50,8 @@ class GameCubit({
   }
 
   void updateLobbyRolePreferences({
-    required LobbyRole first,
-    required LobbyRole second,
+    required ChampionPosition first,
+    required ChampionPosition second,
   }) {
     _runGameAction(.updateRoles, () async {
       await _apiClient.updateLobbyRolePreferences(first: first, second: second);
@@ -59,7 +59,7 @@ class GameCubit({
   }
 
   void updateLobbyRolePreference({
-    required LobbyRole role,
+    required ChampionPosition role,
     required LobbyRolePreferenceSlot slot,
   }) {
     final preferences = switch (state) {
