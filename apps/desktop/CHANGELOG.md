@@ -1,3 +1,8 @@
+## [0.16.0] - 2026-12-07
+
+- Added support for advancing from Honor to Statistics and returning to the lobby from Mobile.
+- Added diagnostic logging for both post-game actions.
+
 ## [0.15.0] - 2026-12-07
 
 - Added support for selecting recommended rune sets from Mobile during champion select.

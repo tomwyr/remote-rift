@@ -1,3 +1,9 @@
+## [0.18.0] - 2026-12-07
+
+- Added Honor and Statistics screens after a match. Tap Continue to reach Statistics,
+  then Play Again to return to the lobby.
+- Requires Desktop 0.16.0 or later.
+
 ## [0.17.0] - 2026-12-07
 
 - Added rune set selection in champion select, including recommendations for your champion.
