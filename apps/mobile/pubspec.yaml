@@ -1,6 +1,6 @@
 name: remote_rift_mobile
 description: Mobile application allowing remote interaction with the League client.
-version: 0.16.5+7
+version: 0.17.0+8
 publish_to: none
 
 resolution: workspace

@@ -1,3 +1,8 @@
+## [0.15.0] - 2026-12-07
+
+- Added support for selecting recommended rune sets from Mobile during champion select.
+- Expanded diagnostic logs for champion select.
+
 ## [0.14.4] - 2026-12-01
 
 - Kept Settings at the far right of the top bar when the Update button appears.

@@ -1,3 +1,10 @@
+## [0.17.0] - 2026-12-07
+
+- Added rune set selection in champion select, including recommendations for your champion.
+- Improved search and grouping in champion select pickers.
+- Moved the connection status below the app title.
+- Fixed requests that load champion select options from Desktop.
+
 ## [0.16.5] - 2026-11-29
 
 - Added recently picked and banned champions to the champion picker.
