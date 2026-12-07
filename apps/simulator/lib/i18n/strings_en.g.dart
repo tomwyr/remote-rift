@@ -168,6 +168,12 @@ class Translations$actions$en {
 	/// en: 'End game'
 	String get endGame => 'End game';
 
+	/// en: 'Continue'
+	String get continueFromHonor => 'Continue';
+
+	/// en: 'Play Again'
+	String get playAgain => 'Play Again';
+
 	/// en: 'Reset session'
 	String get resetSession => 'Reset session';
 }
@@ -246,11 +252,11 @@ class Translations$session$stages$en {
 	/// en: 'Waiting for stats'
 	String get waitingForStats => 'Waiting for stats';
 
-	/// en: 'Finishing game'
-	String get preEndOfGame => 'Finishing game';
+	/// en: 'Honor'
+	String get preEndOfGame => 'Honor';
 
-	/// en: 'Game ended'
-	String get endOfGame => 'Game ended';
+	/// en: 'Statistics'
+	String get endOfGame => 'Statistics';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -293,8 +299,8 @@ extension on Translations {
 			'session.stages.gameStarting' => 'Game starting',
 			'session.stages.inGame' => 'In game',
 			'session.stages.waitingForStats' => 'Waiting for stats',
-			'session.stages.preEndOfGame' => 'Finishing game',
-			'session.stages.endOfGame' => 'Game ended',
+			'session.stages.preEndOfGame' => 'Honor',
+			'session.stages.endOfGame' => 'Statistics',
 			'actions.startSearch' => 'Find match',
 			'actions.stopSearch' => 'Cancel search',
 			'actions.findNow' => 'Trigger ready check',
@@ -303,6 +309,8 @@ extension on Translations {
 			'actions.decline' => 'Decline',
 			'actions.skipPhase' => 'Advance phase',
 			'actions.endGame' => 'End game',
+			'actions.continueFromHonor' => 'Continue',
+			'actions.playAgain' => 'Play Again',
 			'actions.resetSession' => 'Reset session',
 			'scenarios.title' => 'Scenarios',
 			'scenarios.online' => 'Client online',

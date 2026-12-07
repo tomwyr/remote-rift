@@ -120,6 +120,24 @@ class Translations$gameState$en {
 	/// en: 'Wait for the current game to finish before queueing again.'
 	String get inGameDescription => 'Wait for the current game to finish before queueing again.';
 
+	/// en: 'Honor'
+	String get honorTitle => 'Honor';
+
+	/// en: 'Continue to the post-game statistics.'
+	String get honorDescription => 'Continue to the post-game statistics.';
+
+	/// en: 'Continue'
+	String get honorContinueButton => 'Continue';
+
+	/// en: 'Statistics'
+	String get statisticsTitle => 'Statistics';
+
+	/// en: 'The game has ended. Return to the lobby when you're ready.'
+	String get statisticsDescription => 'The game has ended. Return to the lobby when you\'re ready.';
+
+	/// en: 'Play Again'
+	String get playAgainButton => 'Play Again';
+
 	/// en: 'Unknown game state'
 	String get unknownTitle => 'Unknown game state';
 
@@ -639,6 +657,12 @@ extension on Translations {
 			'gameState.foundDeclinedDescription' => 'Waiting for the game to cancel before returning to the lobby.',
 			'gameState.inGameTitle' => 'Game in progress',
 			'gameState.inGameDescription' => 'Wait for the current game to finish before queueing again.',
+			'gameState.honorTitle' => 'Honor',
+			'gameState.honorDescription' => 'Continue to the post-game statistics.',
+			'gameState.honorContinueButton' => 'Continue',
+			'gameState.statisticsTitle' => 'Statistics',
+			'gameState.statisticsDescription' => 'The game has ended. Return to the lobby when you\'re ready.',
+			'gameState.playAgainButton' => 'Play Again',
 			'gameState.unknownTitle' => 'Unknown game state',
 			'gameState.unknownDescription' => 'The game is running, but its current state cannot be identified. Restart the League Client and Remote Rift Desktop, or join manually this time.',
 			'gameState.actionFailed' => 'Action not completed',

@@ -34,8 +34,8 @@ session:
     gameStarting: Game starting
     inGame: In game
     waitingForStats: Waiting for stats
-    preEndOfGame: Finishing game
-    endOfGame: Game ended
+    preEndOfGame: Honor
+    endOfGame: Statistics
 actions:
   startSearch: Find match
   stopSearch: Cancel search
@@ -45,6 +45,8 @@ actions:
   decline: Decline
   skipPhase: Advance phase
   endGame: End game
+  continueFromHonor: Continue
+  playAgain: Play Again
   resetSession: Reset session
 scenarios:
   title: Scenarios

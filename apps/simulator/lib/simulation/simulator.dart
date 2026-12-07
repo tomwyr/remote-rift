@@ -41,6 +41,12 @@ class Simulator {
 
   GameflowPhase get gameflowPhase => _stage.gameflowPhase;
 
+  PreEndOfGameSequenceEvent? get currentSequenceEvent {
+    return _stage == .preEndOfGame
+        ? PreEndOfGameSequenceEvent(name: PreEndOfGameSequenceEvent.honorVoteName)
+        : null;
+  }
+
   GameflowSession? get gameflowSession {
     final queue = _lobby?.queue;
     if (queue == null) return null;
@@ -153,6 +159,16 @@ class Simulator {
   void leaveLobby() {
     _requireStage(.lobby);
     reset();
+  }
+
+  void submitHonorBallot() {
+    _requireStage(.preEndOfGame);
+    _enter(.endOfGame);
+  }
+
+  void playAgain() {
+    _requireStage(.endOfGame);
+    _enter(.lobby);
   }
 
   void updatePositionPreferences(LobbyPositionPreferences preferences) {
@@ -269,9 +285,9 @@ class Simulator {
       case .waitingForStats:
         _enter(.preEndOfGame);
       case .preEndOfGame:
-        _enter(.endOfGame);
+        submitHonorBallot();
       case .endOfGame:
-        _enter(.lobby);
+        playAgain();
     }
   }
 

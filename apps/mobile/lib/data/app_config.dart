@@ -5,7 +5,7 @@ class AppConfig({
   static const consoleDiagnosticsEnabled = bool.fromEnvironment('CONSOLE_DIAGNOSTICS');
 
   factory defaults() => AppConfig(
-    apiMinVersion: '0.14.0',
+    apiMinVersion: '0.15.0',
     privacyPolicyUrl: 'https://tomwyr.github.io/remote-rift/privacy/',
   );
 }

@@ -52,6 +52,14 @@ GameflowMap _$GameflowMapFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$GameflowMapToJson(GameflowMap instance) =>
     <String, dynamic>{'id': instance.id};
 
+PreEndOfGameSequenceEvent _$PreEndOfGameSequenceEventFromJson(
+  Map<String, dynamic> json,
+) => PreEndOfGameSequenceEvent(name: json['name'] as String);
+
+Map<String, dynamic> _$PreEndOfGameSequenceEventToJson(
+  PreEndOfGameSequenceEvent instance,
+) => <String, dynamic>{'name': instance.name};
+
 ChampSelectSession _$ChampSelectSessionFromJson(Map<String, dynamic> json) =>
     ChampSelectSession(
       localPlayerCellId: (json['localPlayerCellId'] as num?)?.toInt(),

@@ -98,6 +98,39 @@ class RemoteRiftConnector._init({
     }
   }
 
+  Future<void> continueFromHonor() async {
+    try {
+      if (await _lcuApi.getGameflowPhase() != .preEndOfGame) {
+        throw RemoteRiftStateError.notHonor;
+      }
+
+      final event = await _lcuApi.getCurrentSequenceEvent();
+      if (event?.name != lcu.PreEndOfGameSequenceEvent.honorVoteName) {
+        throw RemoteRiftStateError.notHonor;
+      }
+
+      // Submitting the ballot lets the League Client advance its post-game sequence.
+      await _lcuApi.submitHonorBallot();
+    } catch (error) {
+      _logger.continueFromHonorCompleted(error);
+      rethrow;
+    }
+    _logger.continueFromHonorCompleted();
+  }
+
+  Future<void> playAgain() async {
+    try {
+      if (await _lcuApi.getGameflowPhase() != .endOfGame) {
+        throw RemoteRiftStateError.notStatistics;
+      }
+      await _lcuApi.playAgain();
+    } catch (error) {
+      _logger.playAgainCompleted(error);
+      rethrow;
+    }
+    _logger.playAgainCompleted();
+  }
+
   Future<void> updateLobbyRolePreferences({
     required ChampionPosition first,
     required ChampionPosition second,
@@ -399,8 +432,16 @@ class RemoteRiftConnector._init({
       case .champSelect:
         return await _getChampionSelectState();
 
-      case .inProgress || .waitingForStats || .preEndOfGame || .endOfGame:
+      case .inProgress || .waitingForStats:
         return InGame();
+
+      case .preEndOfGame:
+        final event = await _lcuApi.getCurrentSequenceEvent();
+        // The client can show challenge, mission, and ranked celebrations before statistics.
+        return event?.name == lcu.PreEndOfGameSequenceEvent.honorVoteName ? Honor() : InGame();
+
+      case .endOfGame:
+        return Statistics();
     }
   }
 
@@ -627,6 +668,8 @@ enum RemoteRiftStateError implements Exception {
   notSearchingState,
   notPendingState,
   notChampionSelect,
+  notHonor,
+  notStatistics,
   championSelectUnavailable,
   championSelectActionUnavailable,
   championSelectActionRejected,

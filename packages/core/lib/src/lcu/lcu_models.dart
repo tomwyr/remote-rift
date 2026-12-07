@@ -64,6 +64,15 @@ class GameflowMap({required final int? id}) {
 }
 
 @JsonSerializable()
+class PreEndOfGameSequenceEvent({required final String name}) {
+  static const honorVoteName = 'honor-vote';
+
+  factory fromJson(Map<String, dynamic> json) => _$PreEndOfGameSequenceEventFromJson(json);
+
+  Map<String, dynamic> toJson() => _$PreEndOfGameSequenceEventToJson(this);
+}
+
+@JsonSerializable()
 class ChampSelectSession({
   final int? localPlayerCellId,
   final List<ChampSelectPlayer> myTeam = const [],

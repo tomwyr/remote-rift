@@ -124,6 +124,16 @@ extension MatchmakingDiagnostics on AppLogger {
   }
 }
 
+extension PostGameDiagnostics on AppLogger {
+  void continueFromHonorCompleted(Object? error) {
+    _recordConnectorOperation('/post-game/continue', error);
+  }
+
+  void playAgainCompleted(Object? error) {
+    _recordConnectorOperation('/post-game/play-again', error);
+  }
+}
+
 extension ChampionSelectDiagnostics on AppLogger {
   void pickChampionCompleted(Object? error) {
     _recordConnectorOperation('/champ-select/champion', error, action: 'pick');

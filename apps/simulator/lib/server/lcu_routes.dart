@@ -13,6 +13,10 @@ class LcuRoutes {
   static const acceptReadyCheck = '$readyCheck/accept';
   static const declineReadyCheck = '$readyCheck/decline';
 
+  static const currentSequenceEvent = '/lol-pre-end-of-game/v1/currentSequenceEvent';
+  static const honorBallot = '/lol-honor/v1/ballot';
+  static const playAgain = '/lol-lobby/v2/play-again';
+
   static const _championSelect = '/lol-champ-select/v1';
   static const championSelectSession = '$_championSelect/session';
   static const championSelectActions = '$championSelectSession/actions';

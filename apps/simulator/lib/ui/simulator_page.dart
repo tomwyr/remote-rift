@@ -216,6 +216,8 @@ class const _SessionActions() extends StatelessWidget {
         (t.actions.decline, () => cubit.answerReadyCheck(.declined)),
       ],
       .inGame => [(t.actions.endGame, () => cubit.advance(stage))],
+      .preEndOfGame => [(t.actions.continueFromHonor, () => cubit.advance(stage))],
+      .endOfGame => [(t.actions.playAgain, () => cubit.advance(stage))],
       _ => [(t.actions.skipPhase, () => cubit.advance(stage))],
     };
     final primaryStyle = ElevatedButton.styleFrom(minimumSize: _buttonMinimumSize);

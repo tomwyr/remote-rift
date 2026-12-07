@@ -105,6 +105,14 @@ class RemoteRiftApiClient.withClients({
     await _post('/queue/decline', _logger.declineMatchCompleted);
   }
 
+  Future<void> continueFromHonor() async {
+    await _post('/post-game/continue', _logger.continueFromHonorCompleted);
+  }
+
+  Future<void> playAgain() async {
+    await _post('/post-game/play-again', _logger.playAgainCompleted);
+  }
+
   Future<ChampionSelectCatalog> getChampSelectCatalog() async {
     final response = await _get('/champ-select/catalog');
     return .fromJson(jsonDecode(response.body));

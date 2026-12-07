@@ -165,6 +165,34 @@ class const GameComponent({super.key}) extends StatelessWidget {
               ),
             ),
 
+            Honor() => AppStatusLayout(
+              body: GameDataBody(
+                queueName: queueName,
+                title: t.gameState.honorTitle,
+                description: t.gameState.honorDescription,
+                tone: .neutral,
+                icon: Icons.favorite_border,
+              ),
+              action: AppStatusAction(
+                label: t.gameState.honorContinueButton,
+                onPressed: !loading ? cubit.continueFromHonor : null,
+              ),
+            ),
+
+            Statistics() => AppStatusLayout(
+              body: GameDataBody(
+                queueName: queueName,
+                title: t.gameState.statisticsTitle,
+                description: t.gameState.statisticsDescription,
+                tone: .neutral,
+                icon: Icons.bar_chart_outlined,
+              ),
+              action: AppStatusAction(
+                label: t.gameState.playAgainButton,
+                onPressed: !loading ? cubit.playAgain : null,
+              ),
+            ),
+
             Unknown() => AppStatusLayout(
               body: GameDataBody(
                 queueName: queueName,
@@ -201,9 +229,11 @@ class const GameComponent({super.key}) extends StatelessWidget {
       return stateMatches<T>(previous, null) && stateMatches<U>(current, null);
     }
 
-    if (changedTo<Lobby>(matching: (value) => value.state == .searching) || changedTo<InGame>()) {
+    // Celebrations after Honor can briefly reuse InGame. Suppress the game-start vibration.
+    if (changedTo<Lobby>(matching: (value) => value.state == .searching) ||
+        (changedTo<InGame>() && !changedFromTo<Honor, InGame>())) {
       hapticFeedback();
-    } else if (changedFromTo<InGame, PreGame>()) {
+    } else if (changedFromTo<InGame, PreGame>() || changedFromTo<Statistics, PreGame>()) {
       hapticFeedback();
     } else if (changedTo<Unknown>()) {
       vibrateMillis(100);

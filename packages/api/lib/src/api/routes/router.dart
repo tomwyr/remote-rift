@@ -26,7 +26,8 @@ class ConnectorRoutes(
       ..configureSession()
       ..configureLobby()
       ..configureQueue()
-      ..configureChampSelect();
+      ..configureChampSelect()
+      ..configurePostGame();
     return router;
   }
 
@@ -174,6 +175,18 @@ class ConnectorRoutes(
         spellId: input.spellId,
         slot: input.slot,
       );
+      return .noContent();
+    });
+  }
+
+  void configurePostGame() {
+    _post('/post-game/continue', (request) async {
+      await _connector.continueFromHonor();
+      return .noContent();
+    });
+
+    _post('/post-game/play-again', (request) async {
+      await _connector.playAgain();
       return .noContent();
     });
   }

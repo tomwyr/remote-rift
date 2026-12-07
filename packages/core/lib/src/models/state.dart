@@ -18,6 +18,8 @@ sealed class const RemoteRiftState() extends Equatable {
       'found' => Found.fromJson(json),
       'championSelect' => ChampionSelect.fromJson(json),
       'inGame' => InGame(),
+      'honor' => Honor(),
+      'statistics' => Statistics(),
       'unknown' => Unknown(),
       _ => throw ArgumentError('Unexpected RemoteRiftState type $type'),
     };
@@ -30,6 +32,8 @@ sealed class const RemoteRiftState() extends Equatable {
       Found object => {'value': 'found', ...object.toJson()},
       ChampionSelect object => {'value': 'championSelect', ...object.toJson()},
       InGame() => {'value': 'inGame'},
+      Honor() => {'value': 'honor'},
+      Statistics() => {'value': 'statistics'},
       Unknown() => {'value': 'unknown'},
     };
   }
@@ -184,6 +188,10 @@ class SummonerSpell({
 }
 
 class InGame extends RemoteRiftState;
+
+class Honor extends RemoteRiftState;
+
+class Statistics extends RemoteRiftState;
 
 class Unknown extends RemoteRiftState;
 

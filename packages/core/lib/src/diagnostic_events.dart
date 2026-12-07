@@ -10,6 +10,16 @@ import 'lcu/lcu_models.dart';
 import 'models/champ_select_action.dart';
 import 'models/rune_set.dart';
 
+extension PostGameDiagnostics on AppLogger {
+  void continueFromHonorCompleted([Object? error]) {
+    _recordOutcome('league_client.post_game.continue.completed', error: error);
+  }
+
+  void playAgainCompleted([Object? error]) {
+    _recordOutcome('league_client.post_game.play_again.completed', error: error);
+  }
+}
+
 extension ChampionSelectDiagnostics on AppLogger {
   void spellChangeCompleted(int spellId, ChampionSelectSummonerSpellSlot slot, [Object? error]) {
     _recordOutcome(
@@ -83,7 +93,7 @@ const _runeCatalogEvent = 'league_client.rune_recommendation.catalog.completed';
 extension on AppLogger {
   void _recordOutcome(
     String event, {
-    required Map<String, Object> details,
+    Map<String, Object> details = const {},
     Object? error,
   }) {
     record(

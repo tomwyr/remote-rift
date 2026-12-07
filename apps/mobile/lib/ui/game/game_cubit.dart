@@ -95,6 +95,14 @@ class GameCubit({
     });
   }
 
+  void continueFromHonor() {
+    _runGameAction(.continueFromHonor, _apiClient.continueFromHonor);
+  }
+
+  void playAgain() {
+    _runGameAction(.playAgain, _apiClient.playAgain);
+  }
+
   Future<void> _listenGameStateWithRetry() async {
     try {
       await _listenGameState();

@@ -106,6 +106,22 @@ class LcuApiClient({
     await _request(.post, 'lol-matchmaking/v1/ready-check/decline');
   }
 
+  Future<PreEndOfGameSequenceEvent?> getCurrentSequenceEvent() async {
+    return await _requestJson(
+      .get,
+      'lol-pre-end-of-game/v1/currentSequenceEvent',
+      decode: (json) => .fromJson(json),
+    );
+  }
+
+  Future<void> submitHonorBallot() async {
+    await _request(.post, 'lol-honor/v1/ballot');
+  }
+
+  Future<void> playAgain() async {
+    await _request(.post, 'lol-lobby/v2/play-again');
+  }
+
   Future<ChampSelectSession> getChampSelectSession() async {
     return _requestJson(
       .get,
@@ -269,12 +285,13 @@ class LcuApiClient({
     final authorization = base64Encode(utf8.encode(credentials));
 
     final headers = {'Authorization': 'Basic $authorization', 'Content-Type': 'application/json'};
+    final encodedBody = body == null ? null : jsonEncode(body);
 
     final request = switch (method) {
       .get => _httpClient.get(url, headers: headers),
-      .post => _httpClient.post(url, headers: headers, body: jsonEncode(body)),
-      .put => _httpClient.put(url, headers: headers, body: jsonEncode(body)),
-      .patch => _httpClient.patch(url, headers: headers, body: jsonEncode(body)),
+      .post => _httpClient.post(url, headers: headers, body: encodedBody),
+      .put => _httpClient.put(url, headers: headers, body: encodedBody),
+      .patch => _httpClient.patch(url, headers: headers, body: encodedBody),
       .delete => _httpClient.delete(url, headers: headers),
     };
     return await request.timeout(_requestTimeout);

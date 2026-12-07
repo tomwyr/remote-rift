@@ -20,7 +20,7 @@ enum SimulatorStage(final GameflowPhase gameflowPhase) {
   endOfGame(.endOfGame);
 
   Duration? get duration => switch (this) {
-    .home || .lobby => null,
+    .home || .lobby || .preEndOfGame || .endOfGame => null,
     .searching => 6.seconds,
     .readyCheck => 10.seconds,
     .planning => 18.seconds,
@@ -30,8 +30,7 @@ enum SimulatorStage(final GameflowPhase gameflowPhase) {
     .finalization => 10.seconds,
     .gameStarting => 3.seconds,
     .inGame => 30.seconds,
-    .waitingForStats || .preEndOfGame => 2.seconds,
-    .endOfGame => 3.seconds,
+    .waitingForStats => 2.seconds,
   };
 
   ChampSelectTimerPhase? get championSelectPhase => switch (this) {

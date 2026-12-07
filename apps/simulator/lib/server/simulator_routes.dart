@@ -35,6 +35,9 @@ class SimulatorRoutes(final Simulator _simulator, final String _authorization) {
         LcuRoutes.declineReadyCheck,
         (_) => _perform(() => _simulator.answerReadyCheck(.declined)),
       )
+      ..get(LcuRoutes.currentSequenceEvent, (_) => _json(_simulator.currentSequenceEvent))
+      ..post(LcuRoutes.honorBallot, (_) => _perform(_simulator.submitHonorBallot))
+      ..post(LcuRoutes.playAgain, (_) => _perform(_simulator.playAgain))
       ..get(LcuRoutes.championSelectSession, (_) => _json(_simulator.championSelectSession))
       ..get(LcuRoutes.championGrid, (_) => _json(champions))
       ..get(LcuRoutes.summonerSpells, (_) => _json(spells))
