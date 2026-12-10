@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:remote_rift_ui/remote_rift_ui.dart';
 
 import '../../../i18n/strings.g.dart';
+import '../app_progress_indicator.dart';
 import '../app_search_field.dart';
 import '../layout.dart';
 import 'picker_entry.dart';
@@ -30,10 +31,8 @@ class _PickerSheetState<T> extends State<PickerSheet<T>> {
     return Column(
       crossAxisAlignment: .start,
       children: [
-        if (widget.submitting) ...[
-          const LinearProgressIndicator(),
-          const SizedBox(height: 12),
-        ],
+        AppProgressIndicator(active: widget.submitting),
+        const SizedBox(height: 12),
         if (widget.failureMessage case var message?) ...[
           Row(
             children: [
