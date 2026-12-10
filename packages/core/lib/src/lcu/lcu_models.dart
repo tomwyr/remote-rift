@@ -166,9 +166,9 @@ enum ChampSelectTimerPhase {
 
 @JsonSerializable()
 class ChampGridChampion({
-  final bool? favorite,
   final int? id,
   final String? name,
+  final List<String>? positionsFavorited,
 }) {
   factory fromJson(Map<String, dynamic> json) => _$ChampGridChampionFromJson(json);
 

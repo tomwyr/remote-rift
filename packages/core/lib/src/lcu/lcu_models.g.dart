@@ -207,16 +207,18 @@ const _$ChampSelectTimerPhaseEnumMap = {
 
 ChampGridChampion _$ChampGridChampionFromJson(Map<String, dynamic> json) =>
     ChampGridChampion(
-      favorite: json['favorite'] as bool?,
       id: (json['id'] as num?)?.toInt(),
       name: json['name'] as String?,
+      positionsFavorited: (json['positionsFavorited'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
     );
 
 Map<String, dynamic> _$ChampGridChampionToJson(ChampGridChampion instance) =>
     <String, dynamic>{
-      'favorite': instance.favorite,
       'id': instance.id,
       'name': instance.name,
+      'positionsFavorited': instance.positionsFavorited,
     };
 
 SummonerSpell _$SummonerSpellFromJson(Map<String, dynamic> json) =>

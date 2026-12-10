@@ -17,7 +17,15 @@ const championNamesById = {
 
 final champions = [
   for (var MapEntry(:key, :value) in championNamesById.entries)
-    ChampGridChampion(id: key, name: value, favorite: key == 103 || key == 99),
+    ChampGridChampion(
+      id: key,
+      name: value,
+      positionsFavorited: switch (key) {
+        103 => ['MIDDLE'],
+        99 => ['MIDDLE', 'UTILITY'],
+        _ => [],
+      },
+    ),
 ];
 
 final spells = [

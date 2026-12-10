@@ -311,7 +311,7 @@ extension ChampGridChampionMapper on lcu.ChampGridChampion {
     }
     return ChampionSelectCatalogChampion(
       id: id,
-      isFavorite: favorite ?? false,
+      isFavorite: positionsFavorited?.isNotEmpty ?? false,
       name: name,
     );
   }
