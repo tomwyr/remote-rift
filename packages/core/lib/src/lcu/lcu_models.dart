@@ -73,6 +73,56 @@ class PreEndOfGameSequenceEvent({required final String name}) {
 }
 
 @JsonSerializable()
+class HonorBallot({
+  required final int gameId,
+  required final List<HonorCandidate> eligibleAllies,
+  required final List<HonoredPlayer> honoredPlayers,
+  required final HonorVotePool votePool,
+}) {
+  factory fromJson(Map<String, dynamic> json) => _$HonorBallotFromJson(json);
+
+  Map<String, dynamic> toJson() => _$HonorBallotToJson(this);
+}
+
+@JsonSerializable()
+class HonorCandidate({
+  required final String puuid,
+  required final String summonerName,
+  required final String championName,
+}) {
+  factory fromJson(Map<String, dynamic> json) => _$HonorCandidateFromJson(json);
+
+  Map<String, dynamic> toJson() => _$HonorCandidateToJson(this);
+}
+
+@JsonSerializable()
+class HonorVote({
+  required final String recipientPuuid,
+  required final HonorType honorType,
+}) {
+  factory fromJson(Map<String, dynamic> json) => _$HonorVoteFromJson(json);
+
+  Map<String, dynamic> toJson() => _$HonorVoteToJson(this);
+}
+
+@JsonEnum(fieldRename: .screamingSnake)
+enum HonorType { heart }
+
+@JsonSerializable()
+class HonoredPlayer({required final String recipientPuuid}) {
+  factory fromJson(Map<String, dynamic> json) => _$HonoredPlayerFromJson(json);
+
+  Map<String, dynamic> toJson() => _$HonoredPlayerToJson(this);
+}
+
+@JsonSerializable()
+class HonorVotePool({required final int votes}) {
+  factory fromJson(Map<String, dynamic> json) => _$HonorVotePoolFromJson(json);
+
+  Map<String, dynamic> toJson() => _$HonorVotePoolToJson(this);
+}
+
+@JsonSerializable()
 class ChampSelectSession({
   final int? localPlayerCellId,
   final List<ChampSelectPlayer> myTeam = const [],

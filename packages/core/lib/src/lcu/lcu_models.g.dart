@@ -60,6 +60,63 @@ Map<String, dynamic> _$PreEndOfGameSequenceEventToJson(
   PreEndOfGameSequenceEvent instance,
 ) => <String, dynamic>{'name': instance.name};
 
+HonorBallot _$HonorBallotFromJson(Map<String, dynamic> json) => HonorBallot(
+  gameId: (json['gameId'] as num).toInt(),
+  eligibleAllies: (json['eligibleAllies'] as List<dynamic>)
+      .map((e) => HonorCandidate.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  honoredPlayers: (json['honoredPlayers'] as List<dynamic>)
+      .map((e) => HonoredPlayer.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  votePool: HonorVotePool.fromJson(json['votePool'] as Map<String, dynamic>),
+);
+
+Map<String, dynamic> _$HonorBallotToJson(HonorBallot instance) =>
+    <String, dynamic>{
+      'gameId': instance.gameId,
+      'eligibleAllies': instance.eligibleAllies.map((e) => e.toJson()).toList(),
+      'honoredPlayers': instance.honoredPlayers.map((e) => e.toJson()).toList(),
+      'votePool': instance.votePool.toJson(),
+    };
+
+HonorCandidate _$HonorCandidateFromJson(Map<String, dynamic> json) =>
+    HonorCandidate(
+      puuid: json['puuid'] as String,
+      summonerName: json['summonerName'] as String,
+      championName: json['championName'] as String,
+    );
+
+Map<String, dynamic> _$HonorCandidateToJson(HonorCandidate instance) =>
+    <String, dynamic>{
+      'puuid': instance.puuid,
+      'summonerName': instance.summonerName,
+      'championName': instance.championName,
+    };
+
+HonorVote _$HonorVoteFromJson(Map<String, dynamic> json) => HonorVote(
+  recipientPuuid: json['recipientPuuid'] as String,
+  honorType: $enumDecode(_$HonorTypeEnumMap, json['honorType']),
+);
+
+Map<String, dynamic> _$HonorVoteToJson(HonorVote instance) => <String, dynamic>{
+  'recipientPuuid': instance.recipientPuuid,
+  'honorType': _$HonorTypeEnumMap[instance.honorType]!,
+};
+
+const _$HonorTypeEnumMap = {HonorType.heart: 'HEART'};
+
+HonoredPlayer _$HonoredPlayerFromJson(Map<String, dynamic> json) =>
+    HonoredPlayer(recipientPuuid: json['recipientPuuid'] as String);
+
+Map<String, dynamic> _$HonoredPlayerToJson(HonoredPlayer instance) =>
+    <String, dynamic>{'recipientPuuid': instance.recipientPuuid};
+
+HonorVotePool _$HonorVotePoolFromJson(Map<String, dynamic> json) =>
+    HonorVotePool(votes: (json['votes'] as num).toInt());
+
+Map<String, dynamic> _$HonorVotePoolToJson(HonorVotePool instance) =>
+    <String, dynamic>{'votes': instance.votes};
+
 ChampSelectSession _$ChampSelectSessionFromJson(Map<String, dynamic> json) =>
     ChampSelectSession(
       localPlayerCellId: (json['localPlayerCellId'] as num?)?.toInt(),

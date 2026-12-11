@@ -14,7 +14,9 @@ class LcuRoutes {
   static const declineReadyCheck = '$readyCheck/decline';
 
   static const currentSequenceEvent = '/lol-pre-end-of-game/v1/currentSequenceEvent';
-  static const honorBallot = '/lol-honor/v1/ballot';
+  static const honorBallot = '/lol-honor-v2/v1/ballot';
+  static const honorPlayer = '/lol-honor/v1/honor';
+  static const submitHonorBallot = '/lol-honor/v1/ballot';
   static const playAgain = '/lol-lobby/v2/play-again';
 
   static const _championSelect = '/lol-champ-select/v1';

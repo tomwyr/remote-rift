@@ -105,6 +105,22 @@ class RemoteRiftApiClient.withClients({
     await _post('/queue/decline', _logger.declineMatchCompleted);
   }
 
+  Future<HonorBallot> getHonorBallot() async {
+    return await _get(
+      '/post-game/honor',
+      _logger.honorBallotCompleted,
+      decode: (json) => .fromJson(json),
+    );
+  }
+
+  Future<void> honorTeammate(HonorTeammateInput input) async {
+    await _post(
+      '/post-game/honor',
+      _logger.honorTeammateCompleted,
+      body: jsonEncode(input.toJson()),
+    );
+  }
+
   Future<void> continueFromHonor() async {
     await _post('/post-game/continue', _logger.continueFromHonorCompleted);
   }
@@ -114,19 +130,23 @@ class RemoteRiftApiClient.withClients({
   }
 
   Future<ChampionSelectCatalog> getChampSelectCatalog() async {
-    final response = await _get('/champ-select/catalog');
-    return .fromJson(jsonDecode(response.body));
+    return await _get(
+      '/champ-select/catalog',
+      _logger.champSelectCatalogCompleted,
+      decode: (json) => .fromJson(json),
+    );
   }
 
   Future<RuneSetCatalog> getRuneSets() async {
-    final RuneSetCatalog catalog;
-    try {
-      final response = await _get('/champ-select/rune-sets');
-      catalog = .fromJson(jsonDecode(response.body));
-    } catch (error) {
-      _logger.runeSetCatalogFailed(error);
-      rethrow;
-    }
+    final catalog = await _get<RuneSetCatalog>(
+      '/champ-select/rune-sets',
+      (error) {
+        if (error != null) {
+          _logger.runeSetCatalogFailed(error);
+        }
+      },
+      decode: (json) => .fromJson(json),
+    );
     _logger.runeSetCatalogCompleted(catalog);
     return catalog;
   }
@@ -177,20 +197,38 @@ class RemoteRiftApiClient.withClients({
     await _post('/champ-select/lock-in', _logger.lockInChampionCompleted);
   }
 
+  Future<T> _get<T>(
+    String route,
+    void Function(Object?) recordCompletion, {
+    required T Function(Map<String, dynamic>) decode,
+  }) async {
+    return await _withCompletion(() async {
+      final url = Uri.parse('${await _httpBaseUrl}$route');
+      final response = await _request(() => _httpClient.get(url));
+      return decode(jsonDecode(response.body));
+    }, recordCompletion);
+  }
+
   Future<void> _post(String route, void Function(Object?) recordCompletion, {String? body}) async {
-    try {
+    await _withCompletion(() async {
       final url = Uri.parse('${await _httpBaseUrl}$route');
       await _request(() => _httpClient.post(url, body: body));
+    }, recordCompletion);
+  }
+
+  Future<T> _withCompletion<T>(
+    Future<T> Function() action,
+    void Function(Object?) recordCompletion,
+  ) async {
+    final T result;
+    try {
+      result = await action();
     } catch (error) {
       recordCompletion(error);
       rethrow;
     }
     recordCompletion(null);
-  }
-
-  Future<Response> _get(String route) async {
-    final url = Uri.parse('${await _httpBaseUrl}$route');
-    return await _request(() => _httpClient.get(url));
+    return result;
   }
 
   Future<Response> _request(Future<Response> Function() request) async {

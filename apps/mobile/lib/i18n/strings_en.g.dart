@@ -43,6 +43,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	// Translations
 	late final Translations$app$en app = Translations$app$en._(_root);
 	late final Translations$gameState$en gameState = Translations$gameState$en._(_root);
+	late final Translations$honor$en honor = Translations$honor$en._(_root);
 	late final Translations$runes$en runes = Translations$runes$en._(_root);
 	late final Translations$picker$en picker = Translations$picker$en._(_root);
 	late final Translations$championSelect$en championSelect = Translations$championSelect$en._(_root);
@@ -120,15 +121,6 @@ class Translations$gameState$en {
 	/// en: 'Wait for the current game to finish before queueing again.'
 	String get inGameDescription => 'Wait for the current game to finish before queueing again.';
 
-	/// en: 'Honor'
-	String get honorTitle => 'Honor';
-
-	/// en: 'Continue to the post-game statistics.'
-	String get honorDescription => 'Continue to the post-game statistics.';
-
-	/// en: 'Continue'
-	String get honorContinueButton => 'Continue';
-
 	/// en: 'Statistics'
 	String get statisticsTitle => 'Statistics';
 
@@ -149,6 +141,48 @@ class Translations$gameState$en {
 
 	/// en: 'Review the current game state, then try again if the action is still available.'
 	String get actionRecoveryDescription => 'Review the current game state, then try again if the action is still available.';
+}
+
+// Path: honor
+class Translations$honor$en {
+	Translations$honor$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Honor'
+	String get title => 'Honor';
+
+	/// en: 'Tap a teammate to give them an honor.'
+	String get description => 'Tap a teammate to give them an honor.';
+
+	/// en: 'Honors left: $count'
+	String remainingVotes({required Object count}) => 'Honors left: ${count}';
+
+	/// en: 'Honored'
+	String get honored => 'Honored';
+
+	/// en: 'You have no honors left to give.'
+	String get noVotesLeft => 'You have no honors left to give.';
+
+	/// en: 'There are no eligible teammates left to honor.'
+	String get noEligibleTeammates => 'There are no eligible teammates left to honor.';
+
+	/// en: 'Couldn't load the Honor ballot.'
+	String get loadFailed => 'Couldn\'t load the Honor ballot.';
+
+	/// en: 'Couldn't confirm the honor.'
+	String get voteFailed => 'Couldn\'t confirm the honor.';
+
+	/// en: 'Couldn't continue to Statistics. Try again.'
+	String get continueFailed => 'Couldn\'t continue to Statistics. Try again.';
+
+	/// en: 'Retry'
+	String get retry => 'Retry';
+
+	/// en: 'Continue'
+	String get continueButton => 'Continue';
 }
 
 // Path: runes
@@ -410,8 +444,8 @@ class Translations$connection$en {
 	/// en: 'Riot Client is opening on your desktop. Select Play there to start League.'
 	String get startingGameClientDescription => 'Riot Client is opening on your desktop. Select Play there to start League.';
 
-	/// en: 'Couldn’t open Riot Client. Check that it is installed, then try again.'
-	String get gameClientLaunchFailedDescription => 'Couldn’t open Riot Client. Check that it is installed, then try again.';
+	/// en: 'Couldn't open Riot Client. Check that it is installed, then try again.'
+	String get gameClientLaunchFailedDescription => 'Couldn\'t open Riot Client. Check that it is installed, then try again.';
 
 	/// en: 'Open Riot Client'
 	String get openRiotClient => 'Open Riot Client';
@@ -660,9 +694,6 @@ extension on Translations {
 			'gameState.foundDeclinedDescription' => 'Waiting for the game to cancel before returning to the lobby.',
 			'gameState.inGameTitle' => 'Game in progress',
 			'gameState.inGameDescription' => 'Wait for the current game to finish before queueing again.',
-			'gameState.honorTitle' => 'Honor',
-			'gameState.honorDescription' => 'Continue to the post-game statistics.',
-			'gameState.honorContinueButton' => 'Continue',
 			'gameState.statisticsTitle' => 'Statistics',
 			'gameState.statisticsDescription' => 'The game has ended. Return to the lobby when you\'re ready.',
 			'gameState.playAgainButton' => 'Play Again',
@@ -670,6 +701,17 @@ extension on Translations {
 			'gameState.unknownDescription' => 'The game is running, but its current state cannot be identified. Restart the League Client and Remote Rift Desktop, or join manually this time.',
 			'gameState.actionFailed' => 'Action not completed',
 			'gameState.actionRecoveryDescription' => 'Review the current game state, then try again if the action is still available.',
+			'honor.title' => 'Honor',
+			'honor.description' => 'Tap a teammate to give them an honor.',
+			'honor.remainingVotes' => ({required Object count}) => 'Honors left: ${count}',
+			'honor.honored' => 'Honored',
+			'honor.noVotesLeft' => 'You have no honors left to give.',
+			'honor.noEligibleTeammates' => 'There are no eligible teammates left to honor.',
+			'honor.loadFailed' => 'Couldn\'t load the Honor ballot.',
+			'honor.voteFailed' => 'Couldn\'t confirm the honor.',
+			'honor.continueFailed' => 'Couldn\'t continue to Statistics. Try again.',
+			'honor.retry' => 'Retry',
+			'honor.continueButton' => 'Continue',
 			'runes.label' => 'Runes',
 			'runes.pickerTitle' => 'Choose runes',
 			'runes.pickerGuidance' => 'Select a rune set to use in this match.',
@@ -754,7 +796,7 @@ extension on Translations {
 			'connection.unavailableGameClientTitle' => 'League Client is unavailable',
 			'connection.unavailableGameClientDescription' => 'Open Riot Client on your desktop, then select Play to start League.',
 			'connection.startingGameClientDescription' => 'Riot Client is opening on your desktop. Select Play there to start League.',
-			'connection.gameClientLaunchFailedDescription' => 'Couldn’t open Riot Client. Check that it is installed, then try again.',
+			'connection.gameClientLaunchFailedDescription' => 'Couldn\'t open Riot Client. Check that it is installed, then try again.',
 			'connection.openRiotClient' => 'Open Riot Client',
 			'connection.incompatibleTitle' => 'Update required',
 			'connection.incompatibleDescription' => 'Your desktop application is out of date and isn\'t compatible anymore. Please update it to continue.',

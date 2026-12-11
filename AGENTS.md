@@ -126,6 +126,8 @@
   the selected input, perform feature validation and persistence, and emit recoverable typed failures.
 - For a fixed set of actions, use an explicit value-equal status wrapper with named properties and
   generated `CopyWith`.
+- When updating state with multiple `copyWith` calls, bind an intermediate update or the complete
+  updated state to a local variable before emitting it.
 - Name state variants relative to each top-level cubit's state hierarchy, following the established
   `Initial`, `Loading`, `Failed`, and `Data` convention where applicable.
 - A sealed state base may provide a finite status valid for every variant; data-bearing variants override it with resolved status so widgets need not extract subtypes.
@@ -196,6 +198,8 @@
   redirections, one straightforward condition, or a single switch expression.
 - Use a conditional expression when returning one of two simple values.
 - Use braces for `if` control flows, except an early return that fits within 40 characters.
+- Keep consecutive early-return guards together. Leave a blank line after the last guard only when
+  the main flow that follows is a self-contained block of at least three lines of code.
 - Non-empty Dart `switch` cases end automatically; use `break` only for intentional no-op cases.
 - Prefer pattern matching and guards when clearer than chained conditions for nullable, validated values.
 - Prefer `var` over `final` in pattern matches.

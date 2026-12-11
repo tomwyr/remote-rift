@@ -17,9 +17,6 @@ gameState:
   foundDeclinedDescription: "Waiting for the game to cancel before returning to the lobby."
   inGameTitle: "Game in progress"
   inGameDescription: "Wait for the current game to finish before queueing again."
-  honorTitle: "Honor"
-  honorDescription: "Continue to the post-game statistics."
-  honorContinueButton: "Continue"
   statisticsTitle: "Statistics"
   statisticsDescription: "The game has ended. Return to the lobby when you're ready."
   playAgainButton: "Play Again"
@@ -27,6 +24,19 @@ gameState:
   unknownDescription: "The game is running, but its current state cannot be identified. Restart the League Client and Remote Rift Desktop, or join manually this time."
   actionFailed: "Action not completed"
   actionRecoveryDescription: "Review the current game state, then try again if the action is still available."
+
+honor:
+  title: "Honor"
+  description: "Tap a teammate to give them an honor."
+  remainingVotes: "Honors left: $count"
+  honored: "Honored"
+  noVotesLeft: "You have no honors left to give."
+  noEligibleTeammates: "There are no eligible teammates left to honor."
+  loadFailed: "Couldn't load the Honor ballot."
+  voteFailed: "Couldn't confirm the honor."
+  continueFailed: "Couldn't continue to Statistics. Try again."
+  retry: "Retry"
+  continueButton: "Continue"
 
 runes:
   label: "Runes"
@@ -128,7 +138,7 @@ connection:
   unavailableGameClientTitle: "League Client is unavailable"
   unavailableGameClientDescription: "Open Riot Client on your desktop, then select Play to start League."
   startingGameClientDescription: "Riot Client is opening on your desktop. Select Play there to start League."
-  gameClientLaunchFailedDescription: "Couldn’t open Riot Client. Check that it is installed, then try again."
+  gameClientLaunchFailedDescription: "Couldn't open Riot Client. Check that it is installed, then try again."
   openRiotClient: "Open Riot Client"
   incompatibleTitle: "Update required"
   incompatibleDescription: "Your desktop application is out of date and isn't compatible anymore. Please update it to continue."

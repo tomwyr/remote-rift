@@ -125,6 +125,14 @@ extension MatchmakingDiagnostics on AppLogger {
 }
 
 extension PostGameDiagnostics on AppLogger {
+  void honorBallotCompleted(Object? error) {
+    _recordConnectorOperation('/post-game/honor', error, action: 'read');
+  }
+
+  void honorTeammateCompleted(Object? error) {
+    _recordConnectorOperation('/post-game/honor', error, action: 'vote');
+  }
+
   void continueFromHonorCompleted(Object? error) {
     _recordConnectorOperation('/post-game/continue', error);
   }
@@ -135,6 +143,10 @@ extension PostGameDiagnostics on AppLogger {
 }
 
 extension ChampionSelectDiagnostics on AppLogger {
+  void champSelectCatalogCompleted(Object? error) {
+    _recordConnectorOperation('/champ-select/catalog', error);
+  }
+
   void pickChampionCompleted(Object? error) {
     _recordConnectorOperation('/champ-select/champion', error, action: 'pick');
   }

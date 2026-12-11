@@ -95,10 +95,6 @@ class GameCubit({
     });
   }
 
-  void continueFromHonor() {
-    _runGameAction(.continueFromHonor, _apiClient.continueFromHonor);
-  }
-
   void playAgain() {
     _runGameAction(.playAgain, _apiClient.playAgain);
   }

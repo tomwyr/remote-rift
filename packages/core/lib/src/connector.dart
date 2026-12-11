@@ -10,11 +10,13 @@ import 'lcu/lcu_api_client.dart';
 import 'lcu/lcu_connection.dart';
 import 'lcu/lcu_models.dart' as lcu;
 import 'mappers/champion_select.dart';
+import 'mappers/honor.dart';
 import 'mappers/lobby_role_preferences.dart';
 import 'mappers/queue.dart';
 import 'mappers/rune_set.dart';
 import 'models/champ_select_action.dart';
 import 'models/champion.dart';
+import 'models/honor.dart';
 import 'models/queue.dart';
 import 'models/response.dart';
 import 'models/rune_set.dart';
@@ -98,18 +100,32 @@ class RemoteRiftConnector._init({
     }
   }
 
+  Future<HonorBallot> getHonorBallot() async {
+    await _requireHonor();
+    final ballot = await _lcuApi.getHonorBallot();
+    return ballot.toHonorBallot();
+  }
+
+  Future<void> honorTeammate(HonorTeammateInput input) async {
+    try {
+      final ballot = await getHonorBallot();
+      if (input.gameId != ballot.gameId) {
+        throw RemoteRiftStateError.honorBallotChanged;
+      }
+      if (!ballot.canHonor(input.recipientId)) {
+        throw RemoteRiftStateError.honorVoteUnavailable;
+      }
+      await _lcuApi.honorPlayer(input.recipientId);
+    } catch (error) {
+      _logger.honorTeammateCompleted(error);
+      rethrow;
+    }
+    _logger.honorTeammateCompleted();
+  }
+
   Future<void> continueFromHonor() async {
     try {
-      if (await _lcuApi.getGameflowPhase() != .preEndOfGame) {
-        throw RemoteRiftStateError.notHonor;
-      }
-
-      final event = await _lcuApi.getCurrentSequenceEvent();
-      if (event?.name != lcu.PreEndOfGameSequenceEvent.honorVoteName) {
-        throw RemoteRiftStateError.notHonor;
-      }
-
-      // Submitting the ballot lets the League Client advance its post-game sequence.
+      await _requireHonor();
       await _lcuApi.submitHonorBallot();
     } catch (error) {
       _logger.continueFromHonorCompleted(error);
@@ -328,6 +344,17 @@ class RemoteRiftConnector._init({
       throw RemoteRiftStateError.championSelectUnavailable;
     }
     return ChampionSelectCatalog(champions: catalogChampions, summonerSpells: catalogSpells);
+  }
+
+  Future<void> _requireHonor() async {
+    final phase = await _lcuApi.getGameflowPhase();
+    if (phase != .preEndOfGame) {
+      throw RemoteRiftStateError.notHonor;
+    }
+    final event = await _lcuApi.getCurrentSequenceEvent();
+    if (event?.name != lcu.PreEndOfGameSequenceEvent.honorVoteName) {
+      throw RemoteRiftStateError.notHonor;
+    }
   }
 
   Stream<void> _tickStream({required int seconds}) {
@@ -670,6 +697,8 @@ enum RemoteRiftStateError implements Exception {
   notChampionSelect,
   notHonor,
   notStatistics,
+  honorBallotChanged,
+  honorVoteUnavailable,
   championSelectUnavailable,
   championSelectActionUnavailable,
   championSelectActionRejected,

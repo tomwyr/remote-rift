@@ -6,6 +6,7 @@ export 'src/game_client/game_client_launcher.dart';
 export 'src/lcu/lcu_connection.dart';
 export 'src/lcu/lcu_connection_store.dart';
 export 'src/models/champion.dart';
+export 'src/models/honor.dart';
 export 'src/models/queue.dart';
 export 'src/models/role_preference_input.dart';
 export 'src/models/champ_select_action.dart';

@@ -180,6 +180,21 @@ class ConnectorRoutes(
   }
 
   void configurePostGame() {
+    _get('/post-game/honor', (request) async {
+      final ballot = await _connector.getHonorBallot();
+      return .ok(ballot.toJson());
+    });
+
+    _post('/post-game/honor', (request) async {
+      final input = await request.decodeBodyOrNull(HonorTeammateInput.fromJson);
+      if (input == null || input.gameId <= 0 || input.recipientId.trim().isEmpty) {
+        return .badRequest();
+      }
+
+      await _connector.honorTeammate(input);
+      return .noContent();
+    });
+
     _post('/post-game/continue', (request) async {
       await _connector.continueFromHonor();
       return .noContent();

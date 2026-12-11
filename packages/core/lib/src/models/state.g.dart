@@ -174,6 +174,7 @@ const _$ChampionSelectTurnEnumMap = {
   ChampionSelectTurn.teammateBan: 'teammateBan',
   ChampionSelectTurn.teammatePick: 'teammatePick',
   ChampionSelectTurn.enemyBan: 'enemyBan',
+  ChampionSelectTurn.bothTeamsBan: 'bothTeamsBan',
   ChampionSelectTurn.enemyPick: 'enemyPick',
 };
 

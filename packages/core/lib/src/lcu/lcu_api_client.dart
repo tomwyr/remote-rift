@@ -114,6 +114,15 @@ class LcuApiClient({
     );
   }
 
+  Future<HonorBallot> getHonorBallot() async {
+    return await _requestJson(.get, 'lol-honor-v2/v1/ballot', decode: (json) => .fromJson(json));
+  }
+
+  Future<void> honorPlayer(String recipientPuuid) async {
+    final vote = HonorVote(recipientPuuid: recipientPuuid, honorType: .heart);
+    await _request(.post, 'lol-honor/v1/honor', vote.toJson());
+  }
+
   Future<void> submitHonorBallot() async {
     await _request(.post, 'lol-honor/v1/ballot');
   }
@@ -256,15 +265,16 @@ class LcuApiClient({
 
     try {
       return await execute();
-    } on SocketException catch (_) {
-      // Retry once in case the error was caused by a stale lockfile.
-      await _lcuConnection.refreshLockfileData();
-      try {
-        return await execute();
-      } on SocketException catch (_) {
-        throw LcuApiClientError.unreachable;
-      }
     } catch (error) {
+      if (error case SocketException() when method != .post) {
+        // Retry once in case the error was caused by a stale lockfile.
+        await _lcuConnection.refreshLockfileData();
+        try {
+          return await execute();
+        } on SocketException {
+          throw LcuApiClientError.unreachable;
+        }
+      }
       if (error case ClientException() || IOException() || TimeoutException()) {
         throw LcuApiClientError.connectionLost;
       }

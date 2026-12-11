@@ -11,6 +11,10 @@ import 'models/champ_select_action.dart';
 import 'models/rune_set.dart';
 
 extension PostGameDiagnostics on AppLogger {
+  void honorTeammateCompleted([Object? error]) {
+    _recordOutcome('league_client.post_game.honor.completed', error: error);
+  }
+
   void continueFromHonorCompleted([Object? error]) {
     _recordOutcome('league_client.post_game.continue.completed', error: error);
   }

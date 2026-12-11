@@ -45,6 +45,8 @@ extension on RemoteRiftStateError {
     .notChampionSelect => 'This action requires champion select.',
     .notHonor => 'This action requires the post-game honor screen.',
     .notStatistics => 'This action requires the post-game statistics screen.',
+    .honorBallotChanged => 'The post-game honor ballot has changed.',
+    .honorVoteUnavailable => 'This honor vote is unavailable.',
     .championSelectUnavailable => 'Champion select data is unavailable.',
     .championSelectActionUnavailable => 'This champion select action is unavailable.',
     .championSelectActionRejected => 'The champion select action was rejected.',

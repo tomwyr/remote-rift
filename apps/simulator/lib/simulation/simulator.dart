@@ -21,6 +21,12 @@ class Simulator {
   var _declineNextMatch = false;
   _Lobby? _lobby;
   SimulatedChampionSelect? _championSelect;
+  final _honoredPlayers = <HonoredPlayer>[];
+  static const _honorVotes = 2;
+  final _honorTeammates = [
+    HonorCandidate(puuid: 'sim-honor-1', summonerName: 'Maple', championName: 'Ahri'),
+    HonorCandidate(puuid: 'sim-honor-2', summonerName: 'Cinder', championName: 'Leona'),
+  ];
 
   SimulatorSnapshot get snapshot {
     return (
@@ -45,6 +51,16 @@ class Simulator {
     return _stage == .preEndOfGame
         ? PreEndOfGameSequenceEvent(name: PreEndOfGameSequenceEvent.honorVoteName)
         : null;
+  }
+
+  HonorBallot get honorBallot {
+    _requireStage(.preEndOfGame);
+    return HonorBallot(
+      gameId: _stageRevision,
+      eligibleAllies: _honorTeammates,
+      honoredPlayers: .unmodifiable(_honoredPlayers),
+      votePool: HonorVotePool(votes: _honorVotes),
+    );
   }
 
   GameflowSession? get gameflowSession {
@@ -164,6 +180,19 @@ class Simulator {
   void submitHonorBallot() {
     _requireStage(.preEndOfGame);
     _enter(.endOfGame);
+  }
+
+  void honorPlayer(HonorVote vote) {
+    _requireStage(.preEndOfGame);
+    final recipient = vote.recipientPuuid;
+    if (!_honorTeammates.any((player) => player.puuid == recipient)) {
+      throw SimulatorRequestError.invalidInput;
+    }
+    if (_honoredPlayers.length >= _honorVotes ||
+        _honoredPlayers.any((player) => player.recipientPuuid == recipient)) {
+      throw SimulatorRequestError.invalidState;
+    }
+    _honoredPlayers.add(HonoredPlayer(recipientPuuid: recipient));
   }
 
   void playAgain() {
@@ -323,6 +352,9 @@ class Simulator {
       ..reset();
     _stage = stage;
     _stageRevision++;
+    if (stage == .preEndOfGame) {
+      _honoredPlayers.clear();
+    }
     if (stage.duration case var duration?) {
       _elapsed.start();
       _stageTimer = Timer(duration, _expireStage);

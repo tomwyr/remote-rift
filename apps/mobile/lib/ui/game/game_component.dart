@@ -8,6 +8,7 @@ import '../../dependencies.dart';
 import '../../i18n/strings.g.dart';
 import '../champion_select/champion_select_component.dart';
 import '../common/utils.dart';
+import '../honor/honor_component.dart';
 import '../widgets/bloc_listener.dart';
 import '../widgets/delayed_display.dart';
 import '../widgets/layout.dart';
@@ -165,19 +166,7 @@ class const GameComponent({super.key}) extends StatelessWidget {
               ),
             ),
 
-            Honor() => AppStatusLayout(
-              body: GameDataBody(
-                queueName: queueName,
-                title: t.gameState.honorTitle,
-                description: t.gameState.honorDescription,
-                tone: .neutral,
-                icon: Icons.favorite_border,
-              ),
-              action: AppStatusAction(
-                label: t.gameState.honorContinueButton,
-                onPressed: !loading ? cubit.continueFromHonor : null,
-              ),
-            ),
+            Honor() => HonorComponent.builder(queueName: queueName),
 
             Statistics() => AppStatusLayout(
               body: GameDataBody(

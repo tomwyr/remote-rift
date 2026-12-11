@@ -20,6 +20,7 @@ import 'ui/champion_select/spells/spells_cubit.dart';
 import 'ui/connection/connection_cubit.dart';
 import 'ui/diagnostics/diagnostics_cubit.dart';
 import 'ui/game/game_cubit.dart';
+import 'ui/honor/honor_cubit.dart';
 
 class Dependencies {
   static final appConfig = AppConfig.defaults();
@@ -44,6 +45,10 @@ class Dependencies {
   );
 
   static GameCubit gameCubit(BuildContext context) => GameCubit(apiClient: _apiClient);
+
+  static HonorCubit honorCubit(BuildContext context) {
+    return HonorCubit(apiClient: _apiClient);
+  }
 
   static ChampionSelectCubit championSelectCubit(
     BuildContext context, {
