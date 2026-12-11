@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:path/path.dart' as path;
 import 'package:remote_rift_core/remote_rift_core.dart';
 
@@ -14,7 +15,13 @@ class ChampionHistoryStore(Directory directory) {
 
   Future<ChampionHistory> load() async {
     try {
-      return await _store.load() ?? .empty();
+      final history = await _store.load();
+      if (history == null) return .empty();
+
+      final recent = history.pruned(clock.now());
+      if (recent == history) return history;
+
+      return await _store.update((current) => (current ?? history).pruned(clock.now()));
     } catch (error) {
       if (error case FileSystemException() || FormatException() || TypeError()) {
         throw ChampionHistoryError.unavailable;
