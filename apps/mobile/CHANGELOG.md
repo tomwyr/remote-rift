@@ -1,8 +1,9 @@
 ## [0.19.0] - 2026-12-11
 
-- Honor teammates after a match. The app advances automatically after you use your last vote.
-- See when both teams are banning, and keep the champion picker steady while it loads.
-- Recent champion picks and bans expire so the picker stays current.
+- Added teammate honors after a match. The app automatically opens Statistics after the last vote.
+- Added a champion select status for when both teams are banning.
+- Kept the champion picker steady while it loads.
+- Limited recent champion picks to the last five days.
 - Requires Desktop 0.17.1 or later.
 
 ## [0.18.0] - 2026-12-07
