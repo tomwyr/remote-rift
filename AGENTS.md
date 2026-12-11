@@ -71,6 +71,8 @@
 - Expose elapsed or remaining time as `Duration`, not numeric milliseconds or seconds.
 - Define JSON converters in dedicated converter files, keep wire units explicit, and verify both serialization directions when changing a time type.
 - Prefer `json_serializable`; use a custom converter only when generated `fromJson` and `toJson` APIs cannot express the boundary.
+- Check the package's `build.yaml` before setting serializer options on a model. Rely on package
+  defaults for behavior shared by its models.
 - Do not suppress generated serialization APIs unless omission is required for correct behavior.
 - Decode sealed JSON types by switching directly on the discriminator and delegating to the selected variant's generated `fromJson` factory.
 - Use `package:time` for readable duration creation and waiting, such as `1.seconds`, `100.milliseconds`, and `duration.delay`.
@@ -96,7 +98,9 @@
 - Coalesce concurrent loads through the in-flight future, clear it when settled, and propagate errors so later calls can retry.
 - Do not broadly catch errors as missing data; catch only for required cleanup, then rethrow.
 - Throw typed feature domain/state errors from orchestration; do not use generic argument errors for invalid external or current-state conditions.
-- Keep equivalent client operations consistent in request encoding, headers, and error handling; add HTTP-status translation or protocol metadata only when endpoint-specific.
+- Keep request encoding, headers, and error handling consistent across equivalent client
+  operations. Let connector errors propagate through shared route handling. Add HTTP-status
+  translation or protocol metadata only when the endpoint contract requires it.
 - Keep feature-specific guards at feature boundaries; do not alter shared action-helper behavior, including concurrency semantics, without a shared requirement.
 - Carry forward data fetched in an earlier step when its source, freshness, and fields meet the
   next operation's requirements. Fetch again when the next operation needs updated values, an
@@ -140,6 +144,8 @@
 - For a modal route requiring an existing bloc, re-expose it with `BlocProvider.value`; do not create feature cubits solely for access in a new route context.
 - Extract a self-contained sheet or substantial state branch into a meaningful widget that owns local UI state and resolves context dependencies instead of receiving forwarded callbacks or blocs.
 - Name extracted widgets for the UI they build rather than the state variant that supplies their data.
+- Use a switch for mutually exclusive widget states and independent conditions for widgets that
+  can appear together.
 - Use modal-route constraints for sheet bounds and `SafeArea` for system insets; do not manually recompute viewport height or safe-area padding unless required interaction behavior cannot use them.
 - Use `context.select` for narrow dependencies and `context.watch` for complete state; do not add builders solely to read bloc state.
 - Resolve `context.select`, `context.watch`, and `context.read` before constructing widget subtrees; do not nest them in constructor arguments, and extract meaningful state branches when that keeps dependencies with presentation.
@@ -152,6 +158,8 @@
 
 ## Dart style
 
+- Follow the pattern used by comparable code. Keep shared APIs and behavior when they meet the
+  requirement. Introduce a new pattern only to address a concrete need the existing one cannot meet.
 - Use dot shorthand when the receiver type is inferred, including `.infinity` and `.all`; spell out unnamed constructors rather than using `.new(...)`.
 - When dot shorthand lacks an inferred receiver, restructure to establish context rather than adding an explicit local type solely for shorthand.
 - In primary constructors, use `final` field parameters only when values are used after construction; keep values used only for initialization as ordinary parameters.
