@@ -69,6 +69,10 @@ class SimulatorCubit(final Simulator _simulator) extends Cubit<SimulatorViewStat
     _apply(stage, _simulator.advance);
   }
 
+  void jumpToStage(SimulatorStage stage) {
+    _simulator.jumpToStage(stage);
+  }
+
   void _start() async {
     if (_startupInFlight != null) return;
     final startup = _startServer();

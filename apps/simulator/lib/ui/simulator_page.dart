@@ -5,6 +5,7 @@ import 'package:remote_rift_ui/remote_rift_ui.dart';
 
 import '../i18n/strings.g.dart';
 import '../simulation/simulator_queue.dart';
+import '../simulation/simulator_stage.dart';
 import '../simulation/simulator.dart';
 import 'simulator_cubit.dart';
 import 'simulator_labels.dart';
@@ -150,20 +151,15 @@ class const _ConnectionDetails({
 class const _SessionCard() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final (online, stage, queue, response, seconds) = context.select((SimulatorCubit cubit) {
+    final (online, stage, queue, seconds) = context.select((SimulatorCubit cubit) {
       final session = cubit.state.session;
       final timeLeft = session.timeLeft;
       final seconds = timeLeft == null
           ? null
           : (timeLeft.inMicroseconds / Duration.microsecondsPerSecond).ceil();
-      return (session.online, session.stage, session.queue, session.readyCheckResponse, seconds);
+      return (session.online, session.stage, session.queue, seconds);
     });
     final theme = Theme.of(context);
-    final detail = switch (response) {
-      .accepted => t.session.readyAccepted,
-      .declined => t.session.readyDeclined,
-      .none => null,
-    };
 
     return _Section(
       title: t.session.title,
@@ -183,8 +179,58 @@ class const _SessionCard() extends StatelessWidget {
         ),
         if (queue != null) Text(queue.localizedName),
         if (online && stage == .home) Text(t.session.noQueue),
-        if (detail != null) Text(detail),
         if (online) const _SessionActions(),
+        const Padding(
+          padding: .only(top: 8),
+          child: _SessionStageSlider(),
+        ),
+      ],
+    );
+  }
+}
+
+class const _SessionStageSlider() extends StatefulWidget {
+  @override
+  State<_SessionStageSlider> createState() => _SessionStageSliderState();
+}
+
+class _SessionStageSliderState extends State<_SessionStageSlider> {
+  SimulatorStage? _previewStage;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<SimulatorCubit>();
+    final (online, stage, queue) = context.select((SimulatorCubit cubit) {
+      final session = cubit.state.session;
+      return (session.online, session.stage, session.queue ?? SimulatorQueue.draft);
+    });
+    final stages = SimulatorStage.values.where(queue.supportsStage).toList();
+    final preview = _previewStage;
+    final selectedStage = online && preview != null && stages.contains(preview) ? preview : stage;
+    final divisions = stages.length - 1;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        Text(
+          t.session.phaseSlider.title,
+          style: textTheme.titleSmall?.copyWith(fontWeight: .w600),
+        ),
+        Text(t.session.phaseSlider.description, style: textTheme.bodySmall),
+        Slider(
+          value: stages.indexOf(selectedStage).toDouble(),
+          max: divisions.toDouble(),
+          divisions: divisions,
+          label: selectedStage.localizedName,
+          onChanged: online
+              ? (value) => setState(() => _previewStage = stages[value.round()])
+              : null,
+          onChangeEnd: (value) {
+            setState(() => _previewStage = null);
+            cubit.jumpToStage(stages[value.round()]);
+          },
+        ),
       ],
     );
   }
@@ -194,10 +240,9 @@ class const _SessionActions() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<SimulatorCubit>();
-    final (stage, response) = context.select((SimulatorCubit cubit) {
-      final session = cubit.state.session;
-      return (session.stage, session.readyCheckResponse);
-    });
+    final stage = context.select((SimulatorCubit cubit) => cubit.state.session.stage);
+    if (stage == .readyCheck) return const _ReadyCheckActions();
+
     final buttons = switch (stage) {
       .home => [
         for (var queue in SimulatorQueue.values)
@@ -210,10 +255,6 @@ class const _SessionActions() extends StatelessWidget {
       .searching => [
         (t.actions.findNow, () => cubit.advance(stage)),
         (t.actions.stopSearch, cubit.stopSearch),
-      ],
-      .readyCheck when response == .none => [
-        (t.actions.accept, () => cubit.answerReadyCheck(.accepted)),
-        (t.actions.decline, () => cubit.answerReadyCheck(.declined)),
       ],
       .inGame => [(t.actions.endGame, () => cubit.advance(stage))],
       .preEndOfGame => [(t.actions.continueFromHonor, () => cubit.advance(stage))],
@@ -232,6 +273,59 @@ class const _SessionActions() extends StatelessWidget {
             ElevatedButton(style: primaryStyle, onPressed: action, child: Text(label))
           else
             OutlinedButton(style: secondaryStyle, onPressed: action, child: Text(label)),
+      ],
+    );
+  }
+}
+
+class const _ReadyCheckActions() extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<SimulatorCubit>();
+    final response = context.select(
+      (SimulatorCubit cubit) => cubit.state.session.readyCheckResponse,
+    );
+    final primaryStyle = ElevatedButton.styleFrom(minimumSize: _buttonMinimumSize);
+    final secondaryStyle = OutlinedButton.styleFrom(minimumSize: _buttonMinimumSize);
+
+    return IndexedStack(
+      index: switch (response) {
+        .none => 0,
+        .accepted => 1,
+        .declined => 2,
+      },
+      alignment: .centerLeft,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            ElevatedButton(
+              style: primaryStyle,
+              onPressed: () => cubit.answerReadyCheck(.accepted),
+              child: Text(t.actions.accept),
+            ),
+            OutlinedButton(
+              style: secondaryStyle,
+              onPressed: () => cubit.answerReadyCheck(.declined),
+              child: Text(t.actions.decline),
+            ),
+          ],
+        ),
+        for (final status in [t.session.readyAccepted, t.session.readyDeclined])
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: .center,
+            children: [
+              ElevatedButton(
+                style: primaryStyle,
+                onPressed: () => cubit.advance(.readyCheck),
+                child: Text(t.actions.skipPhase),
+              ),
+              Text(status),
+            ],
+          ),
       ],
     );
   }

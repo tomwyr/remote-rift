@@ -1,5 +1,7 @@
 import 'package:remote_rift_core/lcu_protocol.dart';
 
+import 'simulator_stage.dart';
+
 enum SimulatorQueue({
   required final int id,
   required final String name,
@@ -23,5 +25,10 @@ enum SimulatorQueue({
     modeGroup: GameSelectModeGroup.aram,
     mapId: 12,
     isDraft: false,
-  ),
+  );
+
+  bool supportsStage(SimulatorStage stage) => switch (stage) {
+    .planning || .localBan || .enemyBan || .teammatePick || .enemyPick => isDraft,
+    _ => true,
+  };
 }

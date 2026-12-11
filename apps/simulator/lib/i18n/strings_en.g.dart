@@ -118,6 +118,8 @@ class Translations$session$en {
 	/// en: 'Game session'
 	String get title => 'Game session';
 
+	late final Translations$session$phaseSlider$en phaseSlider = Translations$session$phaseSlider$en._(_root);
+
 	/// en: 'Client offline'
 	String get standby => 'Client offline';
 
@@ -202,6 +204,21 @@ class Translations$scenarios$en {
 	String get declineNextMatchDescription => 'Return to the lobby after the next local acceptance.';
 }
 
+// Path: session.phaseSlider
+class Translations$session$phaseSlider$en {
+	Translations$session$phaseSlider$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Game phase'
+	String get title => 'Game phase';
+
+	/// en: 'Move the slider to jump to a different phase.'
+	String get description => 'Move the slider to jump to a different phase.';
+}
+
 // Path: session.stages
 class Translations$session$stages$en {
 	Translations$session$stages$en._(this._root);
@@ -280,6 +297,8 @@ extension on Translations {
 			'queues.draft' => 'Normal Draft Pick',
 			'queues.aram' => 'ARAM',
 			'session.title' => 'Game session',
+			'session.phaseSlider.title' => 'Game phase',
+			'session.phaseSlider.description' => 'Move the slider to jump to a different phase.',
 			'session.standby' => 'Client offline',
 			'session.noQueue' => 'Choose a queue to create a lobby.',
 			'session.countdown' => ({required Object seconds}) => '${seconds} s remaining',

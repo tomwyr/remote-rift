@@ -146,6 +146,13 @@ class SimulatedChampionSelect(SimulatorQueue queue, LobbyPositionPreferences pre
     action.completed = true;
   }
 
+  void completeTurnsBefore(SimulatorStage stage) {
+    for (final turn in _actionsByStage.keys) {
+      if (turn.index >= stage.index) return;
+      completeTurn(turn);
+    }
+  }
+
   int _selectedChampionId(SimulatorStage stage) {
     final pick = _actionsByStage[SimulatorStage.localPick];
     if (pick != null && pick.championId > 0 && (stage == .localPick || pick.completed)) {

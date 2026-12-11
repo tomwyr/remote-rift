@@ -14,6 +14,9 @@ queues:
   aram: ARAM
 session:
   title: Game session
+  phaseSlider:
+    title: Game phase
+    description: Move the slider to jump to a different phase.
   standby: Client offline
   noQueue: Choose a queue to create a lobby.
   countdown: $seconds s remaining

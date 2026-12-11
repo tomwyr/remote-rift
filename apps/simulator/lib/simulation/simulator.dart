@@ -269,6 +269,28 @@ class Simulator {
     }
   }
 
+  void jumpToStage(SimulatorStage stage) {
+    if (!_online || stage == _stage) return;
+    if (stage == .home) {
+      reset();
+      return;
+    }
+
+    final lobby = _lobby ?? _Lobby(.draft);
+    if (!lobby.queue.supportsStage(stage)) return;
+
+    _lobby = lobby;
+    _readyCheckStatus = .pending;
+    _championSelect = null;
+    if (stage.championSelectPhase != null) {
+      final championSelect = SimulatedChampionSelect(lobby.queue, lobby.preferences);
+      championSelect.completeTurnsBefore(stage);
+      _championSelect = championSelect;
+    }
+
+    _enter(stage);
+  }
+
   void advance() {
     switch (_stage) {
       case .home || .lobby:
