@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remote_rift_core/remote_rift_core.dart';
+import 'package:time/time.dart';
 
 import '../../data/api_client.dart';
 import 'honor_state.dart';
@@ -8,6 +11,8 @@ class HonorCubit({
   required final RemoteRiftApiClient _apiClient,
 }) extends Cubit<HonorState> {
   this : super(.initial());
+
+  Timer? _continueTimer;
 
   void initialize() async {
     await _loadBallot();
@@ -36,6 +41,7 @@ class HonorCubit({
   void continueFromHonor() async {
     if (!state.canContinue) return;
 
+    _continueTimer?.cancel();
     final actions = state.actions.copyWith(vote: .idle, continueFromHonor: .submitting);
     emit(state.copyWith(actions: actions));
 
@@ -83,6 +89,10 @@ class HonorCubit({
       pendingRecipientId: null,
     );
     emit(state.copyWith(ballot: refreshed, ballotStatus: status, actions: completedActions));
+
+    if (confirmed && refreshed?.remainingVotes == 0) {
+      _continueTimer = Timer(1.seconds, continueFromHonor);
+    }
   }
 
   Future<(HonorBallotStatus, HonorBallot?)> _readBallot() async {
@@ -95,5 +105,11 @@ class HonorCubit({
       status = .failed;
     }
     return (status, ballot);
+  }
+
+  @override
+  Future<void> close() async {
+    _continueTimer?.cancel();
+    await super.close();
   }
 }

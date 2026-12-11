@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remote_rift_core/remote_rift_core.dart';
-import 'package:remote_rift_ui/remote_rift_ui.dart' show Lifecycle;
+import 'package:remote_rift_ui/remote_rift_ui.dart';
 
 import '../../dependencies.dart';
 import '../../i18n/strings.g.dart';
@@ -114,6 +114,7 @@ class const _HonorTeammateTile({required final HonorTeammate teammate}) extends 
       return (state.canVote, state.actions.pendingRecipientId == teammate.recipientId);
     });
     final enabled = canVote && !teammate.honored;
+    final colors = context.remoteRiftTheme.colorScheme;
 
     return ListTile(
       title: Text(teammate.playerName),
@@ -125,7 +126,7 @@ class const _HonorTeammateTile({required final HonorTeammate teammate}) extends 
           dimension: 20,
           child: CircularProgressIndicator(strokeWidth: 2),
         ),
-        HonorTeammate(honored: true) => Text(t.honor.honored),
+        HonorTeammate(honored: true) => Icon(Icons.favorite, color: colors.cyan),
         _ => const Icon(Icons.favorite_border),
       },
     );

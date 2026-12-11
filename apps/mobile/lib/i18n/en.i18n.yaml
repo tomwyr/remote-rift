@@ -29,7 +29,6 @@ honor:
   title: "Honor"
   description: "Tap a teammate to give them an honor."
   remainingVotes: "Honors left: $count"
-  honored: "Honored"
   noVotesLeft: "You have no honors left to give."
   noEligibleTeammates: "There are no eligible teammates left to honor."
   loadFailed: "Couldn't load the Honor ballot."
