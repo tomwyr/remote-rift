@@ -14,6 +14,9 @@ class HonorCubit({
 
   Timer? _continueTimer;
 
+  final _events = StreamController<HonorEvent>.broadcast();
+  Stream<HonorEvent> get events => _events.stream;
+
   void initialize() async {
     await _loadBallot();
   }
@@ -90,7 +93,10 @@ class HonorCubit({
     );
     emit(state.copyWith(ballot: refreshed, ballotStatus: status, actions: completedActions));
 
-    if (confirmed && refreshed?.remainingVotes == 0) {
+    if (!confirmed) return;
+
+    _events.add(.voteConfirmed);
+    if (refreshed?.remainingVotes == 0) {
       _continueTimer = Timer(1.seconds, continueFromHonor);
     }
   }
@@ -110,6 +116,8 @@ class HonorCubit({
   @override
   Future<void> close() async {
     _continueTimer?.cancel();
-    await super.close();
+    await [_events.close(), super.close()].wait;
   }
 }
+
+enum HonorEvent { voteConfirmed }

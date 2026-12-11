@@ -5,6 +5,7 @@ import 'package:remote_rift_ui/remote_rift_ui.dart';
 
 import '../../dependencies.dart';
 import '../../i18n/strings.g.dart';
+import '../common/utils.dart';
 import '../game/widgets/game_data_body.dart';
 import '../widgets/layout.dart';
 import 'honor_cubit.dart';
@@ -27,21 +28,31 @@ class const HonorComponent({super.key, final String? queueName}) extends Statele
 
     return Lifecycle(
       onInit: cubit.initialize,
-      child: AppStatusLayout(
-        body: GameDataBody(
-          queueName: queueName,
-          title: t.honor.title,
-          description: t.honor.description,
-          icon: Icons.favorite_border,
-          child: const _HonorBallotContent(),
-        ),
-        loading: isContinuing,
-        action: AppStatusAction(
-          label: t.honor.continueButton,
-          onPressed: canContinue ? cubit.continueFromHonor : null,
+      child: EventsListener(
+        events: cubit.events,
+        onEvent: _onEvent,
+        child: AppStatusLayout(
+          body: GameDataBody(
+            queueName: queueName,
+            title: t.honor.title,
+            description: t.honor.description,
+            icon: Icons.favorite_border,
+            child: const _HonorBallotContent(),
+          ),
+          loading: isContinuing,
+          action: AppStatusAction(
+            label: t.honor.continueButton,
+            onPressed: canContinue ? cubit.continueFromHonor : null,
+          ),
         ),
       ),
     );
+  }
+
+  Future<void> _onEvent(BuildContext context, HonorEvent event) async {
+    if (event == .voteConfirmed) {
+      await hapticFeedback();
+    }
   }
 }
 
