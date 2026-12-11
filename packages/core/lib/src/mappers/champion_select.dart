@@ -66,6 +66,28 @@ extension ChampSelectSessionExtensions on lcu.ChampSelectSession {
     }
 
     final playerCellId = localPlayerCellId;
+
+    if (type == .ban) {
+      final alliedCellIds = {playerCellId, for (var player in myTeam) player.cellId};
+      var hasAlliedBan = false;
+      var hasEnemyBan = false;
+      for (var actionTurn in actions) {
+        for (var action in actionTurn) {
+          if (!action.isActiveBanWithActor) {
+            continue;
+          }
+          if (alliedCellIds.contains(action.actorCellId)) {
+            hasAlliedBan = true;
+          } else {
+            hasEnemyBan = true;
+          }
+          if (hasAlliedBan && hasEnemyBan) {
+            return .bothTeamsBan;
+          }
+        }
+      }
+    }
+
     if (cellId == playerCellId) {
       return type == .ban ? .playerBan : .playerPick;
     }
@@ -183,6 +205,10 @@ extension ChampSelectActionAssignmentExtensions on lcu.ChampSelectActionAssignme
       return selectedChampionId;
     }
     return null;
+  }
+
+  bool get isActiveBanWithActor {
+    return type == .ban && actorCellId != null && isInProgress == true && completed != true;
   }
 
   bool hasLockedChampionForCell(int cellId) {

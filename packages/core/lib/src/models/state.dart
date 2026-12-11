@@ -210,5 +210,6 @@ enum ChampionSelectTurn {
   teammateBan,
   teammatePick,
   enemyBan,
+  bothTeamsBan,
   enemyPick,
 }

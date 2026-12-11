@@ -79,6 +79,7 @@ championSelect:
     teammateBan: "Your team is banning"
     teammatePick: "Your team is picking"
     enemyBan: "Enemy team is banning"
+    bothTeamsBan: "Both teams are banning"
     enemyPick: "Enemy team is picking"
     waitingForTurn: "Waiting for the next turn"
     finalization: "Prepare your loadout"

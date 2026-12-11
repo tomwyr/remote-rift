@@ -41,6 +41,7 @@ extension ChampionSelectTurnStrings on ChampionSelectTurn {
     .teammateBan => t.championSelect.status.teammateBan,
     .teammatePick => t.championSelect.status.teammatePick,
     .enemyBan => t.championSelect.status.enemyBan,
+    .bothTeamsBan => t.championSelect.status.bothTeamsBan,
     .enemyPick => t.championSelect.status.enemyPick,
   };
 }

@@ -575,6 +575,9 @@ class Translations$championSelect$status$en {
 	/// en: 'Enemy team is banning'
 	String get enemyBan => 'Enemy team is banning';
 
+	/// en: 'Both teams are banning'
+	String get bothTeamsBan => 'Both teams are banning';
+
 	/// en: 'Enemy team is picking'
 	String get enemyPick => 'Enemy team is picking';
 
@@ -712,6 +715,7 @@ extension on Translations {
 			'championSelect.status.teammateBan' => 'Your team is banning',
 			'championSelect.status.teammatePick' => 'Your team is picking',
 			'championSelect.status.enemyBan' => 'Enemy team is banning',
+			'championSelect.status.bothTeamsBan' => 'Both teams are banning',
 			'championSelect.status.enemyPick' => 'Enemy team is picking',
 			'championSelect.status.waitingForTurn' => 'Waiting for the next turn',
 			'championSelect.status.finalization' => 'Prepare your loadout',
