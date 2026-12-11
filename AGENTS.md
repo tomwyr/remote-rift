@@ -42,6 +42,15 @@
 - Lead with a concrete action such as `Add`, `Fix`, `Support`, `Update`, or `Migrate`.
 - Name the affected product capability; include app names or versions only when they clarify the change.
 
+## Changelogs and release notes
+
+- Before tagging a release, review the affected app's recent changelog entries and match their format
+  and level of detail. Use concise, past-tense bullets with one change per bullet, and verify each
+  claim against the shipped behavior. State any minimum companion-app version separately.
+- When correcting a changelog entry for a published release, use `scripts/release/extract-notes.sh`
+  to extract the updated entry, then update the existing GitHub release description and verify that
+  it matches the changelog.
+
 ## Shared UI
 
 - Share a visual primitive within an app once it has two established uses; move identical widgets used
