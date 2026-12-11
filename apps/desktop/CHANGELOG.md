@@ -1,3 +1,8 @@
+## [0.17.0] - 2026-12-11
+
+- Added support for honoring teammates after a match from Mobile.
+- Fixed champion favorite detection and added support for showing when both teams are banning.
+
 ## [0.16.0] - 2026-12-07
 
 - Added support for advancing from Honor to Statistics and returning to the lobby from Mobile.
