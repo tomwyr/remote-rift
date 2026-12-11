@@ -1,4 +1,4 @@
-## [0.17.0] - 2026-12-11
+## [0.17.1] - 2026-12-11
 
 - Added support for honoring teammates after a match from Mobile.
 - Fixed champion favorite detection and added support for showing when both teams are banning.
