@@ -94,11 +94,16 @@ class const _HonorContent({required final String? queueName}) extends StatelessW
         crossAxisAlignment: .stretch,
         spacing: 4,
         children: [
-          if (state.ballot case var ballot? when ballot.teammates.isNotEmpty) ...[
-            const _ReceivedHonorsSection(),
-            const Divider(height: 1),
-          ],
-          if (state.ballot case var ballot?) _HonorTeammateList(ballot: ballot),
+          if (state.ballot case var ballot?)
+            _HonorsCard(
+              children: [
+                if (ballot.teammates.isNotEmpty) ...[
+                  const _ReceivedHonorsSection(),
+                  const Divider(height: 1, indent: 16, endIndent: 24),
+                ],
+                _HonorTeammateList(ballot: ballot),
+              ],
+            ),
           ?switch (state.ballotStatus) {
             .loading => const Center(child: CircularProgressIndicator()),
             .loaded => null,
@@ -118,7 +123,11 @@ class const _StatisticsContent({required final String? queueName}) extends State
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<HonorCubit>();
-    final status = context.select((HonorCubit cubit) => cubit.state.actions.playAgain);
+    final (status, showReceivedHonors) = context.select((HonorCubit cubit) {
+      final state = cubit.state;
+      final showReceivedHonors = state.teammates.isNotEmpty || state.receivedHonors == null;
+      return (state.actions.playAgain, showReceivedHonors);
+    });
 
     return GameDataBody(
       queueName: queueName,
@@ -129,7 +138,7 @@ class const _StatisticsContent({required final String? queueName}) extends State
         crossAxisAlignment: .stretch,
         spacing: 4,
         children: [
-          const _ReceivedHonorsSection(),
+          if (showReceivedHonors) const _HonorsCard(children: [_ReceivedHonorsSection()]),
           if (status == .failed)
             AppStatusSection(
               label: t.gameState.actionFailed,
@@ -137,6 +146,26 @@ class const _StatisticsContent({required final String? queueName}) extends State
               tone: .warning,
               action: AppStatusAction(label: t.championSelect.retry, onPressed: cubit.playAgain),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class const _HonorsCard({required final List<Widget> children}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: const .only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        spacing: 4,
+        children: [
+          Padding(
+            padding: const .fromSTEB(16, 16, 24, 0),
+            child: AppEyebrow(label: t.honor.cardLabel),
+          ),
+          ...children,
         ],
       ),
     );
@@ -170,7 +199,7 @@ class const _HonorTeammateList({required final HonorBallot ballot}) extends Stat
           _HonorTeammateTile(key: ValueKey(teammate.recipientId), teammate: teammate),
         if (ballot.teammates.isNotEmpty) const AppListDivider(endIndent: 24),
         Padding(
-          padding: const .fromSTEB(16, 8, 24, 0),
+          padding: const .fromSTEB(16, 16, 24, 8),
           child: Column(
             crossAxisAlignment: .start,
             children: [
@@ -267,9 +296,12 @@ class const _ReceivedHonorsSection() extends StatelessWidget {
       return (state.receivedHonors, state.receivedHonorsStatus, state.phase);
     });
     final teammates = context.select((HonorCubit cubit) => cubit.state.teammates);
-    if (teammates.isEmpty && received != null) return const SizedBox.shrink();
-
     final showStatus = phase == .honor || received == null;
+    final statusMessage = switch ((showStatus, status)) {
+      (true, .loading) => t.honor.receivedLoading,
+      (true, .failed) => t.honor.receivedUnavailable,
+      _ => null,
+    };
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -281,11 +313,11 @@ class const _ReceivedHonorsSection() extends StatelessWidget {
             senderIds: received?.teammateIds ?? const [],
           ),
         ),
-        ?switch ((showStatus, status)) {
-          (true, .loading) => Text(t.honor.receivedLoading),
-          (true, .failed) => Text(t.honor.receivedUnavailable),
-          _ => null,
-        },
+        if (statusMessage case var message?)
+          Padding(
+            padding: const .fromSTEB(16, 0, 24, 8),
+            child: Text(message),
+          ),
       ],
     );
   }

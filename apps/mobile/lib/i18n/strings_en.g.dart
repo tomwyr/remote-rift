@@ -154,17 +154,20 @@ class Translations$honor$en {
 	/// en: 'Honor'
 	String get title => 'Honor';
 
+	/// en: 'Honors'
+	String get cardLabel => 'Honors';
+
 	/// en: 'Tap a teammate to give them an honor.'
 	String get description => 'Tap a teammate to give them an honor.';
 
-	/// en: 'Honors left'
-	String get remainingVotes => 'Honors left';
+	/// en: 'Left to give'
+	String get remainingVotes => 'Left to give';
 
 	/// en: 'There are no eligible teammates left to honor.'
 	String get noEligibleTeammates => 'There are no eligible teammates left to honor.';
 
-	/// en: 'Honors received'
-	String get receivedTitle => 'Honors received';
+	/// en: 'Received'
+	String get receivedTitle => 'Received';
 
 	/// en: 'Checking for honors from teammates…'
 	String get receivedLoading => 'Checking for honors from teammates…';
@@ -705,10 +708,11 @@ extension on Translations {
 			'gameState.actionFailed' => 'Action not completed',
 			'gameState.actionRecoveryDescription' => 'Review the current game state, then try again if the action is still available.',
 			'honor.title' => 'Honor',
+			'honor.cardLabel' => 'Honors',
 			'honor.description' => 'Tap a teammate to give them an honor.',
-			'honor.remainingVotes' => 'Honors left',
+			'honor.remainingVotes' => 'Left to give',
 			'honor.noEligibleTeammates' => 'There are no eligible teammates left to honor.',
-			'honor.receivedTitle' => 'Honors received',
+			'honor.receivedTitle' => 'Received',
 			'honor.receivedLoading' => 'Checking for honors from teammates…',
 			'honor.receivedUnavailable' => 'Couldn\'t check for honors from teammates.',
 			'honor.loadFailed' => 'Couldn\'t load the Honor ballot.',
