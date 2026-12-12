@@ -1,3 +1,11 @@
+## [0.20.0] - 2026-12-12
+
+- Added received honors to the Honor and Statistics screens so you can see which teammates honored you.
+- Added haptic feedback when an honor was confirmed or received.
+- Added animated hearts for honors given, received, and left to give.
+- Clarified the prompt to declare your pick intent during champion select.
+- Requires Desktop 0.18.0 or later.
+
 ## [0.19.0] - 2026-12-11
 
 - Added teammate honors after a match. The app automatically opens Statistics after the last vote.

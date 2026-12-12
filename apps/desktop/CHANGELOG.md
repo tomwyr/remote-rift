@@ -1,3 +1,8 @@
+## [0.18.0] - 2026-12-12
+
+- Added support for showing honors received from teammates on Mobile after a match.
+- Post-match screens require Mobile 0.20.0 or later.
+
 ## [0.17.1] - 2026-12-11
 
 - Added support for honoring teammates after a match from Mobile.

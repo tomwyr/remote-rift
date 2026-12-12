@@ -1,3 +1,3 @@
 class ApiServiceConfig {
-  static const version = '0.16.0';
+  static const version = '0.17.0';
 }
