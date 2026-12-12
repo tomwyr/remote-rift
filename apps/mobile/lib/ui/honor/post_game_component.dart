@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remote_rift_core/remote_rift_core.dart';
@@ -9,6 +11,7 @@ import '../common/utils.dart';
 import '../game/widgets/game_data_body.dart';
 import '../widgets/layout.dart';
 import 'honor_cubit.dart';
+import 'honor_heart.dart';
 
 class const PostGameComponent({
   super.key,
@@ -168,18 +171,61 @@ class const _HonorTeammateList({required final HonorBallot ballot}) extends Stat
           child: Column(
             crossAxisAlignment: .start,
             children: [
-              Text(t.honor.remainingVotes(count: ballot.remainingVotes)),
+              _RemainingHonors(key: ValueKey(ballot.gameId), remainingVotes: ballot.remainingVotes),
               if (ballot.hasUnusableVotes) Text(t.honor.noEligibleTeammates),
             ],
           ),
         ),
-        for (final teammate in ballot.teammates) _HonorTeammateTile(teammate: teammate),
+        for (final teammate in ballot.teammates)
+          _HonorTeammateTile(key: ValueKey(teammate.recipientId), teammate: teammate),
       ],
     );
   }
 }
 
-class const _HonorTeammateTile({required final HonorTeammate teammate}) extends StatelessWidget {
+class const _RemainingHonors({
+  super.key,
+  required final int remainingVotes,
+}) extends StatefulWidget {
+  @override
+  State<_RemainingHonors> createState() => _RemainingHonorsState();
+}
+
+class _RemainingHonorsState extends State<_RemainingHonors> {
+  late var _heartCount = widget.remainingVotes;
+
+  @override
+  void didUpdateWidget(_RemainingHonors oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Keep spent hearts mounted so each can finish its exit animation.
+    _heartCount = max(_heartCount, widget.remainingVotes);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final remainingVotes = widget.remainingVotes;
+
+    return Wrap(
+      crossAxisAlignment: .center,
+      runSpacing: 4,
+      children: [
+        Text(remainingVotes > 0 ? t.honor.remainingVotes : t.honor.noRemainingVotes),
+        for (var vote = 0; vote < _heartCount; vote++)
+          HonorHeart(
+            appearance: .filled,
+            size: .small,
+            visible: vote < remainingVotes,
+            padding: const EdgeInsetsDirectional.only(start: 8),
+          ),
+      ],
+    );
+  }
+}
+
+class const _HonorTeammateTile({
+  super.key,
+  required final HonorTeammate teammate,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<HonorCubit>();
@@ -188,21 +234,19 @@ class const _HonorTeammateTile({required final HonorTeammate teammate}) extends 
       return (state.canVote, state.isVotePending(teammate.recipientId));
     });
     final enabled = canVote && !teammate.honored;
-    final colors = context.remoteRiftTheme.colorScheme;
 
     return ListTile(
       title: Text(teammate.playerName),
       subtitle: Text(teammate.championName),
       enabled: enabled,
       onTap: enabled ? () => cubit.honorTeammate(teammate.recipientId) : null,
-      trailing: switch (teammate) {
-        _ when isPending => const SizedBox.square(
-          dimension: 20,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-        HonorTeammate(honored: true) => Icon(Icons.favorite, color: colors.cyan),
-        _ => const Icon(Icons.favorite_border),
-      },
+      trailing: HonorHeart(
+        appearance: switch ((isPending, teammate.honored)) {
+          (true, _) => .pending,
+          (false, true) => .filled,
+          (false, false) => .outline,
+        },
+      ),
     );
   }
 }
@@ -245,22 +289,15 @@ class const _ReceivedHonorIndicators({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final teammateHearts = [
-      for (final teammate in teammates) (teammate.name, senderIds.contains(teammate.id)),
-    ];
-    final colors = context.remoteRiftTheme.colorScheme;
-
     return Row(
       mainAxisSize: .min,
       spacing: 8,
       children: [
-        for (var (playerName, honored) in teammateHearts)
+        for (final teammate in teammates)
           Tooltip(
-            message: playerName,
-            child: Icon(
-              honored ? Icons.favorite : Icons.favorite_border,
-              color: honored ? colors.cyan : null,
-            ),
+            key: ValueKey(teammate.id),
+            message: teammate.name,
+            child: HonorHeart(appearance: senderIds.contains(teammate.id) ? .filled : .outline),
           ),
       ],
     );

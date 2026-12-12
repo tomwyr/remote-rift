@@ -28,7 +28,8 @@ gameState:
 honor:
   title: "Honor"
   description: "Tap a teammate to give them an honor."
-  remainingVotes: "Honors left: $count"
+  remainingVotes: "Honors left"
+  noRemainingVotes: "No honors left"
   noEligibleTeammates: "There are no eligible teammates left to honor."
   receivedTitle: "Honors received"
   receivedLoading: "Checking for honors from teammates…"
@@ -84,7 +85,7 @@ championSelect:
   recent: "Recent"
   champions: "Champions"
   status:
-    planning: "Prepare your loadout"
+    planning: "Declare your pick intent"
     playerBan: "Ban a champion"
     playerPick: "Pick a champion"
     teammateBan: "Your team is banning"

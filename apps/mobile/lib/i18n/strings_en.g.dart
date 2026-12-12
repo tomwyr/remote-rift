@@ -157,8 +157,11 @@ class Translations$honor$en {
 	/// en: 'Tap a teammate to give them an honor.'
 	String get description => 'Tap a teammate to give them an honor.';
 
-	/// en: 'Honors left: $count'
-	String remainingVotes({required Object count}) => 'Honors left: ${count}';
+	/// en: 'Honors left'
+	String get remainingVotes => 'Honors left';
+
+	/// en: 'No honors left'
+	String get noRemainingVotes => 'No honors left';
 
 	/// en: 'There are no eligible teammates left to honor.'
 	String get noEligibleTeammates => 'There are no eligible teammates left to honor.';
@@ -594,8 +597,8 @@ class Translations$championSelect$status$en {
 
 	// Translations
 
-	/// en: 'Prepare your loadout'
-	String get planning => 'Prepare your loadout';
+	/// en: 'Declare your pick intent'
+	String get planning => 'Declare your pick intent';
 
 	/// en: 'Ban a champion'
 	String get playerBan => 'Ban a champion';
@@ -706,7 +709,8 @@ extension on Translations {
 			'gameState.actionRecoveryDescription' => 'Review the current game state, then try again if the action is still available.',
 			'honor.title' => 'Honor',
 			'honor.description' => 'Tap a teammate to give them an honor.',
-			'honor.remainingVotes' => ({required Object count}) => 'Honors left: ${count}',
+			'honor.remainingVotes' => 'Honors left',
+			'honor.noRemainingVotes' => 'No honors left',
 			'honor.noEligibleTeammates' => 'There are no eligible teammates left to honor.',
 			'honor.receivedTitle' => 'Honors received',
 			'honor.receivedLoading' => 'Checking for honors from teammates…',
@@ -755,7 +759,7 @@ extension on Translations {
 			'championSelect.favorites' => 'Favorites',
 			'championSelect.recent' => 'Recent',
 			'championSelect.champions' => 'Champions',
-			'championSelect.status.planning' => 'Prepare your loadout',
+			'championSelect.status.planning' => 'Declare your pick intent',
 			'championSelect.status.playerBan' => 'Ban a champion',
 			'championSelect.status.playerPick' => 'Pick a champion',
 			'championSelect.status.teammateBan' => 'Your team is banning',
