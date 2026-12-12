@@ -29,7 +29,6 @@ honor:
   title: "Honor"
   description: "Tap a teammate to give them an honor."
   remainingVotes: "Honors left"
-  noRemainingVotes: "No honors left"
   noEligibleTeammates: "There are no eligible teammates left to honor."
   receivedTitle: "Honors received"
   receivedLoading: "Checking for honors from teammates…"

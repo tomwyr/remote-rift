@@ -6,35 +6,27 @@ class const HonorHeart({
   super.key,
   required final HonorHeartAppearance appearance,
   final HonorHeartSize size = .regular,
-  final bool visible = true,
-  final EdgeInsetsGeometry padding = .zero,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dimension = size.dimension;
     final color = context.remoteRiftTheme.colorScheme.cyan;
 
-    return TweenAnimationBuilder<double>(
-      tween: Tween(end: visible ? 1 : 0),
-      duration: 180.milliseconds,
-      curve: Curves.easeOut,
-      builder: (context, visibility, child) {
-        if (visibility == 0) return const SizedBox.shrink();
-        return Opacity(
-          opacity: visibility,
-          child: Transform.scale(scale: 0.9 + 0.1 * visibility, child: child),
-        );
-      },
-      child: Padding(
-        padding: padding,
-        child: AnimatedSwitcher(
+    return Stack(
+      alignment: .center,
+      children: [
+        if (appearance == .spent)
+          Icon(Icons.favorite_border, size: dimension, color: Theme.of(context).disabledColor),
+        AnimatedSwitcher(
           duration: 180.milliseconds,
+          transitionBuilder: _transition,
           child: SizedBox.square(
             key: ValueKey(appearance),
             dimension: dimension,
             child: switch (appearance) {
               .outline => Icon(Icons.favorite_border, size: dimension),
               .filled => Icon(Icons.favorite, size: dimension, color: color),
+              .spent => null,
               .pending => Center(
                 child: SizedBox.square(
                   dimension: dimension - 4,
@@ -44,12 +36,21 @@ class const HonorHeart({
             },
           ),
         ),
-      ),
+      ],
+    );
+  }
+
+  static Widget _transition(Widget child, Animation<double> animation) {
+    return FadeTransition(
+      opacity: animation,
+      child: child.key == const ValueKey(HonorHeartAppearance.filled)
+          ? ScaleTransition(scale: animation.drive(Tween(begin: 0.9, end: 1.0)), child: child)
+          : child,
     );
   }
 }
 
-enum HonorHeartAppearance { outline, filled, pending }
+enum HonorHeartAppearance { outline, filled, spent, pending }
 
 enum HonorHeartSize {
   small,

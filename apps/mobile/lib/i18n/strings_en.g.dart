@@ -160,9 +160,6 @@ class Translations$honor$en {
 	/// en: 'Honors left'
 	String get remainingVotes => 'Honors left';
 
-	/// en: 'No honors left'
-	String get noRemainingVotes => 'No honors left';
-
 	/// en: 'There are no eligible teammates left to honor.'
 	String get noEligibleTeammates => 'There are no eligible teammates left to honor.';
 
@@ -710,7 +707,6 @@ extension on Translations {
 			'honor.title' => 'Honor',
 			'honor.description' => 'Tap a teammate to give them an honor.',
 			'honor.remainingVotes' => 'Honors left',
-			'honor.noRemainingVotes' => 'No honors left',
 			'honor.noEligibleTeammates' => 'There are no eligible teammates left to honor.',
 			'honor.receivedTitle' => 'Honors received',
 			'honor.receivedLoading' => 'Checking for honors from teammates…',

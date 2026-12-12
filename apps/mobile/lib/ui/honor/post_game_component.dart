@@ -166,8 +166,11 @@ class const _HonorTeammateList({required final HonorBallot ballot}) extends Stat
     return Column(
       crossAxisAlignment: .stretch,
       children: [
+        for (final teammate in ballot.teammates)
+          _HonorTeammateTile(key: ValueKey(teammate.recipientId), teammate: teammate),
+        if (ballot.teammates.isNotEmpty) const AppListDivider(endIndent: 24),
         Padding(
-          padding: const .fromSTEB(16, 4, 24, 0),
+          padding: const .fromSTEB(16, 8, 24, 0),
           child: Column(
             crossAxisAlignment: .start,
             children: [
@@ -176,8 +179,6 @@ class const _HonorTeammateList({required final HonorBallot ballot}) extends Stat
             ],
           ),
         ),
-        for (final teammate in ballot.teammates)
-          _HonorTeammateTile(key: ValueKey(teammate.recipientId), teammate: teammate),
       ],
     );
   }
@@ -197,26 +198,33 @@ class _RemainingHonorsState extends State<_RemainingHonors> {
   @override
   void didUpdateWidget(_RemainingHonors oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Keep spent hearts mounted so each can finish its exit animation.
+    // Keep a slot for each vote as the remaining count falls.
     _heartCount = max(_heartCount, widget.remainingVotes);
   }
 
   @override
   Widget build(BuildContext context) {
-    final remainingVotes = widget.remainingVotes;
+    final spentVotes = _heartCount - widget.remainingVotes;
 
-    return Wrap(
-      crossAxisAlignment: .center,
-      runSpacing: 4,
+    return Row(
+      mainAxisAlignment: .spaceBetween,
+      spacing: 8,
       children: [
-        Text(remainingVotes > 0 ? t.honor.remainingVotes : t.honor.noRemainingVotes),
-        for (var vote = 0; vote < _heartCount; vote++)
-          HonorHeart(
-            appearance: .filled,
-            size: .small,
-            visible: vote < remainingVotes,
-            padding: const EdgeInsetsDirectional.only(start: 8),
+        Flexible(child: Text(t.honor.remainingVotes)),
+        Flexible(
+          child: Wrap(
+            alignment: .end,
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (var vote = 0; vote < _heartCount; vote++)
+                HonorHeart(
+                  appearance: vote < spentVotes ? .spent : .filled,
+                  size: .small,
+                ),
+            ],
           ),
+        ),
       ],
     );
   }
