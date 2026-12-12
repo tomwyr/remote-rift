@@ -118,6 +118,22 @@ class LcuApiClient({
     return await _requestJson(.get, 'lol-honor-v2/v1/ballot', decode: (json) => .fromJson(json));
   }
 
+  Future<List<HonorRecognition>> getHonorRecognition() async {
+    return await _requestJsonList(
+      .get,
+      'lol-honor-v2/v1/recognition',
+      decode: (json) => .fromJson(json),
+    );
+  }
+
+  Future<EndOfGameStats> getEndOfGameStats() async {
+    return await _requestJson(
+      .get,
+      'lol-end-of-game/v1/eog-stats-block',
+      decode: (json) => .fromJson(json),
+    );
+  }
+
   Future<void> honorPlayer(String recipientPuuid) async {
     final vote = HonorVote(recipientPuuid: recipientPuuid, honorType: .heart);
     await _request(.post, 'lol-honor/v1/honor', vote.toJson());

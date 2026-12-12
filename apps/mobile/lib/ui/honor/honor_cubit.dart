@@ -5,20 +5,37 @@ import 'package:remote_rift_core/remote_rift_core.dart';
 import 'package:time/time.dart';
 
 import '../../data/api_client.dart';
+import '../common/action_status.dart';
 import 'honor_state.dart';
 
 class HonorCubit({
   required final RemoteRiftApiClient _apiClient,
+  required PostGamePhase phase,
 }) extends Cubit<HonorState> {
-  this : super(.initial());
+  this : super(.initial(phase));
 
   Timer? _continueTimer;
+  Timer? _receivedHonorsTimer;
 
   final _events = StreamController<HonorEvent>.broadcast();
   Stream<HonorEvent> get events => _events.stream;
 
   void initialize() async {
-    await _loadBallot();
+    final ballotLoad = state.phase == .honor ? _loadBallot() : null;
+    final receivedHonorsLoad = _loadReceivedHonors();
+    await [?ballotLoad, receivedHonorsLoad].wait;
+  }
+
+  void updatePhase(PostGamePhase phase) async {
+    if (phase == state.phase) return;
+
+    emit(state.copyWith(phase: phase));
+    switch (phase) {
+      case .honor:
+        await _loadBallot();
+      case .statistics:
+        _continueTimer?.cancel();
+    }
   }
 
   void retryBallot() async {
@@ -37,7 +54,9 @@ class HonorCubit({
 
     final input = HonorTeammateInput(gameId: ballot.gameId, recipientId: recipientId);
     await _submitVote(input);
-    if (isClosed) return;
+    if (isClosed || state.phase != .honor) {
+      return;
+    }
     await _refreshAfterVote(input);
   }
 
@@ -51,15 +70,39 @@ class HonorCubit({
     try {
       await _apiClient.continueFromHonor();
     } on RemoteRiftApiError {
-      if (isClosed) return;
+      if (isClosed || state.phase != .honor) {
+        return;
+      }
       final failedActions = state.actions.copyWith(continueFromHonor: .failed);
       emit(state.copyWith(actions: failedActions));
     }
   }
 
+  void playAgain() async {
+    if (!state.canPlayAgain) return;
+
+    final actions = state.actions.copyWith(playAgain: .submitting);
+    emit(state.copyWith(actions: actions));
+
+    var status = ActionStatus.idle;
+    try {
+      await _apiClient.playAgain();
+    } on RemoteRiftApiError {
+      status = .failed;
+    }
+
+    if (isClosed || state.phase != .statistics) {
+      return;
+    }
+    final completedActions = state.actions.copyWith(playAgain: status);
+    emit(state.copyWith(actions: completedActions));
+  }
+
   Future<void> _loadBallot() async {
     final (status, ballot) = await _readBallot();
-    if (isClosed) return;
+    if (isClosed || state.phase != .honor) {
+      return;
+    }
     emit(state.copyWith(ballot: ballot, ballotStatus: status));
   }
 
@@ -80,7 +123,9 @@ class HonorCubit({
 
   Future<void> _refreshAfterVote(HonorTeammateInput input) async {
     final (status, refreshed) = await _readBallot();
-    if (isClosed) return;
+    if (isClosed || state.phase != .honor) {
+      return;
+    }
 
     final confirmed = switch ((status, refreshed)) {
       (.loaded, var updated?) => updated.confirmsVote(input),
@@ -101,9 +146,9 @@ class HonorCubit({
     }
   }
 
-  Future<(HonorBallotStatus, HonorBallot?)> _readBallot() async {
+  Future<(HonorLoadStatus, HonorBallot?)> _readBallot() async {
     var ballot = state.ballot;
-    HonorBallotStatus status;
+    HonorLoadStatus status;
     try {
       ballot = await _apiClient.getHonorBallot();
       status = .loaded;
@@ -113,11 +158,41 @@ class HonorCubit({
     return (status, ballot);
   }
 
+  Future<void> _loadReceivedHonors() async {
+    try {
+      final honors = await _apiClient.getReceivedHonors();
+      if (isClosed) return;
+      final previous = state.receivedHonors;
+      final gameId = state.ballot?.gameId ?? previous?.gameId;
+      final firstStatisticsLoad = gameId == null && state.phase == .statistics;
+      if (honors.gameId == gameId || firstStatisticsLoad) {
+        emit(state.copyWith(receivedHonors: honors, receivedHonorsStatus: .loaded));
+        if (_hasNewHonor(previous, honors)) {
+          _events.add(.honorReceived);
+        }
+      }
+    } on RemoteRiftApiError {
+      if (isClosed) return;
+      emit(state.copyWith(receivedHonorsStatus: .failed));
+    } finally {
+      if (!isClosed) {
+        _receivedHonorsTimer = Timer(1.seconds, _loadReceivedHonors);
+      }
+    }
+  }
+
+  bool _hasNewHonor(ReceivedHonors? previous, ReceivedHonors current) {
+    return previous != null &&
+        previous.gameId == current.gameId &&
+        current.teammateIds.any((id) => !previous.teammateIds.contains(id));
+  }
+
   @override
   Future<void> close() async {
     _continueTimer?.cancel();
+    _receivedHonorsTimer?.cancel();
     await [_events.close(), super.close()].wait;
   }
 }
 
-enum HonorEvent { voteConfirmed }
+enum HonorEvent { voteConfirmed, honorReceived }

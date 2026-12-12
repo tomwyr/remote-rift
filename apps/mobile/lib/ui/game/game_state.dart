@@ -19,7 +19,6 @@ enum GameAction {
   stopSearch,
   acceptMatch,
   declineMatch,
-  playAgain,
 }
 
 @CopyWith()
@@ -43,8 +42,6 @@ class Data({
         return state is Lobby && state.state == .searching;
       case .acceptMatch || .declineMatch:
         return state is Found && state.state == .pending;
-      case .playAgain:
-        return state is Statistics;
       case null:
         return false;
     }

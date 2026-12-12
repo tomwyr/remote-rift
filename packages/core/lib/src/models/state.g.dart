@@ -188,3 +188,15 @@ SummonerSpell _$SummonerSpellFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$SummonerSpellToJson(SummonerSpell instance) =>
     <String, dynamic>{'name': instance.name};
+
+PostGame _$PostGameFromJson(Map<String, dynamic> json) =>
+    PostGame(phase: $enumDecode(_$PostGamePhaseEnumMap, json['phase']));
+
+Map<String, dynamic> _$PostGameToJson(PostGame instance) => <String, dynamic>{
+  'phase': _$PostGamePhaseEnumMap[instance.phase]!,
+};
+
+const _$PostGamePhaseEnumMap = {
+  PostGamePhase.honor: 'honor',
+  PostGamePhase.statistics: 'statistics',
+};

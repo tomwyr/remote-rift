@@ -106,6 +106,24 @@ class RemoteRiftConnector._init({
     return ballot.toHonorBallot();
   }
 
+  Future<ReceivedHonors> getReceivedHonors() async {
+    final phase = await _lcuApi.getGameflowPhase();
+    if (phase != .preEndOfGame && phase != .endOfGame) {
+      throw RemoteRiftStateError.notPostGame;
+    }
+
+    if (phase == .preEndOfGame) {
+      final event = await _lcuApi.getCurrentSequenceEvent();
+      if (event?.name != lcu.PreEndOfGameSequenceEvent.honorVoteName) {
+        throw RemoteRiftStateError.notPostGame;
+      }
+    }
+
+    final stats = await _lcuApi.getEndOfGameStats();
+    final recognition = await _lcuApi.getHonorRecognition();
+    return stats.toReceivedHonors(recognition);
+  }
+
   Future<void> honorTeammate(HonorTeammateInput input) async {
     try {
       final ballot = await getHonorBallot();
@@ -464,11 +482,12 @@ class RemoteRiftConnector._init({
 
       case .preEndOfGame:
         final event = await _lcuApi.getCurrentSequenceEvent();
+        final isHonorVote = event?.name == lcu.PreEndOfGameSequenceEvent.honorVoteName;
         // The client can show challenge, mission, and ranked celebrations before statistics.
-        return event?.name == lcu.PreEndOfGameSequenceEvent.honorVoteName ? Honor() : InGame();
+        return isHonorVote ? PostGame(phase: .honor) : InGame();
 
       case .endOfGame:
-        return Statistics();
+        return PostGame(phase: .statistics);
     }
   }
 
@@ -696,6 +715,7 @@ enum RemoteRiftStateError implements Exception {
   notPendingState,
   notChampionSelect,
   notHonor,
+  notPostGame,
   notStatistics,
   honorBallotChanged,
   honorVoteUnavailable,

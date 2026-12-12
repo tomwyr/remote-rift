@@ -1,0 +1,268 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remote_rift_core/remote_rift_core.dart';
+import 'package:remote_rift_ui/remote_rift_ui.dart';
+
+import '../../dependencies.dart';
+import '../../i18n/strings.g.dart';
+import '../common/utils.dart';
+import '../game/widgets/game_data_body.dart';
+import '../widgets/layout.dart';
+import 'honor_cubit.dart';
+
+class const PostGameComponent({
+  super.key,
+  required final String? queueName,
+}) extends StatelessWidget {
+  static Widget builder({
+    required PostGamePhase phase,
+    required String? queueName,
+  }) {
+    return BlocProvider(
+      create: (context) => Dependencies.honorCubit(context, phase: phase),
+      child: Builder(
+        builder: (context) {
+          final cubit = context.read<HonorCubit>();
+          return Lifecycle(
+            onInit: cubit.initialize,
+            onUpdate: () => cubit.updatePhase(phase),
+            child: PostGameComponent(queueName: queueName),
+          );
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.watch<HonorCubit>();
+    final state = cubit.state;
+    final status = switch (state.phase) {
+      .honor => state.actions.continueFromHonor,
+      .statistics => state.actions.playAgain,
+    };
+
+    return EventsListener(
+      events: cubit.events,
+      onEvent: _onEvent,
+      child: AppStatusLayout(
+        body: switch (state.phase) {
+          .honor => _HonorContent(queueName: queueName),
+          .statistics => _StatisticsContent(queueName: queueName),
+        },
+        loading: status == .submitting,
+        action: switch (state.phase) {
+          .honor => AppStatusAction(
+            label: t.honor.continueButton,
+            onPressed: state.canContinue ? cubit.continueFromHonor : null,
+          ),
+          .statistics => AppStatusAction(
+            label: t.gameState.playAgainButton,
+            onPressed: state.canPlayAgain ? cubit.playAgain : null,
+          ),
+        },
+      ),
+    );
+  }
+
+  Future<void> _onEvent(BuildContext context, HonorEvent event) async {
+    final phase = context.read<HonorCubit>().state.phase;
+    final shouldVibrate = switch (event) {
+      .voteConfirmed => phase == .honor,
+      .honorReceived => true,
+    };
+    if (shouldVibrate) {
+      await hapticFeedback();
+    }
+  }
+}
+
+class const _HonorContent({required final String? queueName}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<HonorCubit>().state;
+
+    return GameDataBody(
+      queueName: queueName,
+      title: t.honor.title,
+      description: t.honor.description,
+      icon: Icons.favorite_border,
+      child: Column(
+        crossAxisAlignment: .stretch,
+        spacing: 4,
+        children: [
+          if (state.ballot case var ballot? when ballot.teammates.isNotEmpty) ...[
+            const _ReceivedHonorsSection(),
+            const Divider(height: 1),
+          ],
+          if (state.ballot case var ballot?) _HonorTeammateList(ballot: ballot),
+          ?switch (state.ballotStatus) {
+            .loading => const Center(child: CircularProgressIndicator()),
+            .loaded => null,
+            .failed => const _HonorBallotFailureSection(),
+          },
+          if (state.actions.vote == .failed)
+            AppStatusSection(title: t.honor.voteFailed, tone: .warning),
+          if (state.actions.continueFromHonor == .failed)
+            AppStatusSection(title: t.honor.continueFailed, tone: .warning),
+        ],
+      ),
+    );
+  }
+}
+
+class const _StatisticsContent({required final String? queueName}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<HonorCubit>();
+    final status = context.select((HonorCubit cubit) => cubit.state.actions.playAgain);
+
+    return GameDataBody(
+      queueName: queueName,
+      title: t.gameState.statisticsTitle,
+      description: t.gameState.statisticsDescription,
+      icon: Icons.bar_chart_outlined,
+      child: Column(
+        crossAxisAlignment: .stretch,
+        spacing: 4,
+        children: [
+          const _ReceivedHonorsSection(),
+          if (status == .failed)
+            AppStatusSection(
+              label: t.gameState.actionFailed,
+              description: t.gameState.actionRecoveryDescription,
+              tone: .warning,
+              action: AppStatusAction(label: t.championSelect.retry, onPressed: cubit.playAgain),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class const _HonorBallotFailureSection() extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<HonorCubit>();
+    final canRetry = context.select((HonorCubit cubit) => cubit.state.canRetryBallot);
+
+    return AppStatusSection(
+      title: t.honor.loadFailed,
+      tone: .warning,
+      action: AppStatusAction(
+        label: t.honor.retry,
+        onPressed: canRetry ? cubit.retryBallot : null,
+      ),
+    );
+  }
+}
+
+class const _HonorTeammateList({required final HonorBallot ballot}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        Padding(
+          padding: const .fromSTEB(16, 4, 24, 0),
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              Text(t.honor.remainingVotes(count: ballot.remainingVotes)),
+              if (ballot.hasUnusableVotes) Text(t.honor.noEligibleTeammates),
+            ],
+          ),
+        ),
+        for (final teammate in ballot.teammates) _HonorTeammateTile(teammate: teammate),
+      ],
+    );
+  }
+}
+
+class const _HonorTeammateTile({required final HonorTeammate teammate}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<HonorCubit>();
+    final (canVote, isPending) = context.select((HonorCubit cubit) {
+      final state = cubit.state;
+      return (state.canVote, state.isVotePending(teammate.recipientId));
+    });
+    final enabled = canVote && !teammate.honored;
+    final colors = context.remoteRiftTheme.colorScheme;
+
+    return ListTile(
+      title: Text(teammate.playerName),
+      subtitle: Text(teammate.championName),
+      enabled: enabled,
+      onTap: enabled ? () => cubit.honorTeammate(teammate.recipientId) : null,
+      trailing: switch (teammate) {
+        _ when isPending => const SizedBox.square(
+          dimension: 20,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+        HonorTeammate(honored: true) => Icon(Icons.favorite, color: colors.cyan),
+        _ => const Icon(Icons.favorite_border),
+      },
+    );
+  }
+}
+
+class const _ReceivedHonorsSection() extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final (received, status, phase) = context.select((HonorCubit cubit) {
+      final state = cubit.state;
+      return (state.receivedHonors, state.receivedHonorsStatus, state.phase);
+    });
+    final teammates = context.select((HonorCubit cubit) => cubit.state.teammates);
+    if (teammates.isEmpty && received != null) return const SizedBox.shrink();
+
+    final showStatus = phase == .honor || received == null;
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        ListTile(
+          title: Text(t.honor.receivedTitle, maxLines: 1, overflow: .ellipsis),
+          trailing: _ReceivedHonorIndicators(
+            teammates: teammates,
+            senderIds: received?.teammateIds ?? const [],
+          ),
+        ),
+        ?switch ((showStatus, status)) {
+          (true, .loading) => Text(t.honor.receivedLoading),
+          (true, .failed) => Text(t.honor.receivedUnavailable),
+          _ => null,
+        },
+      ],
+    );
+  }
+}
+
+class const _ReceivedHonorIndicators({
+  required final List<HonorPlayer> teammates,
+  required final List<String> senderIds,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final teammateHearts = [
+      for (final teammate in teammates) (teammate.name, senderIds.contains(teammate.id)),
+    ];
+    final colors = context.remoteRiftTheme.colorScheme;
+
+    return Row(
+      mainAxisSize: .min,
+      spacing: 8,
+      children: [
+        for (var (playerName, honored) in teammateHearts)
+          Tooltip(
+            message: playerName,
+            child: Icon(
+              honored ? Icons.favorite : Icons.favorite_border,
+              color: honored ? colors.cyan : null,
+            ),
+          ),
+      ],
+    );
+  }
+}

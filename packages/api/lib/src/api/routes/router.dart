@@ -185,6 +185,11 @@ class ConnectorRoutes(
       return .ok(ballot.toJson());
     });
 
+    _get('/post-game/honor/received', (request) async {
+      final honors = await _connector.getReceivedHonors();
+      return .ok(honors.toJson());
+    });
+
     _post('/post-game/honor', (request) async {
       final input = await request.decodeBodyOrNull(HonorTeammateInput.fromJson);
       if (input == null || input.gameId <= 0 || input.recipientId.trim().isEmpty) {

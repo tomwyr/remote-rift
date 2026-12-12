@@ -129,6 +129,10 @@ extension PostGameDiagnostics on AppLogger {
     _recordConnectorOperation('/post-game/honor', error, action: 'read');
   }
 
+  void receivedHonorsCompleted(Object? error) {
+    _recordConnectorOperation('/post-game/honor/received', error);
+  }
+
   void honorTeammateCompleted(Object? error) {
     _recordConnectorOperation('/post-game/honor', error, action: 'vote');
   }

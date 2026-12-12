@@ -13,7 +13,9 @@ class HonorBallot({
 
   Map<String, dynamic> toJson() => _$HonorBallotToJson(this);
 
-  bool get hasEligibleTeammates => teammates.any((teammate) => !teammate.honored);
+  bool get hasUnusableVotes {
+    return remainingVotes > 0 && teammates.every((teammate) => teammate.honored);
+  }
 
   bool canHonor(String recipientId) {
     if (remainingVotes <= 0) return false;
@@ -56,6 +58,33 @@ class HonorTeammate({
 
   @override
   List<Object?> get props => [recipientId, playerName, championName, honored];
+}
+
+@JsonSerializable()
+class ReceivedHonors({
+  required final int gameId,
+  required final List<HonorPlayer> teammates,
+  required final List<String> teammateIds,
+}) extends Equatable {
+  factory fromJson(Map<String, dynamic> json) => _$ReceivedHonorsFromJson(json);
+
+  Map<String, dynamic> toJson() => _$ReceivedHonorsToJson(this);
+
+  @override
+  List<Object?> get props => [gameId, teammates, teammateIds];
+}
+
+@JsonSerializable()
+class HonorPlayer({
+  required final String id,
+  required final String name,
+}) extends Equatable {
+  factory fromJson(Map<String, dynamic> json) => _$HonorPlayerFromJson(json);
+
+  Map<String, dynamic> toJson() => _$HonorPlayerToJson(this);
+
+  @override
+  List<Object?> get props => [id, name];
 }
 
 @JsonSerializable()

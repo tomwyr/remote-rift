@@ -18,8 +18,7 @@ sealed class const RemoteRiftState() extends Equatable {
       'found' => Found.fromJson(json),
       'championSelect' => ChampionSelect.fromJson(json),
       'inGame' => InGame(),
-      'honor' => Honor(),
-      'statistics' => Statistics(),
+      'postGame' => PostGame.fromJson(json),
       'unknown' => Unknown(),
       _ => throw ArgumentError('Unexpected RemoteRiftState type $type'),
     };
@@ -32,8 +31,7 @@ sealed class const RemoteRiftState() extends Equatable {
       Found object => {'value': 'found', ...object.toJson()},
       ChampionSelect object => {'value': 'championSelect', ...object.toJson()},
       InGame() => {'value': 'inGame'},
-      Honor() => {'value': 'honor'},
-      Statistics() => {'value': 'statistics'},
+      PostGame object => {'value': 'postGame', ...object.toJson()},
       Unknown() => {'value': 'unknown'},
     };
   }
@@ -189,13 +187,24 @@ class SummonerSpell({
 
 class InGame extends RemoteRiftState;
 
-class Honor extends RemoteRiftState;
+@JsonSerializable()
+class PostGame({
+  required final PostGamePhase phase,
+}) extends RemoteRiftState {
+  factory fromJson(Map<String, dynamic> json) => _$PostGameFromJson(json);
 
-class Statistics extends RemoteRiftState;
+  Map<String, dynamic> toJson() => _$PostGameToJson(this);
+
+  @override
+  List<Object?> get props => [phase];
+}
 
 class Unknown extends RemoteRiftState;
 
 enum GameLobbyState { idle, searching }
+
+@JsonEnum(fieldRename: .snake)
+enum PostGamePhase { honor, statistics }
 
 @JsonEnum(fieldRename: .snake)
 enum LobbyRolePreferencesState { unselected, fill, selection }

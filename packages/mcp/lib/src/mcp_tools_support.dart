@@ -44,6 +44,7 @@ extension on RemoteRiftStateError {
     .notPendingState => 'This action requires a pending ready check.',
     .notChampionSelect => 'This action requires champion select.',
     .notHonor => 'This action requires the post-game honor screen.',
+    .notPostGame => 'Received honors are available after a match.',
     .notStatistics => 'This action requires the post-game statistics screen.',
     .honorBallotChanged => 'The post-game honor ballot has changed.',
     .honorVoteUnavailable => 'This honor vote is unavailable.',

@@ -8,22 +8,56 @@ part 'honor_state.g.dart';
 
 @CopyWith()
 class HonorState({
+  required final PostGamePhase phase,
   required final HonorBallot? ballot,
-  required final HonorBallotStatus ballotStatus,
+  required final HonorLoadStatus ballotStatus,
+  required final ReceivedHonors? receivedHonors,
+  required final HonorLoadStatus receivedHonorsStatus,
   required final HonorActions actions,
 }) extends Equatable {
-  factory initial() => HonorState(ballot: null, ballotStatus: .loading, actions: HonorActions());
+  factory initial(PostGamePhase phase) => HonorState(
+    phase: phase,
+    ballot: null,
+    ballotStatus: .loading,
+    receivedHonors: null,
+    receivedHonorsStatus: .loading,
+    actions: HonorActions(),
+  );
 
-  bool get canContinue => !actions.isWriting;
+  bool get canContinue => phase == .honor && !actions.isWriting;
 
-  bool get canRetryBallot => ballotStatus == .failed && !actions.isWriting;
+  bool get canPlayAgain => phase == .statistics && actions.playAgain != .submitting;
+
+  bool get canRetryBallot => phase == .honor && ballotStatus == .failed && !actions.isWriting;
 
   bool get canVote {
-    return ballotStatus == .loaded && (ballot?.remainingVotes ?? 0) > 0 && !actions.isWriting;
+    return phase == .honor &&
+        ballotStatus == .loaded &&
+        (ballot?.remainingVotes ?? 0) > 0 &&
+        !actions.isWriting;
+  }
+
+  List<HonorPlayer> get teammates => switch (ballot) {
+    HonorBallot(:var teammates) when teammates.isNotEmpty => [
+      for (final teammate in teammates)
+        HonorPlayer(id: teammate.recipientId, name: teammate.playerName),
+    ],
+    _ => receivedHonors?.teammates ?? const [],
+  };
+
+  bool isVotePending(String recipientId) {
+    return actions.pendingRecipientId == recipientId;
   }
 
   @override
-  List<Object?> get props => [ballot, ballotStatus, actions];
+  List<Object?> get props => [
+    phase,
+    ballot,
+    ballotStatus,
+    receivedHonors,
+    receivedHonorsStatus,
+    actions,
+  ];
 }
 
 @CopyWith()
@@ -31,11 +65,12 @@ class HonorActions({
   final ActionStatus vote = .idle,
   final String? pendingRecipientId,
   final ActionStatus continueFromHonor = .idle,
+  final ActionStatus playAgain = .idle,
 }) extends Equatable {
   bool get isWriting => vote == .submitting || continueFromHonor == .submitting;
 
   @override
-  List<Object?> get props => [vote, pendingRecipientId, continueFromHonor];
+  List<Object?> get props => [vote, pendingRecipientId, continueFromHonor, playAgain];
 }
 
-enum HonorBallotStatus { loading, loaded, failed }
+enum HonorLoadStatus { loading, loaded, failed }

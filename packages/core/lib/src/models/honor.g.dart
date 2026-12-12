@@ -37,6 +37,30 @@ Map<String, dynamic> _$HonorTeammateToJson(HonorTeammate instance) =>
       'honored': instance.honored,
     };
 
+ReceivedHonors _$ReceivedHonorsFromJson(Map<String, dynamic> json) =>
+    ReceivedHonors(
+      gameId: (json['gameId'] as num).toInt(),
+      teammates: (json['teammates'] as List<dynamic>)
+          .map((e) => HonorPlayer.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      teammateIds: (json['teammateIds'] as List<dynamic>)
+          .map((e) => e as String)
+          .toList(),
+    );
+
+Map<String, dynamic> _$ReceivedHonorsToJson(ReceivedHonors instance) =>
+    <String, dynamic>{
+      'gameId': instance.gameId,
+      'teammates': instance.teammates.map((e) => e.toJson()).toList(),
+      'teammateIds': instance.teammateIds,
+    };
+
+HonorPlayer _$HonorPlayerFromJson(Map<String, dynamic> json) =>
+    HonorPlayer(id: json['id'] as String, name: json['name'] as String);
+
+Map<String, dynamic> _$HonorPlayerToJson(HonorPlayer instance) =>
+    <String, dynamic>{'id': instance.id, 'name': instance.name};
+
 HonorTeammateInput _$HonorTeammateInputFromJson(Map<String, dynamic> json) =>
     HonorTeammateInput(
       gameId: (json['gameId'] as num).toInt(),

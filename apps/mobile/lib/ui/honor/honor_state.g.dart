@@ -7,9 +7,15 @@ part of 'honor_state.dart';
 // **************************************************************************
 
 abstract class _$HonorStateCWProxy {
+  HonorState phase(PostGamePhase phase);
+
   HonorState ballot(HonorBallot? ballot);
 
-  HonorState ballotStatus(HonorBallotStatus ballotStatus);
+  HonorState ballotStatus(HonorLoadStatus ballotStatus);
+
+  HonorState receivedHonors(ReceivedHonors? receivedHonors);
+
+  HonorState receivedHonorsStatus(HonorLoadStatus receivedHonorsStatus);
 
   HonorState actions(HonorActions actions);
 
@@ -21,8 +27,11 @@ abstract class _$HonorStateCWProxy {
   /// HonorState(...).copyWith(id: 12, name: "My name")
   /// ```
   HonorState call({
+    PostGamePhase phase,
     HonorBallot? ballot,
-    HonorBallotStatus ballotStatus,
+    HonorLoadStatus ballotStatus,
+    ReceivedHonors? receivedHonors,
+    HonorLoadStatus receivedHonorsStatus,
     HonorActions actions,
   });
 }
@@ -35,11 +44,22 @@ class _$HonorStateCWProxyImpl implements _$HonorStateCWProxy {
   final HonorState _value;
 
   @override
+  HonorState phase(PostGamePhase phase) => call(phase: phase);
+
+  @override
   HonorState ballot(HonorBallot? ballot) => call(ballot: ballot);
 
   @override
-  HonorState ballotStatus(HonorBallotStatus ballotStatus) =>
+  HonorState ballotStatus(HonorLoadStatus ballotStatus) =>
       call(ballotStatus: ballotStatus);
+
+  @override
+  HonorState receivedHonors(ReceivedHonors? receivedHonors) =>
+      call(receivedHonors: receivedHonors);
+
+  @override
+  HonorState receivedHonorsStatus(HonorLoadStatus receivedHonorsStatus) =>
+      call(receivedHonorsStatus: receivedHonorsStatus);
 
   @override
   HonorState actions(HonorActions actions) => call(actions: actions);
@@ -53,11 +73,18 @@ class _$HonorStateCWProxyImpl implements _$HonorStateCWProxy {
   /// ```
   @override
   HonorState call({
+    Object? phase = const $CopyWithPlaceholder(),
     Object? ballot = const $CopyWithPlaceholder(),
     Object? ballotStatus = const $CopyWithPlaceholder(),
+    Object? receivedHonors = const $CopyWithPlaceholder(),
+    Object? receivedHonorsStatus = const $CopyWithPlaceholder(),
     Object? actions = const $CopyWithPlaceholder(),
   }) {
     return HonorState(
+      phase: phase == const $CopyWithPlaceholder() || phase == null
+          ? _value.phase
+          // ignore: cast_nullable_to_non_nullable
+          : phase as PostGamePhase,
       ballot: ballot == const $CopyWithPlaceholder()
           ? _value.ballot
           // ignore: cast_nullable_to_non_nullable
@@ -66,7 +93,17 @@ class _$HonorStateCWProxyImpl implements _$HonorStateCWProxy {
           ballotStatus == const $CopyWithPlaceholder() || ballotStatus == null
           ? _value.ballotStatus
           // ignore: cast_nullable_to_non_nullable
-          : ballotStatus as HonorBallotStatus,
+          : ballotStatus as HonorLoadStatus,
+      receivedHonors: receivedHonors == const $CopyWithPlaceholder()
+          ? _value.receivedHonors
+          // ignore: cast_nullable_to_non_nullable
+          : receivedHonors as ReceivedHonors?,
+      receivedHonorsStatus:
+          receivedHonorsStatus == const $CopyWithPlaceholder() ||
+              receivedHonorsStatus == null
+          ? _value.receivedHonorsStatus
+          // ignore: cast_nullable_to_non_nullable
+          : receivedHonorsStatus as HonorLoadStatus,
       actions: actions == const $CopyWithPlaceholder() || actions == null
           ? _value.actions
           // ignore: cast_nullable_to_non_nullable
@@ -89,6 +126,8 @@ abstract class _$HonorActionsCWProxy {
 
   HonorActions continueFromHonor(ActionStatus continueFromHonor);
 
+  HonorActions playAgain(ActionStatus playAgain);
+
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `HonorActions(...).copyWith.fieldName(value)`.
   ///
@@ -100,6 +139,7 @@ abstract class _$HonorActionsCWProxy {
     ActionStatus vote,
     String? pendingRecipientId,
     ActionStatus continueFromHonor,
+    ActionStatus playAgain,
   });
 }
 
@@ -121,6 +161,9 @@ class _$HonorActionsCWProxyImpl implements _$HonorActionsCWProxy {
   HonorActions continueFromHonor(ActionStatus continueFromHonor) =>
       call(continueFromHonor: continueFromHonor);
 
+  @override
+  HonorActions playAgain(ActionStatus playAgain) => call(playAgain: playAgain);
+
   /// Creates a new instance with the provided field values.
   /// Passing `null` to a nullable field nullifies it, while `null` for a non-nullable field is ignored. To update a single field use `HonorActions(...).copyWith.fieldName(value)`.
   ///
@@ -133,6 +176,7 @@ class _$HonorActionsCWProxyImpl implements _$HonorActionsCWProxy {
     Object? vote = const $CopyWithPlaceholder(),
     Object? pendingRecipientId = const $CopyWithPlaceholder(),
     Object? continueFromHonor = const $CopyWithPlaceholder(),
+    Object? playAgain = const $CopyWithPlaceholder(),
   }) {
     return HonorActions(
       vote: vote == const $CopyWithPlaceholder() || vote == null
@@ -149,6 +193,10 @@ class _$HonorActionsCWProxyImpl implements _$HonorActionsCWProxy {
           ? _value.continueFromHonor
           // ignore: cast_nullable_to_non_nullable
           : continueFromHonor as ActionStatus,
+      playAgain: playAgain == const $CopyWithPlaceholder() || playAgain == null
+          ? _value.playAgain
+          // ignore: cast_nullable_to_non_nullable
+          : playAgain as ActionStatus,
     );
   }
 }

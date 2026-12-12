@@ -8,7 +8,7 @@ import '../../dependencies.dart';
 import '../../i18n/strings.g.dart';
 import '../champion_select/champion_select_component.dart';
 import '../common/utils.dart';
-import '../honor/honor_component.dart';
+import '../honor/post_game_component.dart';
 import '../widgets/bloc_listener.dart';
 import '../widgets/delayed_display.dart';
 import '../widgets/layout.dart';
@@ -166,20 +166,9 @@ class const GameComponent({super.key}) extends StatelessWidget {
               ),
             ),
 
-            Honor() => HonorComponent.builder(queueName: queueName),
-
-            Statistics() => AppStatusLayout(
-              body: GameDataBody(
-                queueName: queueName,
-                title: t.gameState.statisticsTitle,
-                description: t.gameState.statisticsDescription,
-                tone: .neutral,
-                icon: Icons.bar_chart_outlined,
-              ),
-              action: AppStatusAction(
-                label: t.gameState.playAgainButton,
-                onPressed: !loading ? cubit.playAgain : null,
-              ),
+            PostGame(:var phase) => PostGameComponent.builder(
+              queueName: queueName,
+              phase: phase,
             ),
 
             Unknown() => AppStatusLayout(
@@ -214,15 +203,22 @@ class const GameComponent({super.key}) extends StatelessWidget {
       return !stateMatches(previous, matching) && stateMatches(current, matching);
     }
 
-    bool changedFromTo<T extends RemoteRiftState, U extends RemoteRiftState>() {
-      return stateMatches<T>(previous, null) && stateMatches<U>(current, null);
+    bool changedFromTo<T extends RemoteRiftState, U extends RemoteRiftState>({
+      bool Function(T from, U to)? matching,
+    }) {
+      if ((previous, current) case (Data(state: T from), Data(state: U to))) {
+        return matching == null || matching(from, to);
+      }
+      return false;
     }
 
     // Celebrations after Honor can briefly reuse InGame. Suppress the game-start vibration.
     if (changedTo<Lobby>(matching: (value) => value.state == .searching) ||
-        (changedTo<InGame>() && !changedFromTo<Honor, InGame>())) {
+        (changedTo<InGame>() &&
+            !changedFromTo<PostGame, InGame>(matching: (from, _) => from.phase == .honor))) {
       hapticFeedback();
-    } else if (changedFromTo<InGame, PreGame>() || changedFromTo<Statistics, PreGame>()) {
+    } else if (changedFromTo<InGame, PreGame>() ||
+        changedFromTo<PostGame, PreGame>(matching: (from, _) => from.phase == .statistics)) {
       hapticFeedback();
     } else if (changedTo<Unknown>()) {
       vibrateMillis(100);

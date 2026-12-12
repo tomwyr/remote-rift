@@ -95,10 +95,6 @@ class GameCubit({
     });
   }
 
-  void playAgain() {
-    _runGameAction(.playAgain, _apiClient.playAgain);
-  }
-
   Future<void> _listenGameStateWithRetry() async {
     try {
       await _listenGameState();

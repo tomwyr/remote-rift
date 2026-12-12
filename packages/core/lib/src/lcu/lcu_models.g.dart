@@ -93,6 +93,56 @@ Map<String, dynamic> _$HonorCandidateToJson(HonorCandidate instance) =>
       'championName': instance.championName,
     };
 
+HonorRecognition _$HonorRecognitionFromJson(Map<String, dynamic> json) =>
+    HonorRecognition(senderPuuid: json['senderPuuid'] as String);
+
+Map<String, dynamic> _$HonorRecognitionToJson(HonorRecognition instance) =>
+    <String, dynamic>{'senderPuuid': instance.senderPuuid};
+
+EndOfGameStats _$EndOfGameStatsFromJson(Map<String, dynamic> json) =>
+    EndOfGameStats(
+      gameId: (json['gameId'] as num).toInt(),
+      localPlayer: EndOfGamePlayer.fromJson(
+        json['localPlayer'] as Map<String, dynamic>,
+      ),
+      teams: (json['teams'] as List<dynamic>)
+          .map((e) => EndOfGameTeam.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+
+Map<String, dynamic> _$EndOfGameStatsToJson(EndOfGameStats instance) =>
+    <String, dynamic>{
+      'gameId': instance.gameId,
+      'localPlayer': instance.localPlayer.toJson(),
+      'teams': instance.teams.map((e) => e.toJson()).toList(),
+    };
+
+EndOfGameTeam _$EndOfGameTeamFromJson(Map<String, dynamic> json) =>
+    EndOfGameTeam(
+      isPlayerTeam: json['isPlayerTeam'] as bool,
+      players: (json['players'] as List<dynamic>)
+          .map((e) => EndOfGamePlayer.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+
+Map<String, dynamic> _$EndOfGameTeamToJson(EndOfGameTeam instance) =>
+    <String, dynamic>{
+      'isPlayerTeam': instance.isPlayerTeam,
+      'players': instance.players.map((e) => e.toJson()).toList(),
+    };
+
+EndOfGamePlayer _$EndOfGamePlayerFromJson(Map<String, dynamic> json) =>
+    EndOfGamePlayer(
+      puuid: json['puuid'] as String,
+      summonerName: json['summonerName'] as String,
+    );
+
+Map<String, dynamic> _$EndOfGamePlayerToJson(EndOfGamePlayer instance) =>
+    <String, dynamic>{
+      'puuid': instance.puuid,
+      'summonerName': instance.summonerName,
+    };
+
 HonorVote _$HonorVoteFromJson(Map<String, dynamic> json) => HonorVote(
   recipientPuuid: json['recipientPuuid'] as String,
   honorType: $enumDecode(_$HonorTypeEnumMap, json['honorType']),

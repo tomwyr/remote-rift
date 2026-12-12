@@ -160,11 +160,17 @@ class Translations$honor$en {
 	/// en: 'Honors left: $count'
 	String remainingVotes({required Object count}) => 'Honors left: ${count}';
 
-	/// en: 'You have no honors left to give.'
-	String get noVotesLeft => 'You have no honors left to give.';
-
 	/// en: 'There are no eligible teammates left to honor.'
 	String get noEligibleTeammates => 'There are no eligible teammates left to honor.';
+
+	/// en: 'Honors received'
+	String get receivedTitle => 'Honors received';
+
+	/// en: 'Checking for honors from teammates…'
+	String get receivedLoading => 'Checking for honors from teammates…';
+
+	/// en: 'Couldn't check for honors from teammates.'
+	String get receivedUnavailable => 'Couldn\'t check for honors from teammates.';
 
 	/// en: 'Couldn't load the Honor ballot.'
 	String get loadFailed => 'Couldn\'t load the Honor ballot.';
@@ -701,8 +707,10 @@ extension on Translations {
 			'honor.title' => 'Honor',
 			'honor.description' => 'Tap a teammate to give them an honor.',
 			'honor.remainingVotes' => ({required Object count}) => 'Honors left: ${count}',
-			'honor.noVotesLeft' => 'You have no honors left to give.',
 			'honor.noEligibleTeammates' => 'There are no eligible teammates left to honor.',
+			'honor.receivedTitle' => 'Honors received',
+			'honor.receivedLoading' => 'Checking for honors from teammates…',
+			'honor.receivedUnavailable' => 'Couldn\'t check for honors from teammates.',
 			'honor.loadFailed' => 'Couldn\'t load the Honor ballot.',
 			'honor.voteFailed' => 'Couldn\'t confirm the honor.',
 			'honor.continueFailed' => 'Couldn\'t continue to Statistics. Try again.',

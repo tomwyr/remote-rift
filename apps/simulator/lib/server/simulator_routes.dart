@@ -37,6 +37,8 @@ class SimulatorRoutes(final Simulator _simulator, final String _authorization) {
       )
       ..get(LcuRoutes.currentSequenceEvent, (_) => _json(_simulator.currentSequenceEvent))
       ..get(LcuRoutes.honorBallot, (_) => _json(_simulator.honorBallot))
+      ..get(LcuRoutes.honorRecognition, (_) => _json(_simulator.honorRecognition))
+      ..get(LcuRoutes.endOfGameStats, (_) => _json(_simulator.endOfGameStats))
       ..post(LcuRoutes.honorPlayer, _honorPlayer)
       ..post(LcuRoutes.submitHonorBallot, (_) => _perform(_simulator.submitHonorBallot))
       ..post(LcuRoutes.playAgain, (_) => _perform(_simulator.playAgain))

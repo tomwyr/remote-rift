@@ -113,6 +113,14 @@ class RemoteRiftApiClient.withClients({
     );
   }
 
+  Future<ReceivedHonors> getReceivedHonors() async {
+    return await _get(
+      '/post-game/honor/received',
+      _logger.receivedHonorsCompleted,
+      decode: (json) => .fromJson(json),
+    );
+  }
+
   Future<void> honorTeammate(HonorTeammateInput input) async {
     await _post(
       '/post-game/honor',

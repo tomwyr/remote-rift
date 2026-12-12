@@ -4,6 +4,7 @@ class const Lifecycle({
   super.key,
   required final Widget child,
   final VoidCallback? onInit,
+  final VoidCallback? onUpdate,
   final VoidCallback? onDispose,
 }) extends StatefulWidget {
   @override
@@ -15,6 +16,12 @@ class _LifecycleState extends State<Lifecycle> {
   void initState() {
     super.initState();
     widget.onInit?.call();
+  }
+
+  @override
+  void didUpdateWidget(Lifecycle oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    widget.onUpdate?.call();
   }
 
   @override

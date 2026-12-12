@@ -11,12 +11,14 @@ import 'simulator_stage.dart';
 
 class Simulator {
   final _elapsed = Stopwatch();
+  final _honorElapsed = Stopwatch();
   final _snapshots = StreamController<SimulatorSnapshot>.broadcast();
   Timer? _stageTimer;
   Timer? _countdownTicker;
   var _online = true;
   var _stage = SimulatorStage.home;
   var _stageRevision = 0;
+  int? _postGameId;
   var _readyCheckStatus = _ReadyCheckStatus.pending;
   var _declineNextMatch = false;
   _Lobby? _lobby;
@@ -56,11 +58,35 @@ class Simulator {
   HonorBallot get honorBallot {
     _requireStage(.preEndOfGame);
     return HonorBallot(
-      gameId: _stageRevision,
+      gameId: _requirePostGame(),
       eligibleAllies: _honorTeammates,
       honoredPlayers: .unmodifiable(_honoredPlayers),
       votePool: HonorVotePool(votes: _honorVotes),
     );
+  }
+
+  List<HonorRecognition> get honorRecognition {
+    _requirePostGame();
+    return [
+      if (_honorElapsed.elapsed >= 5.seconds)
+        HonorRecognition(senderPuuid: _honorTeammates.first.puuid),
+      if (_stage == .endOfGame && _elapsed.elapsed >= 5.seconds)
+        HonorRecognition(senderPuuid: _honorTeammates.last.puuid),
+    ];
+  }
+
+  EndOfGameStats get endOfGameStats {
+    final gameId = _requirePostGame();
+    final localPlayer = EndOfGamePlayer(puuid: 'sim-local-player', summonerName: 'Player');
+    final team = EndOfGameTeam(
+      isPlayerTeam: true,
+      players: [
+        localPlayer,
+        for (final teammate in _honorTeammates)
+          EndOfGamePlayer(puuid: teammate.puuid, summonerName: teammate.summonerName),
+      ],
+    );
+    return EndOfGameStats(gameId: gameId, localPlayer: localPlayer, teams: [team]);
   }
 
   GameflowSession? get gameflowSession {
@@ -346,11 +372,17 @@ class Simulator {
     _stageTimer?.cancel();
     _countdownTicker?.cancel();
     _elapsed.stop();
+    _honorElapsed.stop();
     await _snapshots.close();
   }
 
   void _requireStage(SimulatorStage stage) {
     if (!_online || _stage != stage) throw SimulatorRequestError.invalidState;
+  }
+
+  int _requirePostGame() {
+    if (_postGameId case var gameId? when _online) return gameId;
+    throw SimulatorRequestError.invalidState;
   }
 
   (SimulatedChampionSelect, Duration) _activeChampionSelect() {
@@ -374,11 +406,24 @@ class Simulator {
       ..reset();
     _stage = stage;
     _stageRevision++;
-    if (stage == .preEndOfGame) {
-      _honoredPlayers.clear();
+    if (stage == .preEndOfGame || stage == .endOfGame) {
+      if (_postGameId == null) {
+        _postGameId = _stageRevision;
+        _honoredPlayers.clear();
+        _honorElapsed
+          ..reset()
+          ..start();
+      }
+    } else {
+      _postGameId = null;
+      _honorElapsed.stop();
     }
-    if (stage.duration case var duration?) {
+
+    final duration = stage.duration;
+    if (duration != null || stage == .endOfGame) {
       _elapsed.start();
+    }
+    if (duration != null) {
       _stageTimer = Timer(duration, _expireStage);
       _countdownTicker = Timer.periodic(250.milliseconds, (_) => _publishSnapshot());
     }

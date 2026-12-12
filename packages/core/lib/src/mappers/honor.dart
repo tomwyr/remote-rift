@@ -22,3 +22,27 @@ extension HonorBallotMapper on lcu.HonorBallot {
     );
   }
 }
+
+extension EndOfGameHonorMapper on lcu.EndOfGameStats {
+  ReceivedHonors toReceivedHonors(List<lcu.HonorRecognition> recognition) {
+    final teammates = [
+      for (final team in teams)
+        if (team.isPlayerTeam)
+          for (final player in team.players)
+            if (player.isOther(localPlayer))
+              HonorPlayer(id: player.puuid, name: player.summonerName),
+    ];
+    final senderIds = {for (final honor in recognition) honor.senderPuuid};
+    final teammateIds = [
+      for (final teammate in teammates)
+        if (senderIds.contains(teammate.id)) teammate.id,
+    ];
+    return ReceivedHonors(gameId: gameId, teammates: teammates, teammateIds: teammateIds);
+  }
+}
+
+extension on lcu.EndOfGamePlayer {
+  bool isOther(lcu.EndOfGamePlayer localPlayer) {
+    return puuid.isNotEmpty && puuid != localPlayer.puuid;
+  }
+}

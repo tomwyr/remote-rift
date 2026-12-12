@@ -96,6 +96,44 @@ class HonorCandidate({
 }
 
 @JsonSerializable()
+class HonorRecognition({required final String senderPuuid}) {
+  factory fromJson(Map<String, dynamic> json) => _$HonorRecognitionFromJson(json);
+
+  Map<String, dynamic> toJson() => _$HonorRecognitionToJson(this);
+}
+
+@JsonSerializable()
+class EndOfGameStats({
+  required final int gameId,
+  required final EndOfGamePlayer localPlayer,
+  required final List<EndOfGameTeam> teams,
+}) {
+  factory fromJson(Map<String, dynamic> json) => _$EndOfGameStatsFromJson(json);
+
+  Map<String, dynamic> toJson() => _$EndOfGameStatsToJson(this);
+}
+
+@JsonSerializable()
+class EndOfGameTeam({
+  required final bool isPlayerTeam,
+  required final List<EndOfGamePlayer> players,
+}) {
+  factory fromJson(Map<String, dynamic> json) => _$EndOfGameTeamFromJson(json);
+
+  Map<String, dynamic> toJson() => _$EndOfGameTeamToJson(this);
+}
+
+@JsonSerializable()
+class EndOfGamePlayer({
+  required final String puuid,
+  required final String summonerName,
+}) {
+  factory fromJson(Map<String, dynamic> json) => _$EndOfGamePlayerFromJson(json);
+
+  Map<String, dynamic> toJson() => _$EndOfGamePlayerToJson(this);
+}
+
+@JsonSerializable()
 class HonorVote({
   required final String recipientPuuid,
   required final HonorType honorType,
