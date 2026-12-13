@@ -1,3 +1,12 @@
+## [0.20.1] - 2026-12-13
+
+- Added haptic ticks in the final five seconds of a ready check and when you needed to act in champion select.
+- Added a vibration when the Pick Intent phase began.
+- Fixed uneven timing in the champion-select countdown.
+- Dimmed the connection icon when the connection was unavailable.
+- Showed a dash when no rune set was selected.
+- Requires Desktop 0.18.0 or later.
+
 ## [0.20.0] - 2026-12-12
 
 - Added received honors to the Honor and Statistics screens so you can see which teammates honored you.
