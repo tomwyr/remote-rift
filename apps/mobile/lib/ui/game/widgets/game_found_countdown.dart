@@ -4,6 +4,7 @@ import 'package:remote_rift_utils/remote_rift_utils.dart';
 import 'package:time/time.dart';
 
 import '../../../i18n/strings.g.dart';
+import '../../common/countdown_haptics.dart';
 import '../../common/duration.dart';
 import '../../widgets/time_countdown.dart';
 
@@ -11,7 +12,7 @@ class const GameFoundCountdown({
   super.key,
   required final Duration maxTime,
   required final Duration timeLeft,
-}) extends StatelessWidget {
+}) extends StatelessWidget with CountdownHaptics {
   @override
   Widget build(BuildContext context) {
     // Reduce time left slightly to account for the async communication delay
@@ -23,6 +24,7 @@ class const GameFoundCountdown({
       start: maxTime.inSecondsDouble,
       current: effectiveTimeLeft.inSecondsDouble,
       drift: 1.5,
+      onTick: onCountdownTick,
       builder: (progress, seconds) => Container(
         width: .infinity,
         margin: const .only(top: 4),

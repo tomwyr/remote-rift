@@ -202,6 +202,9 @@ class Translations$runes$en {
 	/// en: 'Runes'
 	String get label => 'Runes';
 
+	/// en: '-'
+	String get noSelection => '-';
+
 	/// en: 'Choose runes'
 	String get pickerTitle => 'Choose runes';
 
@@ -721,6 +724,7 @@ extension on Translations {
 			'honor.retry' => 'Retry',
 			'honor.continueButton' => 'Continue',
 			'runes.label' => 'Runes',
+			'runes.noSelection' => '-',
 			'runes.pickerTitle' => 'Choose runes',
 			'runes.pickerGuidance' => 'Select a rune set to use in this match.',
 			'runes.recommended' => 'Recommended',

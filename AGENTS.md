@@ -262,14 +262,19 @@
 - Make instructions self-contained. Name who acts, what they act on, and when the action is due.
   Explain how a resource comes into scope before assigning responsibility for it.
 - Document resource lifetime and cleanup on the operation that creates or returns the resource.
-- Use implementation comments to explain a non-obvious reason or invariant at the same level of
-  detail as the code. Omit comments that repeat what the code already shows.
+- Use implementation comments to explain the non-obvious fact or invariant that makes the code
+  correct. Tie the explanation to the relevant values or operations and match its scope to the code
+  it explains, whether one line or a longer fragment. Omit comments that repeat context the code
+  already provides.
 - Give comments enough context for readers to understand why they matter at that point in the code.
   Remove comments whose relevance depends on context you cannot state concisely.
 - Keep comments concise. Wrap them at 100 characters and separate sentences with periods.
 
 ## Tooling and verification
 
+- Follow established conventions when fixing issues. Verify the cause and confirm that the fix
+  addresses it before keeping the change. Use speculative edits only as temporary experiments
+  and revert them unless verification confirms they work.
 - Use language features only when compiler, analyzer, and generators support them; do not retain experimental flags as compatibility workarounds.
 - In Pub workspaces, treat per-package resolution overrides as exceptional because dependency resolution is shared; verify their effect on root workspace commands.
 - Run the relevant formatter and analyzer after changes; never manually format generated Dart.

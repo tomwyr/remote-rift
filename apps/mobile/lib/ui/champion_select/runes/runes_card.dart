@@ -16,7 +16,7 @@ class const RunesCard({super.key}) extends StatelessWidget {
       borderRadius: const .all(.circular(16)),
       child: AppStatusSection(
         label: t.runes.label,
-        title: name ?? t.championSelect.unavailable,
+        title: name ?? t.runes.noSelection,
       ),
     );
   }

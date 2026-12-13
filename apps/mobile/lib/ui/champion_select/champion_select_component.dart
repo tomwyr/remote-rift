@@ -8,6 +8,7 @@ import 'package:remote_rift_utils/remote_rift_utils.dart';
 import '../../data/models.dart';
 import '../../dependencies.dart';
 import '../../i18n/strings.g.dart';
+import '../common/countdown_haptics.dart';
 import '../common/duration.dart';
 import '../common/utils.dart';
 import '../game/widgets/game_data_body.dart';
@@ -102,7 +103,7 @@ class const _BodyContent() extends StatelessWidget {
       crossAxisAlignment: .stretch,
       spacing: 12,
       children: [
-        _ChampionSelectPhase(championSelect: championSelect),
+        const _ChampionSelectPhase(),
 
         ChampionsCard.builder(),
 
@@ -117,18 +118,20 @@ class const _BodyContent() extends StatelessWidget {
   }
 }
 
-class const _ChampionSelectPhase({
-  required final ChampionSelect championSelect,
-}) extends StatelessWidget {
+class const _ChampionSelectPhase() extends StatelessWidget with CountdownHaptics {
   @override
   Widget build(BuildContext context) {
+    final state = context.watch<ChampionSelectCubit>().state;
+    final championSelect = state.championSelect;
     final effectiveTimeLeft = championSelect.timeLeft.nonNegative;
     final seconds = effectiveTimeLeft.inSecondsDouble;
 
     return TimeCountdown(
+      key: ValueKey(championSelect.phase),
       start: max(seconds, 0.001),
       current: seconds,
       drift: 1.5,
+      onTick: state.needsInput ? onCountdownTick : null,
       builder: (_, currentSeconds) => AppStatusSection(
         label: championSelect.timeLeftLabel,
         title: _formatTime(currentSeconds),

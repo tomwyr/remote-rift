@@ -18,6 +18,16 @@ class ChampionSelectState({
 
   bool get canLockIn => championSelect.actionAvailability.lockInChampion;
 
+  bool get needsInput {
+    final availability = championSelect.actionAvailability;
+    return switch (championSelect.phase) {
+      // Selecting a champion declares Pick Intent and completes the player's input.
+      .planning => availability.pickChampion && championSelect.selectedChampionId == null,
+      .banPick => availability.banChampion || availability.pickChampion,
+      .finalization || .gameStarting => false,
+    };
+  }
+
   @override
   List<Object?> get props => [championSelect, lockInStatus];
 }

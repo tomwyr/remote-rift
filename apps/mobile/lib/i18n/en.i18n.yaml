@@ -42,6 +42,7 @@ honor:
 
 runes:
   label: "Runes"
+  noSelection: "-"
   pickerTitle: "Choose runes"
   pickerGuidance: "Select a rune set to use in this match."
   recommended: "Recommended"

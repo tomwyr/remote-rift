@@ -66,8 +66,13 @@ class const _ConnectionStatus() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<ConnectionCubit>().state;
+    final theme = Theme.of(context);
     final colors = context.remoteRiftTheme.colorScheme;
-    final isConnected = state is Connected;
+    final iconColor = switch (state) {
+      Connected() => colors.ready,
+      Connecting() || Initial() => colors.gold,
+      _ => theme.disabledColor,
+    };
     final label = state.statusLabel;
 
     return Row(
@@ -75,14 +80,14 @@ class const _ConnectionStatus() extends StatelessWidget {
       spacing: 6,
       children: [
         Icon(
-          isConnected ? Icons.wifi_rounded : Icons.wifi_off_rounded,
-          color: isConnected ? colors.ready : colors.gold,
+          state is Connected ? Icons.wifi_rounded : Icons.wifi_off_rounded,
+          color: iconColor,
           size: 16,
         ),
         Flexible(
           child: Text(
             label,
-            style: Theme.of(context).textTheme.bodySmall,
+            style: theme.textTheme.bodySmall,
             maxLines: 1,
             overflow: .ellipsis,
           ),

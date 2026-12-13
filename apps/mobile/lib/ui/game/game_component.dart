@@ -220,7 +220,8 @@ class const GameComponent({super.key}) extends StatelessWidget {
     } else if (changedFromTo<InGame, PreGame>() ||
         changedFromTo<PostGame, PreGame>(matching: (from, _) => from.phase == .statistics)) {
       hapticFeedback();
-    } else if (changedTo<Unknown>()) {
+    } else if (changedTo<Unknown>() ||
+        changedTo<ChampionSelect>(matching: (value) => value.phase == .planning)) {
       vibrateMillis(100);
     } else if (changedTo<Found>(matching: (value) => value.state == .pending)) {
       vibrateMillis(300);
