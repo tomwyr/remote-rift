@@ -1,5 +1,3 @@
-import 'package:remote_rift_core/lcu_protocol.dart';
-
 import 'simulator_stage.dart';
 
 enum SimulatorQueue({
@@ -14,7 +12,7 @@ enum SimulatorQueue({
     id: 400,
     name: 'Normal Draft Pick',
     gameMode: 'CLASSIC',
-    modeGroup: GameSelectModeGroup.summonersRift,
+    modeGroup: 'kSummonersRift',
     mapId: 11,
     isDraft: true,
   ),
@@ -22,7 +20,7 @@ enum SimulatorQueue({
     id: 450,
     name: 'ARAM',
     gameMode: 'ARAM',
-    modeGroup: GameSelectModeGroup.aram,
+    modeGroup: 'kARAM',
     mapId: 12,
     isDraft: false,
   );

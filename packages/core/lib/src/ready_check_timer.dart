@@ -1,9 +1,10 @@
+import 'package:remote_rift_lcu/remote_rift_lcu.dart' as lcu;
 import 'package:remote_rift_utils/remote_rift_utils.dart';
 import 'package:time/time.dart';
 
 import 'lcu/lcu_api_client.dart';
+import 'lcu/lcu_api_client_error.dart';
 import 'lcu/lcu_connection.dart';
-import 'lcu/lcu_models.dart';
 import 'timer_tick_resolver.dart';
 
 class ReadyCheckTimer({
@@ -18,12 +19,12 @@ class ReadyCheckTimer({
     sample: _sampleElapsed,
   );
 
-  Duration timeLeft(ReadyCheck readyCheck) {
+  Duration timeLeft(lcu.LolMatchmakingMatchmakingReadyCheckResource readyCheck) {
     final elapsed = _resolver.isStarted ? _resolver.elapsedNow : readyCheck.timer.seconds;
     return (maxTime - elapsed).nonNegative;
   }
 
-  void start(ReadyCheck readyCheck) {
+  void start(lcu.LolMatchmakingMatchmakingReadyCheckResource readyCheck) {
     _resolver.start(initialElapsed: readyCheck.timer.seconds);
   }
 
@@ -33,7 +34,7 @@ class ReadyCheckTimer({
 
   Future<TimerTickSample> _sampleElapsed() async {
     try {
-      final readyCheck = await _lcuApi.getReadyCheck();
+      final readyCheck = await _lcuApi.run((api) => api.getReadyCheck());
       if (readyCheck.state != .inProgress) {
         return TimerTickInactive();
       }

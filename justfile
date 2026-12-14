@@ -66,3 +66,8 @@ mobile-slang-generate:
 # Watches and generates mobile localization output.
 mobile-slang-watch:
     cd apps/mobile && dart run slang watch
+
+# Regenerate the League Client API from the reviewed snapshot or a candidate SHA.
+lcu-generate sha="":
+    flutter pub get --enforce-lockfile
+    dart run packages/lcu/bin/generate.dart {{quote(sha)}}

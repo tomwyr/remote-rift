@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:remote_rift_core/lcu_protocol.dart';
+import 'package:remote_rift_lcu/remote_rift_lcu.dart' as lcu;
 
 import '../server/simulator_server.dart';
 import '../simulation/simulator_queue.dart';
@@ -60,7 +60,7 @@ class SimulatorCubit(final Simulator _simulator) extends Cubit<SimulatorViewStat
     _apply(.searching, _simulator.stopSearch);
   }
 
-  void answerReadyCheck(ReadyCheckResponse response) {
+  void answerReadyCheck(lcu.LolMatchmakingMatchmakingReadyCheckResponse response) {
     if (_simulator.snapshot.readyCheckResponse != .none) return;
     _apply(.readyCheck, () => _simulator.answerReadyCheck(response));
   }

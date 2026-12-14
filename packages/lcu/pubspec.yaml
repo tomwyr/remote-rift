@@ -1,0 +1,14 @@
+name: remote_rift_lcu
+description: Generated HTTP client and wire models for the League Client API.
+publish_to: none
+
+resolution: workspace
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  http: ^1.6.0
+
+dev_dependencies:
+  swagger_parser: 2.4.0
+  time: ^2.1.6

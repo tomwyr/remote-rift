@@ -1,7 +1,7 @@
-import 'package:remote_rift_core/lcu_protocol.dart';
+import 'package:remote_rift_lcu/remote_rift_lcu.dart' as lcu;
 import 'package:time/time.dart';
 
-enum SimulatorStage(final GameflowPhase gameflowPhase) {
+enum SimulatorStage(final lcu.LolGameflowGameflowPhase gameflowPhase) {
   home(.none),
   lobby(.lobby),
   searching(.matchmaking),
@@ -33,11 +33,11 @@ enum SimulatorStage(final GameflowPhase gameflowPhase) {
     .waitingForStats => 2.seconds,
   };
 
-  ChampSelectTimerPhase? get championSelectPhase => switch (this) {
-    .planning => .planning,
-    .localBan || .enemyBan || .teammatePick || .enemyPick || .localPick => .banPick,
-    .finalization => .finalization,
-    .gameStarting => .gameStarting,
+  String? get championSelectPhase => switch (this) {
+    .planning => 'PLANNING',
+    .localBan || .enemyBan || .teammatePick || .enemyPick || .localPick => 'BAN_PICK',
+    .finalization => 'FINALIZATION',
+    .gameStarting => 'GAME_STARTING',
     _ => null,
   };
 }

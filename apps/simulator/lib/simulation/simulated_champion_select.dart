@@ -1,38 +1,41 @@
-import 'package:remote_rift_core/lcu_protocol.dart';
+import 'package:remote_rift_lcu/remote_rift_lcu.dart' as lcu;
 
 import 'game_catalog.dart';
 import 'mappers/position.dart';
 import 'simulator_queue.dart';
 import 'simulator_stage.dart';
 
-class SimulatedChampionSelect(SimulatorQueue queue, LobbyPositionPreferences preferences) {
+class SimulatedChampionSelect(
+  SimulatorQueue queue,
+  lcu.LolLobbyLobbyPositionPreferences preferences,
+) {
   final _actionsByStage = queue.isDraft
       ? {
-          SimulatorStage.localBan: _DraftAction(1, 0, .ban),
-          SimulatorStage.enemyBan: _DraftAction(2, 5, .ban),
-          SimulatorStage.teammatePick: _DraftAction(3, 1, .pick),
-          SimulatorStage.enemyPick: _DraftAction(4, 5, .pick),
-          SimulatorStage.localPick: _DraftAction(5, 0, .pick),
+          SimulatorStage.localBan: _DraftAction(1, 0, 'ban'),
+          SimulatorStage.enemyBan: _DraftAction(2, 5, 'ban'),
+          SimulatorStage.teammatePick: _DraftAction(3, 1, 'pick'),
+          SimulatorStage.enemyPick: _DraftAction(4, 5, 'pick'),
+          SimulatorStage.localPick: _DraftAction(5, 0, 'pick'),
         }
-      : {SimulatorStage.localPick: _DraftAction(1, 0, .pick)..championId = 22};
+      : {SimulatorStage.localPick: _DraftAction(1, 0, 'pick')..championId = 22};
 
   final _gameMode = queue.gameMode;
-  final _position = queue.isDraft ? preferences.firstPreference.toLcuAssignedPosition() : null;
+  final _position = queue.isDraft ? preferences.assignedPosition : null;
   var _intendedChampionId = 0;
   var _spell1Id = 4;
   var _spell2Id = queue.isDraft ? 14 : 32;
   var _currentPerkPage = savedPerkPages.first;
-  PerkPage? _temporaryPerkPage;
+  lcu.LolPerksPerkPageResource? _temporaryPerkPage;
 
-  List<PerkPage> get perkPages => [...savedPerkPages, ?_temporaryPerkPage];
+  List<lcu.LolPerksPerkPageResource> get perkPages => [...savedPerkPages, ?_temporaryPerkPage];
 
-  PerkPage get currentPerkPage => _currentPerkPage;
+  lcu.LolPerksPerkPageResource get currentPerkPage => _currentPerkPage;
 
-  ChampSelectSession session(SimulatorStage stage, Duration remaining) {
-    return ChampSelectSession(
+  lcu.TeamBuilderDirectChampSelectSession session(SimulatorStage stage, Duration remaining) {
+    return lcu.TeamBuilderDirectChampSelectSession(
       localPlayerCellId: 0,
       myTeam: [
-        ChampSelectPlayer(
+        lcu.TeamBuilderDirectChampSelectPlayerSelection(
           cellId: 0,
           championId: _lockedPick(.localPick),
           championPickIntent: _intendedChampionId,
@@ -40,13 +43,16 @@ class SimulatedChampionSelect(SimulatorQueue queue, LobbyPositionPreferences pre
           spell1Id: _spell1Id,
           spell2Id: _spell2Id,
         ),
-        ChampSelectPlayer(cellId: 1, championId: _lockedPick(.teammatePick)),
+        lcu.TeamBuilderDirectChampSelectPlayerSelection(
+          cellId: 1,
+          championId: _lockedPick(.teammatePick),
+        ),
       ],
       actions: [
         for (var MapEntry(:key, :value) in _actionsByStage.entries)
           [value.toWire(isInProgress: key == stage)],
       ],
-      timer: ChampSelectTimer(
+      timer: lcu.TeamBuilderDirectTeambuilderDirectTypesChampSelectTimer(
         phase: stage.championSelectPhase,
         adjustedTimeLeftInPhase: remaining.inMilliseconds,
       ),
@@ -59,7 +65,7 @@ class SimulatedChampionSelect(SimulatorQueue queue, LobbyPositionPreferences pre
         : 0;
   }
 
-  bool updateAction(SimulatorStage stage, int id, ChampSelectActionUpdate update) {
+  bool updateAction(SimulatorStage stage, int id, lcu.TeamBuilderDirectChampSelectAction update) {
     final isPlanning = stage == .planning;
     final actionStage = isPlanning ? SimulatorStage.localPick : stage;
     final action = _actionsByStage[actionStage];
@@ -69,7 +75,7 @@ class SimulatedChampionSelect(SimulatorQueue queue, LobbyPositionPreferences pre
     if (isPlanning && update.completed == true) return false;
 
     final championId = update.championId ?? action.championId;
-    final isNoBan = action.type == .ban && championId == -1;
+    final isNoBan = action.type == 'ban' && championId == -1;
     if (!isNoBan && !_isAvailable(championId)) return false;
 
     if (isPlanning) {
@@ -80,7 +86,7 @@ class SimulatedChampionSelect(SimulatorQueue queue, LobbyPositionPreferences pre
     return true;
   }
 
-  bool updateSelection(ChampSelectMySelectionUpdate update) {
+  bool updateSelection(lcu.TeamBuilderDirectChampSelectMySelection update) {
     final firstSpell = update.spell1Id ?? _spell1Id;
     final secondSpell = update.spell2Id ?? _spell2Id;
     if (update.spell1Id == null && update.spell2Id == null) return false;
@@ -103,27 +109,39 @@ class SimulatedChampionSelect(SimulatorQueue queue, LobbyPositionPreferences pre
     return true;
   }
 
-  bool applyRecommendedPerkPage(SimulatorStage stage, TemporaryPerkPage page) {
+  bool applyRecommendedPerkPage(SimulatorStage stage, lcu.LolPerksPerkPageResource page) {
     final championId = _selectedChampionId(stage);
-    if (championId != page.recommendationChampionId) return false;
-
     final selectedPerkIds = page.selectedPerkIds;
-    final matchesRecommendation = recommendedPerkPages(championId).any(
-      (recommendation) =>
-          recommendation.recommendationId == page.runeRecommendationId &&
-          recommendation.primaryPerkStyleId == page.primaryStyleId &&
-          recommendation.secondaryPerkStyleId == page.subStyleId &&
-          recommendation.perks.length == selectedPerkIds.length &&
-          recommendation.perks.indexed.every((entry) => selectedPerkIds[entry.$1] == entry.$2.id),
-    );
+    final primaryStyleId = page.primaryStyleId;
+    final secondaryStyleId = page.subStyleId;
+    final recommendationId = page.runeRecommendationId;
+    final name = page.name;
+    if (championId != page.recommendationChampionId ||
+        selectedPerkIds == null ||
+        primaryStyleId == null ||
+        secondaryStyleId == null ||
+        recommendationId == null ||
+        name == null) {
+      return false;
+    }
+
+    final matchesRecommendation = recommendedPerkPages(championId).any((recommendation) {
+      final perks = recommendation.perks;
+      return recommendation.recommendationId == recommendationId &&
+          recommendation.primaryPerkStyleId == primaryStyleId &&
+          recommendation.secondaryPerkStyleId == secondaryStyleId &&
+          perks != null &&
+          perks.length == selectedPerkIds.length &&
+          perks.indexed.every((entry) => selectedPerkIds[entry.$1] == entry.$2.id);
+    });
     if (!matchesRecommendation) return false;
 
-    final temporaryPage = PerkPage(
+    final temporaryPage = lcu.LolPerksPerkPageResource(
       id: 3,
-      name: page.name,
+      name: name,
       isTemporary: true,
       isEditable: false,
-      runeRecommendationId: page.runeRecommendationId,
+      runeRecommendationId: recommendationId,
       recommendationChampionId: championId,
     );
     _temporaryPerkPage = temporaryPage;
@@ -178,12 +196,12 @@ class SimulatedChampionSelect(SimulatorQueue queue, LobbyPositionPreferences pre
   }
 }
 
-class _DraftAction(final int id, final int actorCellId, final ChampSelectActionType type) {
+class _DraftAction(final int id, final int actorCellId, final String type) {
   var championId = 0;
   var completed = false;
 
-  ChampSelectActionAssignment toWire({required bool isInProgress}) {
-    return ChampSelectActionAssignment(
+  lcu.TeamBuilderDirectChampSelectAction toWire({required bool isInProgress}) {
+    return lcu.TeamBuilderDirectChampSelectAction(
       id: id,
       actorCellId: actorCellId,
       championId: championId,

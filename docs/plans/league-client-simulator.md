@@ -7,9 +7,8 @@ simulated server for connection status and MCP.
 
 ## Phase 1 — Define the protocol boundary and scaffold the app
 
-1. Expose the existing League Client wire models through
-   `packages/core/lib/lcu_protocol.dart`. Add a typed lobby-create request and
-   an explicit gameflow phase encoder backed by the generated wire values.
+1. Use the generated League Client package's root export for wire models,
+   including the lobby-create request and gameflow phase encoder.
 2. Add a Flutter workspace member with macOS and Windows runners and a
    `just simulator-run <device>` recipe. Put route definitions, fixtures,
    and simulation dependencies in the simulator app.

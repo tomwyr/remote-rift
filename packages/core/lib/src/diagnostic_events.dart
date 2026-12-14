@@ -4,9 +4,8 @@ import 'dart:io';
 import 'package:remote_rift_logging/remote_rift_logging.dart';
 
 import 'connector.dart';
-import 'lcu/lcu_api_client.dart';
+import 'lcu/lcu_api_client_error.dart';
 import 'lcu/lcu_connection.dart';
-import 'lcu/lcu_models.dart';
 import 'models/champ_select_action.dart';
 import 'models/rune_set.dart';
 
@@ -33,7 +32,7 @@ extension ChampionSelectDiagnostics on AppLogger {
     );
   }
 
-  void championSelectionCompleted(ChampSelectActionType action, int championId, [Object? error]) {
+  void championSelectionCompleted(ChampionAction action, int championId, [Object? error]) {
     final noBan = action == .ban && championId == -1;
     _recordOutcome(
       'league_client.champion.selection.completed',
@@ -49,14 +48,14 @@ extension ChampionSelectDiagnostics on AppLogger {
 extension RuneRecommendationDiagnostics on AppLogger {
   void runeCatalogLoaded({
     required int championId,
-    required RuneRecommendationPosition position,
+    required String position,
     required int recommendedCount,
   }) {
     _recordOutcome(
       _runeCatalogEvent,
       details: {
         'championId': championId,
-        'position': position.toJson(),
+        'position': position,
         'recommendedCount': recommendedCount,
       },
     );

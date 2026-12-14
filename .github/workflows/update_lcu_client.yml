@@ -1,0 +1,124 @@
+name: Update League Client API
+
+on:
+  schedule:
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: update-lcu-client
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  GENERATED: packages/lcu/lib
+  SWAGGER_REPOSITORY_FILE: packages/lcu/tool/swagger.repository
+
+jobs:
+  generate:
+    name: Generate and validate the client
+    runs-on: ubuntu-latest
+    outputs:
+      reviewed: ${{ steps.snapshot.outputs.reviewed }}
+      candidate: ${{ steps.snapshot.outputs.candidate }}
+      changed: ${{ steps.diff.outputs.changed }}
+      base: ${{ steps.snapshot.outputs.base }}
+    steps:
+      - name: Checkout the default branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Fetch latest Swagger commit
+        id: snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/lcu/check-snapshot.sh "$SWAGGER_REPOSITORY_FILE"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        if: steps.snapshot.outputs.update
+        with:
+          flutter-version: 3.47.7
+          cache: true
+
+      - name: Install locked dependencies
+        if: steps.snapshot.outputs.update
+        run: flutter pub get --enforce-lockfile
+
+      - name: Fetch snapshot and generate Dart
+        if: steps.snapshot.outputs.update
+        env:
+          CANDIDATE: ${{ steps.snapshot.outputs.candidate }}
+        run: dart run packages/lcu/bin/generate.dart "$CANDIDATE"
+
+      - name: Compare generated output with the default branch
+        id: diff
+        if: steps.snapshot.outputs.update
+        run: scripts/lcu/create-client-patch.sh
+
+      - name: Check generated Dart formatting
+        if: steps.diff.outputs.changed
+        run: dart format --output=none --set-exit-if-changed "$GENERATED"
+
+      - name: Analyze the generated client and consumers
+        if: steps.diff.outputs.changed
+        run: dart analyze packages/lcu packages/core packages/api packages/mcp apps/desktop apps/simulator
+
+      - name: Upload the generated client patch
+        uses: actions/upload-artifact@v4
+        if: steps.diff.outputs.changed
+        with:
+          name: lcu-client
+          path: ${{ runner.temp }}/client.patch
+          if-no-files-found: error
+
+      - name: Report update failure
+        if: failure()
+        env:
+          CANDIDATE: ${{ steps.snapshot.outputs.candidate }}
+        run: echo "::error::LCU update failed for ${CANDIDATE:-unknown upstream commit}. See the failed step above."
+
+  publish:
+    name: Publish the client update pull request
+    needs: generate
+    if: needs.generate.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout the validated base commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.generate.outputs.base }}
+      - name: Download the validated client patch
+        uses: actions/download-artifact@v4
+        with:
+          name: lcu-client
+          path: ${{ runner.temp }}
+      - name: Apply validated output and advance the proposed pin
+        env:
+          CANDIDATE: ${{ needs.generate.outputs.candidate }}
+        run: scripts/lcu/apply-client-patch.sh
+
+      - name: Render the pull request body
+        env:
+          REVIEWED: ${{ needs.generate.outputs.reviewed }}
+          CANDIDATE: ${{ needs.generate.outputs.candidate }}
+        run: scripts/lcu/render-update-pr-body.sh "$SWAGGER_REPOSITORY_FILE"
+
+      - name: Open or update the client pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          base: ${{ github.event.repository.default_branch }}
+          branch: automation/update-lcu-client
+          title: Update the generated League Client API
+          commit-message: Update the generated League Client API
+          add-paths: |
+            packages/lcu/lib
+            packages/lcu/tool/swagger.sha
+          body-path: ${{ runner.temp }}/lcu-pr-body.md

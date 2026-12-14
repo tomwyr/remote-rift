@@ -11,6 +11,7 @@ workspace:
   - apps/simulator
   - packages/api
   - packages/core
+  - packages/lcu
   - packages/logging
   - packages/mcp
   - packages/ui

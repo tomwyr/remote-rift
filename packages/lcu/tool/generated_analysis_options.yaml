@@ -1,0 +1,6 @@
+include: ../../../../analysis_options.yaml
+
+linter:
+  rules:
+    # swagger_parser emits constructor declarations with explicit class names.
+    unnecessary_type_name_in_constructor: false

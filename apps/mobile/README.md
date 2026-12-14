@@ -59,9 +59,7 @@ To run the project locally:
 4. Run the application using `flutter run` or an IDE.
 5. After modifying source files, restart the application or use hot reload.
 
-To print diagnostics to the terminal, add `--dart-define=CONSOLE_DIAGNOSTICS=true` to
-`flutter run` or run `just --set diagnostics true mobile-run` from the repository root.
-The Diagnostics setting controls file capture independently.
+To print diagnostics to the terminal, add `--dart-define=CONSOLE_DIAGNOSTICS=true` to `flutter run` or run `just --set diagnostics true mobile-run` from the repository root. The Diagnostics setting controls file capture independently.
 
 ### Building project
 

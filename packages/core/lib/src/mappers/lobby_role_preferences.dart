@@ -1,61 +1,57 @@
-import '../lcu/lcu_models.dart' as lcu;
+import 'package:remote_rift_lcu/remote_rift_lcu.dart' as lcu;
+
+import '../lcu/lcu_api_client_error.dart';
 import '../models/champion.dart';
 import '../models/state.dart';
 
-extension LobbyPositionPreferencesMapper on lcu.LobbyPositionPreferences {
-  LobbyRolePreferences? toLobbyRolePreferencesOrNull() {
-    return (firstPreference, secondPreference).toLobbyRolePreferencesOrNull();
+extension LobbyRolePreferencesMapper on lcu.LolLobbyLobbyDto {
+  bool get supportsRolePreferences {
+    final config = requireLcuField(gameConfig);
+    requireLcuField(config.queueId);
+    return requireLcuField(config.showPositionSelector);
   }
 }
 
-extension LobbyMemberMapper on lcu.LobbyMember {
+extension LobbyMemberMapper on lcu.LolLobbyLobbyParticipantDto {
   LobbyRolePreferences? toLobbyRolePreferencesOrNull() {
-    return (firstPositionPreference, secondPositionPreference).toLobbyRolePreferencesOrNull();
-  }
-}
-
-extension on (lcu.LobbyPositionPreference, lcu.LobbyPositionPreference) {
-  LobbyRolePreferences? toLobbyRolePreferencesOrNull() {
-    return switch (this) {
-      (.unselected, .unselected) => const UnselectedLobbyRolePreferences(),
-      (.fill, .unselected) || (.fill, .fill) => const FillLobbyRolePreferences(),
-      (var first, var second) => _toLobbyRoleSelectionOrNull(first, second),
-    };
-  }
-}
-
-extension LobbyPositionPreferenceMapper on lcu.LobbyPositionPreference {
-  ChampionPosition? toChampionPositionOrNull() {
-    return switch (this) {
-      .top => .top,
-      .jungle => .jungle,
-      .middle => .middle,
-      .bottom => .bottom,
-      .utility => .support,
-      .unselected || .fill => null,
+    final first = _normalizePreference(firstPositionPreference);
+    final second = _normalizePreference(secondPositionPreference);
+    final firstRole = _toChampionPosition(first);
+    final secondRole = _toChampionPosition(second);
+    return switch ((first, second)) {
+      ('UNSELECTED', 'UNSELECTED') => const UnselectedLobbyRolePreferences(),
+      ('FILL', 'UNSELECTED' || 'FILL') => const FillLobbyRolePreferences(),
+      _ when firstRole != null && secondRole != null && firstRole != secondRole =>
+        LobbyRoleSelection(first: firstRole, second: secondRole),
+      _ => null,
     };
   }
 }
 
 extension LobbyPositionMapper on ChampionPosition {
-  lcu.LobbyPositionPreference toLcuLobbyPositionPreference() {
+  String toLcuLobbyPositionPreference() {
     return switch (this) {
-      .top => .top,
-      .jungle => .jungle,
-      .middle => .middle,
-      .bottom => .bottom,
-      .support => .utility,
+      .top => 'TOP',
+      .jungle => 'JUNGLE',
+      .middle => 'MIDDLE',
+      .bottom => 'BOTTOM',
+      .support => 'UTILITY',
     };
   }
 }
 
-LobbyRoleSelection? _toLobbyRoleSelectionOrNull(
-  lcu.LobbyPositionPreference first,
-  lcu.LobbyPositionPreference second,
-) {
-  final firstRole = first.toChampionPositionOrNull();
-  final secondRole = second.toChampionPositionOrNull();
-  if (firstRole == null || secondRole == null || firstRole == secondRole) return null;
+String _normalizePreference(String? preference) {
+  return preference == null || preference.isEmpty ? 'UNSELECTED' : preference;
+}
 
-  return LobbyRoleSelection(first: firstRole, second: secondRole);
+ChampionPosition? _toChampionPosition(String preference) {
+  return switch (preference) {
+    'TOP' => .top,
+    'JUNGLE' => .jungle,
+    'MIDDLE' => .middle,
+    'BOTTOM' => .bottom,
+    'UTILITY' => .support,
+    'UNSELECTED' || 'FILL' => null,
+    _ => throw LcuApiClientError.invalidResponse,
+  };
 }

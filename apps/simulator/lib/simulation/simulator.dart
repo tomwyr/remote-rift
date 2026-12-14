@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:remote_rift_core/lcu_protocol.dart';
+import 'package:remote_rift_lcu/remote_rift_lcu.dart' as lcu;
 import 'package:remote_rift_utils/remote_rift_utils.dart';
 import 'package:time/time.dart';
 
@@ -23,11 +23,15 @@ class Simulator {
   var _declineNextMatch = false;
   _Lobby? _lobby;
   SimulatedChampionSelect? _championSelect;
-  final _honoredPlayers = <HonoredPlayer>[];
+  final _honoredPlayers = <lcu.LolHonorV2ApiHonorPlayerServerRequestV3>[];
   static const _honorVotes = 2;
   final _honorTeammates = [
-    HonorCandidate(puuid: 'sim-honor-1', summonerName: 'Maple', championName: 'Ahri'),
-    HonorCandidate(puuid: 'sim-honor-2', summonerName: 'Cinder', championName: 'Leona'),
+    lcu.LolHonorV2EligiblePlayer(puuid: 'sim-honor-1', summonerName: 'Maple', championName: 'Ahri'),
+    lcu.LolHonorV2EligiblePlayer(
+      puuid: 'sim-honor-2',
+      summonerName: 'Cinder',
+      championName: 'Leona',
+    ),
   ];
 
   SimulatorSnapshot get snapshot {
@@ -47,75 +51,82 @@ class Simulator {
 
   int get stageRevision => _stageRevision;
 
-  GameflowPhase get gameflowPhase => _stage.gameflowPhase;
+  lcu.LolGameflowGameflowPhase get gameflowPhase => _stage.gameflowPhase;
 
-  PreEndOfGameSequenceEvent? get currentSequenceEvent {
-    return _stage == .preEndOfGame
-        ? PreEndOfGameSequenceEvent(name: PreEndOfGameSequenceEvent.honorVoteName)
-        : null;
+  lcu.LolPreEndOfGameSequenceEvent? get currentSequenceEvent {
+    return _stage == .preEndOfGame ? lcu.LolPreEndOfGameSequenceEvent(name: 'honor-vote') : null;
   }
 
-  HonorBallot get honorBallot {
+  lcu.LolHonorV2Ballot get honorBallot {
     _requireStage(.preEndOfGame);
-    return HonorBallot(
+    return lcu.LolHonorV2Ballot(
       gameId: _requirePostGame(),
       eligibleAllies: _honorTeammates,
       honoredPlayers: .unmodifiable(_honoredPlayers),
-      votePool: HonorVotePool(votes: _honorVotes),
+      votePool: lcu.LolHonorV2VotePool(votes: _honorVotes),
     );
   }
 
-  List<HonorRecognition> get honorRecognition {
+  List<lcu.LolHonorV2Honor> get honorRecognition {
     _requirePostGame();
     return [
       if (_honorElapsed.elapsed >= 5.seconds)
-        HonorRecognition(senderPuuid: _honorTeammates.first.puuid),
+        lcu.LolHonorV2Honor(senderPuuid: _honorTeammates.first.puuid),
       if (_stage == .endOfGame && _elapsed.elapsed >= 5.seconds)
-        HonorRecognition(senderPuuid: _honorTeammates.last.puuid),
+        lcu.LolHonorV2Honor(senderPuuid: _honorTeammates.last.puuid),
     ];
   }
 
-  EndOfGameStats get endOfGameStats {
+  lcu.LolEndOfGameEndOfGameStats get endOfGameStats {
     final gameId = _requirePostGame();
-    final localPlayer = EndOfGamePlayer(puuid: 'sim-local-player', summonerName: 'Player');
-    final team = EndOfGameTeam(
+    final localPlayer = lcu.LolEndOfGameEndOfGamePlayer(
+      puuid: 'sim-local-player',
+      summonerName: 'Player',
+    );
+    final team = lcu.LolEndOfGameEndOfGameTeam(
       isPlayerTeam: true,
       players: [
         localPlayer,
         for (final teammate in _honorTeammates)
-          EndOfGamePlayer(puuid: teammate.puuid, summonerName: teammate.summonerName),
+          lcu.LolEndOfGameEndOfGamePlayer(
+            puuid: teammate.puuid,
+            summonerName: teammate.summonerName,
+          ),
       ],
     );
-    return EndOfGameStats(gameId: gameId, localPlayer: localPlayer, teams: [team]);
+    return lcu.LolEndOfGameEndOfGameStats(gameId: gameId, localPlayer: localPlayer, teams: [team]);
   }
 
-  GameflowSession? get gameflowSession {
+  lcu.LolGameflowGameflowSession? get gameflowSession {
     final queue = _lobby?.queue;
     if (queue == null) return null;
 
     final gameflowQueue = queue.toLcuGameflowQueue();
-    return GameflowSession(
-      gameData: GameflowGameData(queue: gameflowQueue),
-      map: GameflowMap(id: queue.mapId),
+    return lcu.LolGameflowGameflowSession(
+      gameData: lcu.LolGameflowGameflowGameData(queue: gameflowQueue),
+      map: lcu.LolGameflowGameflowGameMap(id: queue.mapId),
     );
   }
 
-  LobbyDetails? get lobby {
+  lcu.LolLobbyLobbyDto? get lobby {
     final lobby = _lobby;
     if (lobby == null || !_hasLobbyDetails) return null;
 
     final queue = lobby.queue;
     final preferences = lobby.preferences;
-    return LobbyDetails(
-      gameConfig: LobbyGameConfig(queueId: queue.id, showPositionSelector: queue.isDraft),
-      localMember: LobbyMember(
+    return lcu.LolLobbyLobbyDto(
+      gameConfig: lcu.LolLobbyLobbyGameConfigDto(
+        queueId: queue.id,
+        showPositionSelector: queue.isDraft,
+      ),
+      localMember: lcu.LolLobbyLobbyParticipantDto(
         firstPositionPreference: preferences.firstPreference,
         secondPositionPreference: preferences.secondPreference,
       ),
     );
   }
 
-  LobbyPositionPreferences get positionPreferences {
+  lcu.LolLobbyLobbyPositionPreferences get positionPreferences {
     final lobby = _lobby;
     if (lobby == null || !lobby.queue.isDraft || !_hasLobbyDetails) {
       throw SimulatorRequestError.invalidState;
@@ -123,35 +134,35 @@ class Simulator {
     return lobby.preferences;
   }
 
-  MatchmakingSearch get matchmakingSearch {
+  lcu.LolLobbyLobbyMatchmakingSearchResource get matchmakingSearch {
     final searchState = switch (_stage) {
-      .searching => MatchmakingSearchState.searching,
-      .readyCheck => MatchmakingSearchState.found,
-      _ => MatchmakingSearchState.invalid,
+      .searching => lcu.LolLobbyLobbyMatchmakingSearchState.searching,
+      .readyCheck => lcu.LolLobbyLobbyMatchmakingSearchState.found,
+      _ => lcu.LolLobbyLobbyMatchmakingSearchState.invalid,
     };
-    return MatchmakingSearch(searchState: searchState);
+    return lcu.LolLobbyLobbyMatchmakingSearchResource(searchState: searchState);
   }
 
-  ReadyCheck get readyCheck {
+  lcu.LolMatchmakingMatchmakingReadyCheckResource get readyCheck {
     final inProgress = _stage == .readyCheck;
-    return ReadyCheck(
+    return lcu.LolMatchmakingMatchmakingReadyCheckResource(
       state: inProgress ? .inProgress : .invalid,
       timer: inProgress ? _elapsed.elapsed.inSeconds.toDouble() : 0,
       playerResponse: inProgress ? _readyCheckStatus.playerResponse : .none,
     );
   }
 
-  ChampSelectSession get championSelectSession {
+  lcu.TeamBuilderDirectChampSelectSession get championSelectSession {
     final (championSelect, timeLeft) = _activeChampionSelect();
     return championSelect.session(_stage, timeLeft);
   }
 
-  List<PerkPage> get perkPages {
+  List<lcu.LolPerksPerkPageResource> get perkPages {
     final (championSelect, _) = _activeChampionSelect();
     return championSelect.perkPages;
   }
 
-  PerkPage get currentPerkPage {
+  lcu.LolPerksPerkPageResource get currentPerkPage {
     final (championSelect, _) = _activeChampionSelect();
     return championSelect.currentPerkPage;
   }
@@ -208,17 +219,17 @@ class Simulator {
     _enter(.endOfGame);
   }
 
-  void honorPlayer(HonorVote vote) {
+  void honorPlayer(lcu.LolHonorV2ApiHonorPlayerServerRequestV3 vote) {
     _requireStage(.preEndOfGame);
     final recipient = vote.recipientPuuid;
-    if (!_honorTeammates.any((player) => player.puuid == recipient)) {
+    if (vote.honorType != 'HEART' || !_honorTeammates.any((player) => player.puuid == recipient)) {
       throw SimulatorRequestError.invalidInput;
     }
     if (_honoredPlayers.length >= _honorVotes ||
         _honoredPlayers.any((player) => player.recipientPuuid == recipient)) {
       throw SimulatorRequestError.invalidState;
     }
-    _honoredPlayers.add(HonoredPlayer(recipientPuuid: recipient));
+    _honoredPlayers.add(lcu.LolHonorV2ApiHonorPlayerServerRequestV3(recipientPuuid: recipient));
   }
 
   void playAgain() {
@@ -226,7 +237,7 @@ class Simulator {
     _enter(.lobby);
   }
 
-  void updatePositionPreferences(LobbyPositionPreferences preferences) {
+  void updatePositionPreferences(lcu.LolLobbyLobbyPositionPreferences preferences) {
     _requireStage(.lobby);
     final lobby = _lobby;
     if (lobby == null || !lobby.queue.isDraft) throw SimulatorRequestError.invalidState;
@@ -246,7 +257,7 @@ class Simulator {
     _enter(.lobby);
   }
 
-  void answerReadyCheck(ReadyCheckResponse response) {
+  void answerReadyCheck(lcu.LolMatchmakingMatchmakingReadyCheckResponse response) {
     _requireStage(.readyCheck);
     if (_readyCheckStatus != .pending) throw SimulatorRequestError.invalidState;
 
@@ -264,7 +275,7 @@ class Simulator {
     _publishSnapshot();
   }
 
-  void updateChampionAction(int id, ChampSelectActionUpdate update) {
+  void updateChampionAction(int id, lcu.TeamBuilderDirectChampSelectAction update) {
     final (championSelect, _) = _activeChampionSelect();
     if (!championSelect.updateAction(_stage, id, update)) {
       throw SimulatorRequestError.invalidInput;
@@ -274,7 +285,7 @@ class Simulator {
     }
   }
 
-  void updateChampionSelection(ChampSelectMySelectionUpdate update) {
+  void updateChampionSelection(lcu.TeamBuilderDirectChampSelectMySelection update) {
     final (championSelect, _) = _activeChampionSelect();
     if (!championSelect.updateSelection(update)) {
       throw SimulatorRequestError.invalidInput;
@@ -288,7 +299,7 @@ class Simulator {
     }
   }
 
-  void applyRecommendedPerkPage(TemporaryPerkPage page) {
+  void applyRecommendedPerkPage(lcu.LolPerksPerkPageResource page) {
     final championSelect = _requireRuneSelection();
     if (!championSelect.applyRecommendedPerkPage(_stage, page)) {
       throw SimulatorRequestError.invalidInput;
@@ -425,7 +436,7 @@ class Simulator {
     }
     if (duration != null) {
       _stageTimer = Timer(duration, _expireStage);
-      _countdownTicker = Timer.periodic(250.milliseconds, (_) => _publishSnapshot());
+      _countdownTicker = .periodic(250.milliseconds, (_) => _publishSnapshot());
     }
     _publishSnapshot();
   }
@@ -449,20 +460,20 @@ typedef SimulatorSnapshot = ({
   SimulatorStage stage,
   SimulatorQueue? queue,
   Duration? timeLeft,
-  ReadyCheckResponse readyCheckResponse,
+  lcu.LolMatchmakingMatchmakingReadyCheckResponse readyCheckResponse,
   bool declineNextMatch,
 });
 
 enum SimulatorRequestError implements Exception { invalidInput, invalidState }
 
 class _Lobby(final SimulatorQueue queue) {
-  var preferences = LobbyPositionPreferences(
-    firstPreference: .unselected,
-    secondPreference: .unselected,
+  var preferences = lcu.LolLobbyLobbyPositionPreferences(
+    firstPreference: 'UNSELECTED',
+    secondPreference: 'UNSELECTED',
   );
 }
 
-enum _ReadyCheckStatus(final ReadyCheckResponse playerResponse) {
+enum _ReadyCheckStatus(final lcu.LolMatchmakingMatchmakingReadyCheckResponse playerResponse) {
   pending(.none),
   accepted(.accepted),
   declined(.declined),

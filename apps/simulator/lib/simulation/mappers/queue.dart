@@ -1,15 +1,15 @@
-import 'package:remote_rift_core/lcu_protocol.dart';
+import 'package:remote_rift_lcu/remote_rift_lcu.dart' as lcu;
 
 import '../simulator_queue.dart';
 
 extension SimulatorQueueMapper on SimulatorQueue {
-  GameQueue toLcuQueue() {
-    return GameQueue(
+  lcu.LolGameQueuesQueue toLcuQueue() {
+    return lcu.LolGameQueuesQueue(
       id: id,
       name: name,
       description: name,
       gameMode: gameMode,
-      gameSelectCategory: GameSelectCategory.pvp,
+      gameSelectCategory: 'kPvP',
       gameSelectModeGroup: modeGroup,
       isEnabled: true,
       isVisible: true,
@@ -17,7 +17,7 @@ extension SimulatorQueueMapper on SimulatorQueue {
     );
   }
 
-  GameflowQueue toLcuGameflowQueue() {
-    return GameflowQueue(id: id, name: name, description: name, gameMode: gameMode);
+  lcu.LolGameflowQueue toLcuGameflowQueue() {
+    return lcu.LolGameflowQueue(id: id, name: name, description: name, gameMode: gameMode);
   }
 }

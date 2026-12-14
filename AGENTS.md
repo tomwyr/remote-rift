@@ -259,6 +259,9 @@
 
 - Start documentation comments with what the declaration does or represents. Describe the normal
   result before exceptions, side effects, or caller responsibilities.
+- Ground comments in the inputs, actions, and guarantees of the code they describe. Document
+  downstream steps where they run. When downstream behavior is part of the contract, name the
+  caller responsible for it.
 - Make instructions self-contained. Name who acts, what they act on, and when the action is due.
   Explain how a resource comes into scope before assigning responsibility for it.
 - Document resource lifetime and cleanup on the operation that creates or returns the resource.

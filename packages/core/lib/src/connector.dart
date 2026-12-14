@@ -1,3 +1,4 @@
+import 'package:remote_rift_lcu/remote_rift_lcu.dart' as lcu;
 import 'package:remote_rift_logging/remote_rift_logging.dart';
 import 'package:remote_rift_utils/remote_rift_utils.dart';
 import 'package:time/time.dart';
@@ -7,8 +8,8 @@ import 'diagnostic_events.dart';
 import 'game_data_store.dart';
 import 'game_client/game_client_launcher.dart';
 import 'lcu/lcu_api_client.dart';
+import 'lcu/lcu_api_client_error.dart';
 import 'lcu/lcu_connection.dart';
-import 'lcu/lcu_models.dart' as lcu;
 import 'mappers/champion_select.dart';
 import 'mappers/honor.dart';
 import 'mappers/lobby_role_preferences.dart';
@@ -40,7 +41,7 @@ class RemoteRiftConnector._init({
       lcuConnection: lcuConnection ?? LcuConnection(),
       httpClient: ClientFactory.noCertificateVerification(),
     );
-    return RemoteRiftConnector._init(
+    return ._init(
       lcuApi: lcuApi,
       gameDataStore: GameDataStore(lcuApi: lcuApi),
       gameClientLauncher: gameClientLauncher ?? GameClientLauncher(),
@@ -57,7 +58,7 @@ class RemoteRiftConnector._init({
   }
 
   Future<RemoteRiftStatus> getStatus() async {
-    await _lcuApi.getApplicationName();
+    await _lcuApi.run((api) => api.getApplicationName());
     return .ready;
   }
 
@@ -86,7 +87,8 @@ class RemoteRiftConnector._init({
 
   Future<void> createLobby({required int queueId}) async {
     if (await _getCurrentState() case PreGame()) {
-      await _lcuApi.createLobby(queueId: queueId);
+      final request = lcu.LolLobbyLobbyChangeGameDto(queueId: queueId);
+      await _lcuApi.run((api) => api.createLobby(body: request));
     } else {
       throw RemoteRiftStateError.notPreGame;
     }
@@ -94,7 +96,7 @@ class RemoteRiftConnector._init({
 
   Future<void> leaveLobby() async {
     if (await _getCurrentState() case Lobby(state: .idle)) {
-      await _lcuApi.deleteLobby();
+      await _lcuApi.run((api) => api.deleteLobby());
     } else {
       throw RemoteRiftStateError.notIdleState;
     }
@@ -102,25 +104,25 @@ class RemoteRiftConnector._init({
 
   Future<HonorBallot> getHonorBallot() async {
     await _requireHonor();
-    final ballot = await _lcuApi.getHonorBallot();
+    final ballot = await _lcuApi.run((api) => api.getHonorBallot());
     return ballot.toHonorBallot();
   }
 
   Future<ReceivedHonors> getReceivedHonors() async {
-    final phase = await _lcuApi.getGameflowPhase();
+    final phase = await _lcuApi.run((api) => api.getGameflowPhase());
     if (phase != .preEndOfGame && phase != .endOfGame) {
       throw RemoteRiftStateError.notPostGame;
     }
 
     if (phase == .preEndOfGame) {
-      final event = await _lcuApi.getCurrentSequenceEvent();
-      if (event?.name != lcu.PreEndOfGameSequenceEvent.honorVoteName) {
+      final event = await _lcuApi.run((api) => api.getCurrentSequenceEvent());
+      if (event?.isHonorVote != true) {
         throw RemoteRiftStateError.notPostGame;
       }
     }
 
-    final stats = await _lcuApi.getEndOfGameStats();
-    final recognition = await _lcuApi.getHonorRecognition();
+    final stats = await _lcuApi.run((api) => api.getEndOfGameStats());
+    final recognition = await _lcuApi.run((api) => api.getHonorRecognition());
     return stats.toReceivedHonors(recognition);
   }
 
@@ -133,7 +135,11 @@ class RemoteRiftConnector._init({
       if (!ballot.canHonor(input.recipientId)) {
         throw RemoteRiftStateError.honorVoteUnavailable;
       }
-      await _lcuApi.honorPlayer(input.recipientId);
+      final request = lcu.LolHonorV2ApiHonorPlayerServerRequestV3(
+        recipientPuuid: input.recipientId,
+        honorType: 'HEART',
+      );
+      await _lcuApi.run((api) => api.honorPlayer(body: request));
     } catch (error) {
       _logger.honorTeammateCompleted(error);
       rethrow;
@@ -144,7 +150,7 @@ class RemoteRiftConnector._init({
   Future<void> continueFromHonor() async {
     try {
       await _requireHonor();
-      await _lcuApi.submitHonorBallot();
+      await _lcuApi.run((api) => api.submitHonorBallot());
     } catch (error) {
       _logger.continueFromHonorCompleted(error);
       rethrow;
@@ -154,10 +160,10 @@ class RemoteRiftConnector._init({
 
   Future<void> playAgain() async {
     try {
-      if (await _lcuApi.getGameflowPhase() != .endOfGame) {
+      if (await _lcuApi.run((api) => api.getGameflowPhase()) != .endOfGame) {
         throw RemoteRiftStateError.notStatistics;
       }
-      await _lcuApi.playAgain();
+      await _lcuApi.run((api) => api.playAgain());
     } catch (error) {
       _logger.playAgainCompleted(error);
       rethrow;
@@ -170,30 +176,30 @@ class RemoteRiftConnector._init({
     required ChampionPosition second,
   }) async {
     if (first == second) throw RemoteRiftStateError.invalidRolePreferences;
-    if (await _lcuApi.getGameflowPhase() != .lobby) {
+    if (await _lcuApi.run((api) => api.getGameflowPhase()) != .lobby) {
       throw RemoteRiftStateError.notIdleState;
     }
 
-    final lobby = await _lcuApi.getLobby();
+    final lobby = await _lcuApi.run((api) => api.getLobby());
     if (lobby == null) {
       throw RemoteRiftStateError.notIdleState;
     }
-    if (!lobby.gameConfig.showPositionSelector) {
+    if (!lobby.supportsRolePreferences) {
       throw RemoteRiftStateError.rolePreferencesUnavailable;
     }
 
     final firstPreference = first.toLcuLobbyPositionPreference();
     final secondPreference = second.toLcuLobbyPositionPreference();
-    final preferences = lcu.LobbyPositionPreferences(
+    final request = lcu.LolLobbyLobbyPositionPreferences(
       firstPreference: firstPreference,
       secondPreference: secondPreference,
     );
-    await _lcuApi.updateLocalMemberPositionPreferences(preferences);
+    await _lcuApi.run((api) => api.updateLocalMemberPositionPreferences(body: request));
   }
 
   Future<void> searchMatch() async {
     if (await _getCurrentState() case Lobby(state: .idle)) {
-      await _lcuApi.startMatchmakingSearch();
+      await _lcuApi.run((api) => api.startMatchmakingSearch());
     } else {
       throw RemoteRiftStateError.notIdleState;
     }
@@ -201,7 +207,7 @@ class RemoteRiftConnector._init({
 
   Future<void> stopMatchSearch() async {
     if (await _getCurrentState() case Lobby(state: .searching)) {
-      await _lcuApi.stopMatchmakingSearch();
+      await _lcuApi.run((api) => api.stopMatchmakingSearch());
     } else {
       throw RemoteRiftStateError.notSearchingState;
     }
@@ -209,7 +215,7 @@ class RemoteRiftConnector._init({
 
   Future<void> acceptMatch() async {
     if (await _getCurrentState() case Found(state: .pending)) {
-      await _lcuApi.acceptReadyCheck();
+      await _lcuApi.run((api) => api.acceptReadyCheck());
     } else {
       throw RemoteRiftStateError.notPendingState;
     }
@@ -217,7 +223,7 @@ class RemoteRiftConnector._init({
 
   Future<void> declineMatch() async {
     if (await _getCurrentState() case Found(state: .pending)) {
-      await _lcuApi.declineReadyCheck();
+      await _lcuApi.run((api) => api.declineReadyCheck());
     } else {
       throw RemoteRiftStateError.notPendingState;
     }
@@ -227,7 +233,7 @@ class RemoteRiftConnector._init({
     await _selectChampion(
       championId: championId,
       actionType: .pickChampion,
-      lcuActionType: .pick,
+      championAction: .pick,
     );
   }
 
@@ -235,7 +241,7 @@ class RemoteRiftConnector._init({
     await _selectChampion(
       championId: championId,
       actionType: .banChampion,
-      lcuActionType: .ban,
+      championAction: .ban,
     );
   }
 
@@ -243,14 +249,15 @@ class RemoteRiftConnector._init({
     await _selectChampion(
       championId: -1,
       actionType: .banChampion,
-      lcuActionType: .ban,
+      championAction: .ban,
     );
   }
 
   Future<void> lockInChampion() async {
     await _runChampionSelectAction(.lockInChampion, (session, player) async {
       final actionAssignment = session.activeLocalAction;
-      if (actionAssignment == null || !actionAssignment.type.isPickOrBan) {
+      final action = actionAssignment?.championAction;
+      if (actionAssignment == null || action == null) {
         throw RemoteRiftStateError.championSelectActionUnavailable;
       }
       final actionId = actionAssignment.id;
@@ -258,16 +265,17 @@ class RemoteRiftConnector._init({
         throw RemoteRiftStateError.championSelectActionUnavailable;
       }
       final championId = actionAssignment.championId;
-      final isNoChampionBan = championId == -1 && actionAssignment.type == .ban;
+      final isNoChampionBan = championId == -1 && action == .ban;
       if (championId == null || championId <= 0 && !isNoChampionBan) {
         throw RemoteRiftStateError.championSelectActionRejected;
       }
-      await _lcuApi.updateChampSelectAction(
-        actionId: actionId,
-        update: lcu.ChampSelectActionUpdate(championId: championId, completed: true),
+      final update = lcu.TeamBuilderDirectChampSelectAction(
+        championId: championId,
+        completed: true,
       );
+      await _lcuApi.run((api) => api.updateChampSelectAction(id: actionId, body: update));
 
-      final updatedSession = await _lcuApi.getChampSelectSession();
+      final updatedSession = await _lcuApi.run((api) => api.getChampSelectSession());
       final updatedAction = updatedSession.actionWithId(actionId);
       if (updatedAction?.completed != true) {
         throw RemoteRiftStateError.championSelectActionRejected;
@@ -289,10 +297,10 @@ class RemoteRiftConnector._init({
           throw RemoteRiftStateError.championSelectActionRejected;
         }
         final update = switch (slot) {
-          .first => lcu.ChampSelectMySelectionUpdate(spell1Id: spellId),
-          .second => lcu.ChampSelectMySelectionUpdate(spell2Id: spellId),
+          .first => lcu.TeamBuilderDirectChampSelectMySelection(spell1Id: spellId),
+          .second => lcu.TeamBuilderDirectChampSelectMySelection(spell2Id: spellId),
         };
-        await _lcuApi.updateMyChampSelectSelection(update);
+        await _lcuApi.run((api) => api.updateMyChampSelectSelection(body: update));
       });
     } catch (error) {
       _logger.spellChangeCompleted(spellId, slot, error);
@@ -302,15 +310,15 @@ class RemoteRiftConnector._init({
   }
 
   Future<RuneSetCatalog> getChampionSelectRuneSets() async {
-    if (await _lcuApi.getGameflowPhase() != .champSelect) {
+    if (await _lcuApi.run((api) => api.getGameflowPhase()) != .champSelect) {
       throw RemoteRiftStateError.notChampionSelect;
     }
-    final session = await _lcuApi.getChampSelectSession();
+    final session = await _lcuApi.run((api) => api.getChampSelectSession());
     if (session.localPlayer == null) {
       throw RemoteRiftStateError.championSelectUnavailable;
     }
 
-    final pages = await _lcuApi.getPerkPages();
+    final pages = await _lcuApi.run((api) => api.getPerkPages());
     final saved = pages.toSavedRuneSetOptions();
     final recommended = await _getRuneRecommendations(session);
     return RuneSetCatalog(saved: saved, recommended: recommended);
@@ -321,12 +329,12 @@ class RemoteRiftConnector._init({
       await _runChampionSelectAction(.selectRuneSet, (session, _) async {
         switch (selection) {
           case SavedRuneSetSelection(:var pageId):
-            await _lcuApi.selectPerkPage(pageId);
+            await _lcuApi.run((api) => api.selectPerkPage(body: pageId));
           case RecommendedRuneSetSelection recommended:
             await _applyRuneRecommendation(session, recommended);
         }
 
-        final activePage = await _lcuApi.getCurrentPerkPage();
+        final activePage = await _lcuApi.run((api) => api.getCurrentPerkPage());
         final runeSet = activePage?.toActiveRuneSet();
         if (runeSet?.matches(selection) != true) {
           throw RemoteRiftStateError.championSelectActionRejected;
@@ -340,14 +348,14 @@ class RemoteRiftConnector._init({
   }
 
   Future<ChampionSelectCatalog> getChampionSelectCatalog() async {
-    if (await _lcuApi.getGameflowPhase() != .champSelect) {
+    if (await _lcuApi.run((api) => api.getGameflowPhase()) != .champSelect) {
       throw RemoteRiftStateError.notChampionSelect;
     }
     final (gameflowSession, session, champions, spells) = await (
-      _lcuApi.getGameflowSession(),
-      _lcuApi.getChampSelectSession(),
-      _lcuApi.getChampGridChampions(),
-      _lcuApi.getSummonerSpells(),
+      _lcuApi.run((api) => api.getGameflowSession()),
+      _lcuApi.run((api) => api.getChampSelectSession()),
+      _lcuApi.run((api) => api.getChampGridChampions()),
+      _lcuApi.run((api) => api.getSummonerSpells()),
     ).wait;
     if (session.localPlayer == null) {
       throw RemoteRiftStateError.championSelectUnavailable;
@@ -365,12 +373,12 @@ class RemoteRiftConnector._init({
   }
 
   Future<void> _requireHonor() async {
-    final phase = await _lcuApi.getGameflowPhase();
+    final phase = await _lcuApi.run((api) => api.getGameflowPhase());
     if (phase != .preEndOfGame) {
       throw RemoteRiftStateError.notHonor;
     }
-    final event = await _lcuApi.getCurrentSequenceEvent();
-    if (event?.name != lcu.PreEndOfGameSequenceEvent.honorVoteName) {
+    final event = await _lcuApi.run((api) => api.getCurrentSequenceEvent());
+    if (event?.isHonorVote != true) {
       throw RemoteRiftStateError.notHonor;
     }
   }
@@ -409,7 +417,7 @@ class RemoteRiftConnector._init({
 
   Future<String?> _getQueueNameOrNull({bool retry = false}) async {
     try {
-      final session = await _lcuApi.getGameflowSession();
+      final session = await _lcuApi.run((api) => api.getGameflowSession());
       final queue = session.gameData.queue;
 
       // Retry fetching in rare cases where session data gets desynced
@@ -430,7 +438,7 @@ class RemoteRiftConnector._init({
   }
 
   Future<RemoteRiftState> _getCurrentState({bool trackTimer = false}) async {
-    final gameflowPhase = await _lcuApi.getGameflowPhase();
+    final gameflowPhase = await _lcuApi.run((api) => api.getGameflowPhase());
     if (trackTimer && gameflowPhase != .readyCheck) {
       _clearReadyCheckTimer();
     }
@@ -444,14 +452,20 @@ class RemoteRiftConnector._init({
         return Lobby(state: .idle, rolePreferences: rolePreferences);
 
       case .matchmaking:
-        final matchmakingSearch = await _lcuApi.getMatchmakingSearch();
+        final matchmakingSearch = await _lcuApi.run((api) => api.getMatchmakingSearch());
         return switch (matchmakingSearch.searchState) {
           .searching => Lobby(state: .searching),
-          .found || .invalid => Unknown(),
+          .invalid ||
+          .abandonedLowPriorityQueue ||
+          .canceled ||
+          .found ||
+          .error ||
+          .serviceError ||
+          .serviceShutdown => Unknown(),
         };
 
       case .readyCheck:
-        final readyCheck = await _lcuApi.getReadyCheck();
+        final readyCheck = await _lcuApi.run((api) => api.getReadyCheck());
         switch (readyCheck.state) {
           case .inProgress:
             final GameFoundState state = switch (readyCheck.playerResponse) {
@@ -469,7 +483,7 @@ class RemoteRiftConnector._init({
               answerTimeLeft: timer.timeLeft(readyCheck),
             );
 
-          case .invalid:
+          case .invalid || .everyoneReady || .strangerNotReady || .partyNotReady || .error:
             _clearReadyCheckTimer();
             return Unknown();
         }
@@ -481,13 +495,20 @@ class RemoteRiftConnector._init({
         return InGame();
 
       case .preEndOfGame:
-        final event = await _lcuApi.getCurrentSequenceEvent();
-        final isHonorVote = event?.name == lcu.PreEndOfGameSequenceEvent.honorVoteName;
+        final event = await _lcuApi.run((api) => api.getCurrentSequenceEvent());
+        final isHonorVote = event?.isHonorVote == true;
         // The client can show challenge, mission, and ranked celebrations before statistics.
         return isHonorVote ? PostGame(phase: .honor) : InGame();
 
       case .endOfGame:
         return PostGame(phase: .statistics);
+
+      case .checkedIntoTournament ||
+          .gameStart ||
+          .failedToLaunch ||
+          .reconnect ||
+          .terminatedInError:
+        return Unknown();
     }
   }
 
@@ -501,14 +522,14 @@ class RemoteRiftConnector._init({
   }
 
   Future<RemoteRiftState> _getChampionSelectState() async {
-    final session = await _lcuApi.getChampSelectSession();
+    final session = await _lcuApi.run((api) => api.getChampSelectSession());
     final timer = session.timer;
-    final phase = timer?.phase?.toChampionSelectPhase();
+    final phase = timer?.toChampionSelectPhase();
     final timeLeftInPhase = timer?.adjustedTimeLeftInPhase;
     if (phase == null || timeLeftInPhase == null) return Unknown();
 
     final player = session.localPlayer;
-    final position = player?.assignedPosition?.toChampionPosition();
+    final position = player?.toChampionPosition();
     final (championId, championAction) = session.isPlanning
         ? (player?.preferredChampionId, ChampionAction.pick)
         : (session.localChampionId, session.localChampionAction);
@@ -539,7 +560,7 @@ class RemoteRiftConnector._init({
 
   Future<ActiveRuneSet?> _getRuneSet() async {
     try {
-      final page = await _lcuApi.getCurrentPerkPage();
+      final page = await _lcuApi.run((api) => api.getCurrentPerkPage());
       return page?.toActiveRuneSet();
     } on LcuApiClientError {
       // Keep session updates available when the active rune page cannot be read.
@@ -547,7 +568,9 @@ class RemoteRiftConnector._init({
     }
   }
 
-  Future<List<RuneSetOption>> _getRuneRecommendations(lcu.ChampSelectSession session) async {
+  Future<List<RuneSetOption>> _getRuneRecommendations(
+    lcu.TeamBuilderDirectChampSelectSession session,
+  ) async {
     final championId = session.selectedChampionId;
     if (championId == null) {
       _logger.runeCatalogSkipped();
@@ -555,19 +578,23 @@ class RemoteRiftConnector._init({
     }
 
     try {
-      final gameflow = await _lcuApi.getGameflowSession();
+      final gameflow = await _lcuApi.run((api) => api.getGameflowSession());
       final mapId = gameflow.map?.id;
       if (mapId == null) {
         _logger.runeCatalogSkipped(championId);
         return [];
       }
 
-      final recommendedPosition = await _lcuApi.getRecommendedPagesPosition(championId);
-      final position = _resolveRunePosition(recommendedPosition, session);
-      final pages = await _lcuApi.getRecommendedPerkPages(
-        championId: championId,
-        mapId: mapId,
-        position: position,
+      final recommendedPosition = await _lcuApi.run(
+        (api) => api.getRecommendedPagesPosition(championId: championId),
+      );
+      final position = session.resolveRuneRecommendationPosition(recommendedPosition);
+      final pages = await _lcuApi.run(
+        (api) => api.getRecommendedPerkPages(
+          championId: championId,
+          mapId: mapId,
+          position: position,
+        ),
       );
       final recommendations = pages.toRecommendedRuneSetOptions(championId: championId);
       _logger.runeCatalogLoaded(
@@ -586,19 +613,8 @@ class RemoteRiftConnector._init({
     }
   }
 
-  lcu.RuneRecommendationPosition _resolveRunePosition(
-    lcu.RuneRecommendationPosition? recommendedPosition,
-    lcu.ChampSelectSession session,
-  ) {
-    if (recommendedPosition != null && recommendedPosition != .none) {
-      return recommendedPosition;
-    }
-    final assignedPosition = session.localPlayer?.assignedPosition;
-    return assignedPosition?.toRuneRecommendationPosition() ?? .none;
-  }
-
   Future<void> _applyRuneRecommendation(
-    lcu.ChampSelectSession session,
+    lcu.TeamBuilderDirectChampSelectSession session,
     RecommendedRuneSetSelection selection,
   ) async {
     final championId = selection.championId;
@@ -610,18 +626,18 @@ class RemoteRiftConnector._init({
     if (champion == null) {
       throw RemoteRiftStateError.championSelectActionRejected;
     }
-    final temporaryPage = selection.toTemporaryPerkPage(championName: champion.name);
-    await _lcuApi.createTemporaryPerkPage(temporaryPage);
+    final request = selection.toTemporaryPerkPage(championName: champion.name);
+    await _lcuApi.run((api) => api.createPerkPage(body: request));
   }
 
   Future<List<GameQueue>> _getAvailableQueues() async {
-    final queues = await _lcuApi.getGameQueues();
+    final queues = await _lcuApi.run((api) => api.getGameQueues());
     return queues.where(GameQueueFilter.shouldDisplay).map(GameQueueMapper.fromLcu).toList();
   }
 
   Future<LobbyRolePreferences?> _getLobbyRolePreferencesOrNull() async {
-    final lobby = await _lcuApi.getLobby();
-    if (lobby == null || !lobby.gameConfig.showPositionSelector) {
+    final lobby = await _lcuApi.run((api) => api.getLobby());
+    if (lobby == null || !lobby.supportsRolePreferences) {
       return null;
     }
 
@@ -631,7 +647,7 @@ class RemoteRiftConnector._init({
   Future<void> _selectChampion({
     required int championId,
     required ChampionSelectActionType actionType,
-    required lcu.ChampSelectActionType lcuActionType,
+    required ChampionAction championAction,
   }) async {
     try {
       await _runChampionSelectAction(actionType, (session, player) async {
@@ -639,41 +655,41 @@ class RemoteRiftConnector._init({
           session: session,
           championId: championId,
           actionType: actionType,
-          lcuActionType: lcuActionType,
+          championAction: championAction,
         );
       });
     } catch (error) {
-      _logger.championSelectionCompleted(lcuActionType, championId, error);
+      _logger.championSelectionCompleted(championAction, championId, error);
       rethrow;
     }
-    _logger.championSelectionCompleted(lcuActionType, championId);
+    _logger.championSelectionCompleted(championAction, championId);
   }
 
   Future<void> _selectChampionInAction({
-    required lcu.ChampSelectSession session,
+    required lcu.TeamBuilderDirectChampSelectSession session,
     required int championId,
     required ChampionSelectActionType actionType,
-    required lcu.ChampSelectActionType lcuActionType,
+    required ChampionAction championAction,
   }) async {
     final isNoChampionBan = championId == -1 && actionType == .banChampion;
     if (championId <= 0 && !isNoChampionBan) {
       throw RemoteRiftStateError.championSelectActionUnavailable;
     }
-    final isPlanningPick = session.isPlanning && lcuActionType == .pick;
+    final isPlanningPick = session.isPlanning && championAction == .pick;
     final actionAssignment = isPlanningPick
         ? session.pendingLocalPickAction
         : session.activeLocalAction;
-    if (actionAssignment == null || actionAssignment.type != lcuActionType) {
+    if (actionAssignment == null || actionAssignment.championAction != championAction) {
       throw RemoteRiftStateError.championSelectActionUnavailable;
     }
     final actionId = actionAssignment.id;
     if (actionId == null) {
       throw RemoteRiftStateError.championSelectActionUnavailable;
     }
-    final update = lcu.ChampSelectActionUpdate(championId: championId, completed: false);
-    await _lcuApi.updateChampSelectAction(actionId: actionId, update: update);
+    final update = lcu.TeamBuilderDirectChampSelectAction(championId: championId, completed: false);
+    await _lcuApi.run((api) => api.updateChampSelectAction(id: actionId, body: update));
 
-    final updatedSession = await _lcuApi.getChampSelectSession();
+    final updatedSession = await _lcuApi.run((api) => api.getChampSelectSession());
     if (updatedSession.actionWithId(actionId)?.championId != championId) {
       throw RemoteRiftStateError.championSelectActionRejected;
     }
@@ -684,12 +700,12 @@ class RemoteRiftConnector._init({
     _ChampionSelectAction execute,
   ) async {
     try {
-      final phase = await _lcuApi.getGameflowPhase();
+      final phase = await _lcuApi.run((api) => api.getGameflowPhase());
       if (phase != .champSelect) {
         throw RemoteRiftStateError.notChampionSelect;
       }
 
-      final session = await _lcuApi.getChampSelectSession();
+      final session = await _lcuApi.run((api) => api.getChampSelectSession());
       final player = session.localPlayer;
       if (player == null) {
         throw RemoteRiftStateError.championSelectActionUnavailable;
@@ -727,6 +743,6 @@ enum RemoteRiftStateError implements Exception {
 }
 
 typedef _ChampionSelectAction = Future<void> Function(
-  lcu.ChampSelectSession,
-  lcu.ChampSelectPlayer,
+  lcu.TeamBuilderDirectChampSelectSession,
+  lcu.TeamBuilderDirectChampSelectPlayerSelection,
 );

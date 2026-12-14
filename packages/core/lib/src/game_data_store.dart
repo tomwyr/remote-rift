@@ -26,7 +26,7 @@ class GameDataStore({
 
   Future<void> _loadChampions() async {
     try {
-      final champions = await _lcuApi.getChampGridChampions();
+      final champions = await _lcuApi.run((api) => api.getChampGridChampions());
       _championsById = champions.toChampionsById();
     } finally {
       _championsInFlight = null;
@@ -35,7 +35,7 @@ class GameDataStore({
 
   Future<void> _loadSummonerSpells() async {
     try {
-      final spells = await _lcuApi.getSummonerSpells();
+      final spells = await _lcuApi.run((api) => api.getSummonerSpells());
       _summonerSpellsById = spells.toSummonerSpellsById();
     } finally {
       _summonerSpellsInFlight = null;

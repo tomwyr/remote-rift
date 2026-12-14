@@ -1,26 +1,32 @@
-import '../lcu/lcu_models.dart' as lcu;
+import 'package:remote_rift_lcu/remote_rift_lcu.dart' as lcu;
+
+import '../lcu/lcu_api_client_error.dart';
 import '../models/champ_select_action.dart';
 import '../models/champion.dart';
 import '../models/state.dart';
 
-extension ChampSelectSessionExtensions on lcu.ChampSelectSession {
-  bool get isPlanning => timer?.phase == .planning;
+extension ChampSelectSessionExtensions on lcu.TeamBuilderDirectChampSelectSession {
+  List<List<lcu.TeamBuilderDirectChampSelectAction>> get _actionTurns => actions ?? const [];
 
-  lcu.ChampSelectPlayer? get localPlayer {
+  List<lcu.TeamBuilderDirectChampSelectPlayerSelection> get _alliedPlayers => myTeam ?? const [];
+
+  bool get isPlanning => timer?.toChampionSelectPhase() == .planning;
+
+  lcu.TeamBuilderDirectChampSelectPlayerSelection? get localPlayer {
     final cellId = localPlayerCellId;
     if (cellId == null) return null;
 
-    for (var player in myTeam) {
+    for (var player in _alliedPlayers) {
       if (player.cellId == cellId) return player;
     }
     return null;
   }
 
-  lcu.ChampSelectActionAssignment? get activeLocalAction {
+  lcu.TeamBuilderDirectChampSelectAction? get activeLocalAction {
     final cellId = localPlayerCellId;
     if (cellId == null) return null;
 
-    for (var actionTurn in actions) {
+    for (var actionTurn in _actionTurns) {
       for (var action in actionTurn) {
         if (action.actorCellId == cellId &&
             action.isInProgress == true &&
@@ -32,13 +38,15 @@ extension ChampSelectSessionExtensions on lcu.ChampSelectSession {
     return null;
   }
 
-  lcu.ChampSelectActionAssignment? get pendingLocalPickAction {
+  lcu.TeamBuilderDirectChampSelectAction? get pendingLocalPickAction {
     final cellId = localPlayerCellId;
     if (cellId == null) return null;
 
-    for (var actionTurn in actions) {
+    for (var actionTurn in _actionTurns) {
       for (var action in actionTurn) {
-        if (action.actorCellId == cellId && action.type == .pick && action.completed != true) {
+        if (action.actorCellId == cellId &&
+            action.championAction == .pick &&
+            action.completed != true) {
           return action;
         }
       }
@@ -46,8 +54,8 @@ extension ChampSelectSessionExtensions on lcu.ChampSelectSession {
     return null;
   }
 
-  lcu.ChampSelectActionAssignment? get activeAction {
-    for (var actionTurn in actions) {
+  lcu.TeamBuilderDirectChampSelectAction? get activeAction {
+    for (var actionTurn in _actionTurns) {
       for (var action in actionTurn) {
         if (action.isInProgress == true && action.completed != true) {
           return action;
@@ -60,7 +68,7 @@ extension ChampSelectSessionExtensions on lcu.ChampSelectSession {
   ChampionSelectTurn? get currentTurn {
     final action = activeAction;
     final cellId = action?.actorCellId;
-    final type = action?.type;
+    final type = action?.championAction;
     if (cellId == null || (type != .pick && type != .ban)) {
       return null;
     }
@@ -68,10 +76,10 @@ extension ChampSelectSessionExtensions on lcu.ChampSelectSession {
     final playerCellId = localPlayerCellId;
 
     if (type == .ban) {
-      final alliedCellIds = {playerCellId, for (var player in myTeam) player.cellId};
+      final alliedCellIds = {playerCellId, for (var player in _alliedPlayers) player.cellId};
       var hasAlliedBan = false;
       var hasEnemyBan = false;
-      for (var actionTurn in actions) {
+      for (var actionTurn in _actionTurns) {
         for (var action in actionTurn) {
           if (!action.isActiveBanWithActor) {
             continue;
@@ -92,7 +100,7 @@ extension ChampSelectSessionExtensions on lcu.ChampSelectSession {
       return type == .ban ? .playerBan : .playerPick;
     }
 
-    final isTeammate = myTeam.any((player) => player.cellId == cellId);
+    final isTeammate = _alliedPlayers.any((player) => player.cellId == cellId);
     return switch ((isTeammate, type)) {
       (true, .ban) => .teammateBan,
       (true, .pick) => .teammatePick,
@@ -102,7 +110,7 @@ extension ChampSelectSessionExtensions on lcu.ChampSelectSession {
     };
   }
 
-  lcu.ChampSelectActionAssignment? get localChampionActionAssignment {
+  lcu.TeamBuilderDirectChampSelectAction? get localChampionActionAssignment {
     if (activeLocalAction case var action?) {
       return action;
     }
@@ -112,7 +120,7 @@ extension ChampSelectSessionExtensions on lcu.ChampSelectSession {
       return null;
     }
 
-    for (var actionTurn in actions.reversed) {
+    for (var actionTurn in _actionTurns.reversed) {
       for (var action in actionTurn.reversed) {
         if (action.hasLockedChampionForCell(cellId)) {
           return action;
@@ -132,24 +140,20 @@ extension ChampSelectSessionExtensions on lcu.ChampSelectSession {
     if (player == null) return null;
 
     final action = activeLocalAction;
-    if (action case lcu.ChampSelectActionAssignment(type: .pick, championId: var id?) when id > 0) {
+    if (action
+        case lcu.TeamBuilderDirectChampSelectAction(championAction: .pick, championId: var id?)
+        when id > 0) {
       return id;
     }
 
     return player.preferredChampionId;
   }
 
-  ChampionAction? get localChampionAction {
-    return switch (localChampionActionAssignment?.type) {
-      .pick => .pick,
-      .ban => .ban,
-      _ => null,
-    };
-  }
+  ChampionAction? get localChampionAction => localChampionActionAssignment?.championAction;
 
   List<int> get unavailableChampionIds {
     final championIds = <int>{};
-    for (var actionTurn in actions) {
+    for (var actionTurn in _actionTurns) {
       for (var action in actionTurn) {
         if (action.bannedChampionId case var championId?) {
           championIds.add(championId);
@@ -158,7 +162,7 @@ extension ChampSelectSessionExtensions on lcu.ChampSelectSession {
     }
 
     final localCellId = localPlayerCellId;
-    for (var player in myTeam) {
+    for (var player in _alliedPlayers) {
       if (player.cellId == localCellId) {
         continue;
       }
@@ -171,8 +175,8 @@ extension ChampSelectSessionExtensions on lcu.ChampSelectSession {
     return championIds.toList();
   }
 
-  lcu.ChampSelectActionAssignment? actionWithId(int actionId) {
-    for (var actionTurn in actions) {
+  lcu.TeamBuilderDirectChampSelectAction? actionWithId(int actionId) {
+    for (var actionTurn in _actionTurns) {
       for (var action in actionTurn) {
         if (action.id == actionId) {
           return action;
@@ -183,14 +187,23 @@ extension ChampSelectSessionExtensions on lcu.ChampSelectSession {
   }
 }
 
-extension ChampSelectActionAssignmentExtensions on lcu.ChampSelectActionAssignment {
+extension ChampSelectActionAssignmentExtensions on lcu.TeamBuilderDirectChampSelectAction {
+  ChampionAction? get championAction {
+    return switch (type) {
+      'pick' => .pick,
+      'ban' => .ban,
+      'ten_bans_reveal' || null => null,
+      _ => throw LcuApiClientError.invalidResponse,
+    };
+  }
+
   bool get canLockIn {
     final championId = this.championId;
     if (id == null || championId == null) {
       return false;
     }
 
-    return switch ((type, championId)) {
+    return switch ((championAction, championId)) {
       (.ban, -1 || > 0) => true,
       (.pick, > 0) => true,
       _ => false,
@@ -198,7 +211,7 @@ extension ChampSelectActionAssignmentExtensions on lcu.ChampSelectActionAssignme
   }
 
   int? get bannedChampionId {
-    if (type != .ban || completed != true) {
+    if (championAction != .ban || completed != true) {
       return null;
     }
     if (championId case var selectedChampionId? when selectedChampionId > 0) {
@@ -208,7 +221,10 @@ extension ChampSelectActionAssignmentExtensions on lcu.ChampSelectActionAssignme
   }
 
   bool get isActiveBanWithActor {
-    return type == .ban && actorCellId != null && isInProgress == true && completed != true;
+    return championAction == .ban &&
+        actorCellId != null &&
+        isInProgress == true &&
+        completed != true;
   }
 
   bool hasLockedChampionForCell(int cellId) {
@@ -220,11 +236,19 @@ extension ChampSelectActionAssignmentExtensions on lcu.ChampSelectActionAssignme
   }
 }
 
-extension ChampSelectActionTypeExtensions on lcu.ChampSelectActionType? {
-  bool get isPickOrBan => this == .pick || this == .ban;
-}
+extension ChampSelectPlayerExtensions on lcu.TeamBuilderDirectChampSelectPlayerSelection {
+  ChampionPosition? toChampionPosition() {
+    return switch (assignedPosition) {
+      'top' => .top,
+      'jungle' => .jungle,
+      'middle' => .middle,
+      'bottom' => .bottom,
+      'utility' => .support,
+      '' || null => null,
+      _ => throw LcuApiClientError.invalidResponse,
+    };
+  }
 
-extension ChampSelectPlayerExtensions on lcu.ChampSelectPlayer {
   int? get preferredChampionId {
     if (championId case var id? when id > 0) {
       return id;
@@ -236,7 +260,7 @@ extension ChampSelectPlayerExtensions on lcu.ChampSelectPlayer {
   }
 }
 
-extension ChampSelectSessionAvailabilityMapper on lcu.ChampSelectSession {
+extension ChampSelectSessionAvailabilityMapper on lcu.TeamBuilderDirectChampSelectSession {
   ChampionSelectActionAvailability toChampionSelectActionAvailability() {
     final timeLeft = timer?.adjustedTimeLeftInPhase;
     if (localPlayer == null || timeLeft == null || timeLeft <= 0) {
@@ -250,7 +274,7 @@ extension ChampSelectSessionAvailabilityMapper on lcu.ChampSelectSession {
     if (action == null) return .spells;
     final canLockIn = action.canLockIn;
 
-    return switch (action.type) {
+    return switch (action.championAction) {
       .pick => .pick(lockInChampion: canLockIn),
       .ban => .ban(lockInChampion: canLockIn),
       _ => .spells,
@@ -258,30 +282,20 @@ extension ChampSelectSessionAvailabilityMapper on lcu.ChampSelectSession {
   }
 }
 
-extension ChampSelectTimerPhaseMapper on lcu.ChampSelectTimerPhase {
-  ChampionSelectPhase toChampionSelectPhase() {
-    return switch (this) {
-      .planning => .planning,
-      .banPick => .banPick,
-      .finalization => .finalization,
-      .gameStarting => .gameStarting,
+extension ChampSelectTimerMapper on lcu.TeamBuilderDirectTeambuilderDirectTypesChampSelectTimer {
+  ChampionSelectPhase? toChampionSelectPhase() {
+    return switch (phase) {
+      'PLANNING' => .planning,
+      'BAN_PICK' => .banPick,
+      'FINALIZATION' => .finalization,
+      'GAME_STARTING' => .gameStarting,
+      null => null,
+      _ => throw LcuApiClientError.invalidResponse,
     };
   }
 }
 
-extension ChampPositionMapper on lcu.ChampPosition {
-  ChampionPosition toChampionPosition() {
-    return switch (this) {
-      .top => .top,
-      .jungle => .jungle,
-      .middle => .middle,
-      .bottom => .bottom,
-      .utility => .support,
-    };
-  }
-}
-
-extension ChampGridChampionIterableMapper on Iterable<lcu.ChampGridChampion> {
+extension ChampGridChampionIterableMapper on Iterable<lcu.TeamBuilderDirectChampGridChampion> {
   Map<int, Champion> toChampionsById() {
     return _valuesById(map((champion) => (champion.id, champion.toChampionOrNull())));
   }
@@ -323,7 +337,7 @@ extension SummonerSpellIterableMapper on Iterable<lcu.SummonerSpell> {
   }
 }
 
-extension ChampGridChampionMapper on lcu.ChampGridChampion {
+extension ChampGridChampionMapper on lcu.TeamBuilderDirectChampGridChampion {
   Champion? toChampionOrNull() {
     final name = this.name;
     return name == null || name.isEmpty ? null : Champion(name: name);

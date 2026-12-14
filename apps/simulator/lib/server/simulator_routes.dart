@@ -1,11 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:remote_rift_core/lcu_protocol.dart';
+import 'package:remote_rift_lcu/remote_rift_lcu.dart' as lcu;
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 import '../simulation/game_catalog.dart';
+import '../simulation/mappers/position.dart';
 import '../simulation/mappers/queue.dart';
 import '../simulation/simulator.dart';
 import '../simulation/simulator_queue.dart';
@@ -70,7 +71,7 @@ class SimulatorRoutes(final Simulator _simulator, final String _authorization) {
         return await router.call(request);
       } on SimulatorRequestError catch (error) {
         return switch (error) {
-          .invalidInput => Response.badRequest(),
+          .invalidInput => .badRequest(),
           .invalidState => Response(HttpStatus.conflict),
         };
       }
@@ -79,7 +80,7 @@ class SimulatorRoutes(final Simulator _simulator, final String _authorization) {
 
   Response _gameflowSession(Request request) {
     final session = _simulator.gameflowSession;
-    return session == null ? Response.notFound(null) : _json(session);
+    return session == null ? .notFound(null) : _json(session);
   }
 
   Response _queues(Request request) {
@@ -88,7 +89,7 @@ class SimulatorRoutes(final Simulator _simulator, final String _authorization) {
   }
 
   Future<Response> _createLobby(Request request) async {
-    return await _performWithJson(request, LobbyCreateRequest.fromJson, (input) {
+    return await _performWithJson(request, lcu.LolLobbyLobbyChangeGameDto.fromJson, (input) {
       final queue = SimulatorQueue.values.firstWhere(
         (queue) => queue.id == input.queueId,
         orElse: () => throw SimulatorRequestError.invalidInput,
@@ -100,21 +101,26 @@ class SimulatorRoutes(final Simulator _simulator, final String _authorization) {
   Future<Response> _updatePositions(Request request) async {
     return await _performWithJson(
       request,
-      LobbyPositionPreferences.fromJson,
+      (Map<String, dynamic> json) =>
+          lcu.LolLobbyLobbyPositionPreferences.fromJson(json).normalized(),
       _simulator.updatePositionPreferences,
     );
   }
 
   Future<Response> _honorPlayer(Request request) async {
-    return await _performWithJson(request, HonorVote.fromJson, _simulator.honorPlayer);
+    return await _performWithJson(
+      request,
+      lcu.LolHonorV2ApiHonorPlayerServerRequestV3.fromJson,
+      _simulator.honorPlayer,
+    );
   }
 
   Future<Response> _updateChampionAction(Request request, String id) async {
     final actionId = int.tryParse(id);
-    if (actionId == null) return Response.badRequest();
+    if (actionId == null) return .badRequest();
     return await _performWithJson(
       request,
-      ChampSelectActionUpdate.fromJson,
+      lcu.TeamBuilderDirectChampSelectAction.fromJson,
       (update) => _simulator.updateChampionAction(actionId, update),
     );
   }
@@ -122,7 +128,7 @@ class SimulatorRoutes(final Simulator _simulator, final String _authorization) {
   Future<Response> _updateChampionSelection(Request request) async {
     return await _performWithJson(
       request,
-      ChampSelectMySelectionUpdate.fromJson,
+      lcu.TeamBuilderDirectChampSelectMySelection.fromJson,
       _simulator.updateChampionSelection,
     );
   }
@@ -134,14 +140,14 @@ class SimulatorRoutes(final Simulator _simulator, final String _authorization) {
   Future<Response> _applyRecommendedPerkPage(Request request) async {
     return await _performWithJson(request, (Map<String, dynamic> json) {
       if (json['isTemporary'] != true) throw SimulatorRequestError.invalidInput;
-      return TemporaryPerkPage.fromJson(json);
+      return lcu.LolPerksPerkPageResource.fromJson(json);
     }, _simulator.applyRecommendedPerkPage);
   }
 
   Response _recommendedPagesPosition(Request request, String id) {
-    if (!championNamesById.containsKey(int.tryParse(id))) return Response.badRequest();
+    if (!championNamesById.containsKey(int.tryParse(id))) return .badRequest();
     // Let the client fall back to the assigned role in Draft and to NONE in ARAM.
-    return _json(RuneRecommendationPosition.none.toJson());
+    return _json('NONE');
   }
 
   Response _recommendedPages(Request request, String id, String position, String mapId) {
@@ -150,8 +156,8 @@ class SimulatorRoutes(final Simulator _simulator, final String _authorization) {
     if (championId == null ||
         map == null ||
         map != _simulator.gameflowSession?.map?.id ||
-        !RuneRecommendationPosition.values.any((value) => value.toJson() == position)) {
-      return Response.badRequest();
+        !const {'TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY', 'NONE'}.contains(position)) {
+      return .badRequest();
     }
 
     return _json(recommendedPerkPages(championId));
@@ -186,7 +192,7 @@ class SimulatorRoutes(final Simulator _simulator, final String _authorization) {
   }
 
   Response _json(Object? value) {
-    return Response.ok(
+    return .ok(
       jsonEncode(value),
       headers: {HttpHeaders.contentTypeHeader: ContentType.json.mimeType},
     );
