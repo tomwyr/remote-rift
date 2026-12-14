@@ -1,7 +1,14 @@
 # Dart and Flutter working agreements
 
+## Writing
+
+- Avoid nominalizations. Use a direct verb to say who does what and name what they act on.
+  For example, write “Validate the input” instead of “Perform input validation.”
+
 ## PRDs
 
+- Base requirements on agreed product behavior. Keep unconfirmed assumptions in a separate
+  open questions section and leave them out of the requirements and scope.
 - Store PRDs in `docs/prds`. Use the structure and level of detail of comparable PRDs.
 - Keep PRDs focused on what users can see and do. Describe the user problem, proposed experience,
   observable requirements, and scope.
@@ -12,6 +19,9 @@
 
 ## Implementation plans
 
+- Base steps on agreed requirements and verified behavior. Do not design workarounds for
+  speculative problems. List unconfirmed assumptions in a separate open questions section,
+  explain how to verify them, and keep proposed fixes out of that section.
 - Store implementation plans in `docs/plans`. Use the structure and level of detail of comparable
   plans. Link the plan and its PRD to each other when both exist.
 - Keep steps concise and self-contained. Name the component, what triggers it, where its inputs
@@ -22,8 +32,7 @@
   to reuse. Explain any departure the feature requires.
 - For remote calls, specify the endpoint, request shape, and source of each value. Distinguish
   fields the protocol requires from fields an existing client sends. Reuse state already read by
-  shared guards. Add reads or validation only when the operation requires them. State how to
-  verify unconfirmed behavior.
+  shared guards. Add reads or validation only when the operation requires them.
 - Confirm backward compatibility requirements before planning legacy defaults, fallbacks, or
   migrations. Follow the project's versioning conventions.
 - Review the full plan against the affected code paths and the PRD when one exists. Include
