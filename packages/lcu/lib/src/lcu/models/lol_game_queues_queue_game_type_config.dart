@@ -45,7 +45,7 @@ class LolGameQueuesQueueGameTypeConfig {
     duplicatePick: json.containsKey("duplicatePick") ? json["duplicatePick"] as bool : null,
     exclusivePick: json.containsKey("exclusivePick") ? json["exclusivePick"] as bool : null,
     gameModeOverride: json.containsKey("gameModeOverride")
-        ? json["gameModeOverride"] as String
+        ? json["gameModeOverride"] as String?
         : null,
     id: json.containsKey("id") ? json["id"] as int : null,
     learningQuests: json.containsKey("learningQuests") ? json["learningQuests"] as bool : null,
@@ -55,7 +55,7 @@ class LolGameQueuesQueueGameTypeConfig {
     maxAllowableBans: json.containsKey("maxAllowableBans") ? json["maxAllowableBans"] as int : null,
     name: json.containsKey("name") ? json["name"] as String : null,
     numPlayersPerTeamOverride: json.containsKey("numPlayersPerTeamOverride")
-        ? json["numPlayersPerTeamOverride"] as int
+        ? json["numPlayersPerTeamOverride"] as int?
         : null,
     onboardCoopBeginner: json.containsKey("onboardCoopBeginner")
         ? json["onboardCoopBeginner"] as bool

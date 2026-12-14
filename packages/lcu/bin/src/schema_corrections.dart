@@ -55,6 +55,11 @@ const _schemasWithNullableOptionalFields = {
   'TeamBuilderDirect-TeambuilderDirectTypes-ChampSelectTimer',
 };
 
+// League sends explicit nulls for queue overrides when it uses the default values.
+const _nullableFieldsBySchema = {
+  'LolGameQueuesQueueGameTypeConfig': {'gameModeOverride', 'numPlayersPerTeamOverride'},
+};
+
 void correctChampionSelectActions(SwaggerObject definitions) {
   if (definitions['TeamBuilderDirect-ChampSelectSession'] case {
     'properties': {
@@ -74,7 +79,9 @@ void correctChampionSelectActions(SwaggerObject definitions) {
 }
 
 void correctProperties(String name, SwaggerObject definition) {
-  if (!_schemasWithNullableOptionalFields.contains(name)) {
+  final nullableOptionalFields = _schemasWithNullableOptionalFields.contains(name);
+  final nullableFields = _nullableFieldsBySchema[name];
+  if (!nullableOptionalFields && nullableFields == null) {
     return;
   }
 
@@ -90,7 +97,8 @@ void correctProperties(String name, SwaggerObject definition) {
 
   // Preserve explicit nulls in optional fields omitted from Swagger nullability metadata.
   for (var MapEntry(key: field, value: SwaggerObject property) in properties.entries) {
-    if (!required.contains(field) && !property.containsKey('x-nullable')) {
+    final allowsNull = nullableOptionalFields || nullableFields?.contains(field) == true;
+    if (allowsNull && !required.contains(field) && !property.containsKey('x-nullable')) {
       properties[field] = {...property, 'x-nullable': true};
     }
   }
