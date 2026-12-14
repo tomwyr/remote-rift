@@ -1,3 +1,7 @@
+## [0.18.1] - 2026-12-14
+
+- Updated the League Client integration.
+
 ## [0.18.0] - 2026-12-12
 
 - Added support for showing honors received from teammates on Mobile after a match.

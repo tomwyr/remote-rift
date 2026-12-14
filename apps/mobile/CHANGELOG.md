@@ -1,3 +1,8 @@
+## [0.20.2] - 2026-12-14
+
+- Updated the shared League Client integration.
+- Requires Desktop 0.18.0 or later.
+
 ## [0.20.1] - 2026-12-13
 
 - Added haptic ticks in the final five seconds of a ready check and when you needed to act in champion select.
