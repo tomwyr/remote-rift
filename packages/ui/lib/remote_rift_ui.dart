@@ -8,6 +8,7 @@ export 'src/theme/theme_extension.dart';
 export 'src/theme/theme_types.dart';
 export 'src/utils.dart';
 export 'src/widgets/app_eyebrow.dart';
+export 'src/widgets/app_notifications.dart';
 export 'src/widgets/app_switch.dart';
 export 'src/widgets/app_value_box.dart';
 export 'src/widgets/lifecycle.dart';

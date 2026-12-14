@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remote_rift_ui/remote_rift_ui.dart';
 
 import '../../i18n/strings.g.dart';
-import '../app/app_notifications.dart';
 import '../widgets/app_icon_button.dart';
 import '../widgets/layout.dart';
 import 'mcp_integration_cubit.dart';
@@ -243,10 +242,11 @@ class const _McpDetails({
   }
 
   Future<void> _copyConfiguration(BuildContext context) async {
-    final notifications = AppNotifications.of(context);
-
     await Clipboard.setData(ClipboardData(text: configuration));
-    notifications.show(
+    if (!context.mounted) return;
+
+    AppNotifications.show(
+      context,
       type: .success,
       title: t.mcp.configuration,
       description: t.mcp.copied,

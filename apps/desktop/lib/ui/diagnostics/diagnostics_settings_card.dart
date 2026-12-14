@@ -5,7 +5,6 @@ import 'package:remote_rift_ui/remote_rift_ui.dart';
 
 import '../../dependencies.dart';
 import '../../i18n/strings.g.dart';
-import '../app/app_notifications.dart';
 import '../widgets/layout.dart';
 import 'diagnostics_cubit.dart';
 import 'diagnostics_state.dart';
@@ -53,35 +52,37 @@ class const _DiagnosticsSettings() extends StatelessWidget {
   }
 
   void _onEvent(BuildContext context, DiagnosticsEvent event) {
-    final notifications = AppNotifications.of(context);
-
     switch (event) {
       case LogExportPrepared(:var filename):
         _chooseExportDestination(context, filename);
 
       case LogsCleared():
-        notifications.show(
+        AppNotifications.show(
+          context,
           type: .success,
           title: t.diagnostics.title,
           description: t.diagnostics.cleared,
         );
 
       case LogsExported():
-        notifications.show(
+        AppNotifications.show(
+          context,
           type: .success,
           title: t.diagnostics.title,
           description: t.diagnostics.exported,
         );
 
       case NoLogsToExport():
-        notifications.show(
+        AppNotifications.show(
+          context,
           type: .info,
           title: t.diagnostics.title,
           description: t.diagnostics.exportEmpty,
         );
 
       case LogExportCancelled():
-        notifications.show(
+        AppNotifications.show(
+          context,
           type: .info,
           title: t.diagnostics.title,
           description: t.diagnostics.exportCancelled,

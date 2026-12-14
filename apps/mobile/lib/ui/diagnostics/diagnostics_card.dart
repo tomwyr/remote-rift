@@ -7,7 +7,6 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../dependencies.dart';
 import '../../i18n/strings.g.dart';
-import '../app/app_notifications.dart';
 import '../widgets/layout.dart';
 import 'diagnostics_cubit.dart';
 import 'diagnostics_state.dart';
@@ -49,11 +48,11 @@ class const DiagnosticsCard({super.key}) extends StatelessWidget {
       case LogSharePrepared(:var file):
         _openShareSheet(context, file);
       case LogsCleared():
-        AppNotifications.show(context, t.diagnostics.cleared);
+        AppNotifications.show(context, type: .success, title: t.diagnostics.cleared);
       case NoLogsToShare():
-        AppNotifications.show(context, t.diagnostics.shareEmpty);
+        AppNotifications.show(context, type: .info, title: t.diagnostics.shareEmpty);
       case LogShareCancelled():
-        AppNotifications.show(context, t.diagnostics.shareCancelled);
+        AppNotifications.show(context, type: .info, title: t.diagnostics.shareCancelled);
     }
   }
 

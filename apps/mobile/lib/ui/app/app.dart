@@ -10,7 +10,9 @@ class const App({super.key}) extends StatelessWidget {
     return MaterialApp(
       title: t.app.title,
       theme: RemoteRiftTheme.light(),
-      builder: (context, child) => RemoteRiftTheme.builder(child: child!),
+      builder: (context, child) => RemoteRiftTheme.builder(
+        child: AppNotifications(child: child!),
+      ),
       home: HomePage.builder(),
     );
   }
