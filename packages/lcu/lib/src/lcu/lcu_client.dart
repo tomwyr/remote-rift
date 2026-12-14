@@ -214,6 +214,198 @@ class LcuClient {
     });
   }
 
+  Future<Map<String, Object?>?> acceptPickOrderSwap({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    Future<void>? abortTrigger,
+    HttpRequestOptions? options,
+    required int id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id.toString()))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _base = baseUrl.toString().replaceFirst(RegExp(r'/+$'), '');
+    var _url = Uri.parse(
+      _base +
+          ("/lol-champ-select/v1/session/pick-order-swaps/" +
+              Uri.encodeComponent(id.toString()) +
+              "/accept"),
+    );
+    final request = http.AbortableRequest("POST", _url, abortTrigger: abortTrigger);
+    request.headers.addAll(
+      <String, Object?>{
+        ...?options?.headers,
+        'Accept': "application/json",
+      }.map((key, value) => MapEntry(key, value.toString())),
+    );
+    if (options?.followRedirects case final value?) request.followRedirects = value;
+    if (options?.maxRedirects case final value?) request.maxRedirects = value;
+    prepareRequest?.call(request, extra);
+    final response = await _transport.send(request);
+    final _status = response.statusCode;
+    if (!(_status == 200 || _status == 204)) {
+      await response.stream.listen(null).cancel();
+      throw http.ClientException('HTTP $_status', _url);
+    }
+    if (response.statusCode == 204) {
+      await response.stream.drain<void>();
+      return null;
+    }
+    return await convert.utf8.decoder.bind(response.stream).join().then((text) {
+      final Object? value = convert.jsonDecode(text);
+      return value == null
+          ? null
+          : (value as Map<String, Object?>).map((key, item) => MapEntry(key, item));
+    });
+  }
+
+  Future<Map<String, Object?>?> declinePickOrderSwap({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    Future<void>? abortTrigger,
+    HttpRequestOptions? options,
+    required int id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id.toString()))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _base = baseUrl.toString().replaceFirst(RegExp(r'/+$'), '');
+    var _url = Uri.parse(
+      _base +
+          ("/lol-champ-select/v1/session/pick-order-swaps/" +
+              Uri.encodeComponent(id.toString()) +
+              "/decline"),
+    );
+    final request = http.AbortableRequest("POST", _url, abortTrigger: abortTrigger);
+    request.headers.addAll(
+      <String, Object?>{
+        ...?options?.headers,
+        'Accept': "application/json",
+      }.map((key, value) => MapEntry(key, value.toString())),
+    );
+    if (options?.followRedirects case final value?) request.followRedirects = value;
+    if (options?.maxRedirects case final value?) request.maxRedirects = value;
+    prepareRequest?.call(request, extra);
+    final response = await _transport.send(request);
+    final _status = response.statusCode;
+    if (!(_status == 200 || _status == 204)) {
+      await response.stream.listen(null).cancel();
+      throw http.ClientException('HTTP $_status', _url);
+    }
+    if (response.statusCode == 204) {
+      await response.stream.drain<void>();
+      return null;
+    }
+    return await convert.utf8.decoder.bind(response.stream).join().then((text) {
+      final Object? value = convert.jsonDecode(text);
+      return value == null
+          ? null
+          : (value as Map<String, Object?>).map((key, item) => MapEntry(key, item));
+    });
+  }
+
+  Future<Map<String, Object?>?> acceptPositionSwap({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    Future<void>? abortTrigger,
+    HttpRequestOptions? options,
+    required int id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id.toString()))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _base = baseUrl.toString().replaceFirst(RegExp(r'/+$'), '');
+    var _url = Uri.parse(
+      _base +
+          ("/lol-champ-select/v1/session/position-swaps/" +
+              Uri.encodeComponent(id.toString()) +
+              "/accept"),
+    );
+    final request = http.AbortableRequest("POST", _url, abortTrigger: abortTrigger);
+    request.headers.addAll(
+      <String, Object?>{
+        ...?options?.headers,
+        'Accept': "application/json",
+      }.map((key, value) => MapEntry(key, value.toString())),
+    );
+    if (options?.followRedirects case final value?) request.followRedirects = value;
+    if (options?.maxRedirects case final value?) request.maxRedirects = value;
+    prepareRequest?.call(request, extra);
+    final response = await _transport.send(request);
+    final _status = response.statusCode;
+    if (!(_status == 200 || _status == 204)) {
+      await response.stream.listen(null).cancel();
+      throw http.ClientException('HTTP $_status', _url);
+    }
+    if (response.statusCode == 204) {
+      await response.stream.drain<void>();
+      return null;
+    }
+    return await convert.utf8.decoder.bind(response.stream).join().then((text) {
+      final Object? value = convert.jsonDecode(text);
+      return value == null
+          ? null
+          : (value as Map<String, Object?>).map((key, item) => MapEntry(key, item));
+    });
+  }
+
+  Future<Map<String, Object?>?> declinePositionSwap({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "/"},
+      ],
+    },
+    Future<void>? abortTrigger,
+    HttpRequestOptions? options,
+    required int id,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id.toString()))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _base = baseUrl.toString().replaceFirst(RegExp(r'/+$'), '');
+    var _url = Uri.parse(
+      _base +
+          ("/lol-champ-select/v1/session/position-swaps/" +
+              Uri.encodeComponent(id.toString()) +
+              "/decline"),
+    );
+    final request = http.AbortableRequest("POST", _url, abortTrigger: abortTrigger);
+    request.headers.addAll(
+      <String, Object?>{
+        ...?options?.headers,
+        'Accept': "application/json",
+      }.map((key, value) => MapEntry(key, value.toString())),
+    );
+    if (options?.followRedirects case final value?) request.followRedirects = value;
+    if (options?.maxRedirects case final value?) request.maxRedirects = value;
+    prepareRequest?.call(request, extra);
+    final response = await _transport.send(request);
+    final _status = response.statusCode;
+    if (!(_status == 200 || _status == 204)) {
+      await response.stream.listen(null).cancel();
+      throw http.ClientException('HTTP $_status', _url);
+    }
+    if (response.statusCode == 204) {
+      await response.stream.drain<void>();
+      return null;
+    }
+    return await convert.utf8.decoder.bind(response.stream).join().then((text) {
+      final Object? value = convert.jsonDecode(text);
+      return value == null
+          ? null
+          : (value as Map<String, Object?>).map((key, item) => MapEntry(key, item));
+    });
+  }
+
   Future<models.LolEndOfGameEndOfGameStats> getEndOfGameStats({
     Map<String, Object?> extra = const {
       "openapi.servers": [

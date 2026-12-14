@@ -18,6 +18,7 @@ class Simulator {
   var _online = true;
   var _stage = SimulatorStage.home;
   var _stageRevision = 0;
+  var _swapId = 0;
   int? _postGameId;
   var _readyCheckStatus = _ReadyCheckStatus.pending;
   var _declineNextMatch = false;
@@ -41,6 +42,7 @@ class Simulator {
       queue: _lobby?.queue,
       timeLeft: _timeLeft,
       readyCheckResponse: _readyCheckStatus.playerResponse,
+      canSwapPickOrder: _championSelect?.canSwapPickOrder ?? false,
       declineNextMatch: _declineNextMatch,
     );
   }
@@ -275,6 +277,18 @@ class Simulator {
     _publishSnapshot();
   }
 
+  void simulateSwap(SwapScenario scenario) {
+    final (draft, _) = _activeChampionSelect();
+    draft.simulate(scenario, ++_swapId);
+  }
+
+  void respondToSwap(int id, {required bool pickOrder, required bool accept}) {
+    final (draft, _) = _activeChampionSelect();
+    if (!draft.respondToSwap(id, pickOrder: pickOrder, accept: accept)) {
+      throw SimulatorRequestError.invalidState;
+    }
+  }
+
   void updateChampionAction(int id, lcu.TeamBuilderDirectChampSelectAction update) {
     final (championSelect, _) = _activeChampionSelect();
     if (!championSelect.updateAction(_stage, id, update)) {
@@ -352,18 +366,15 @@ class Simulator {
         _enter(.enemyBan);
       case .enemyBan:
         _championSelect?.completeTurn(.enemyBan);
-        _enter(.teammatePick);
-      case .teammatePick:
-        _championSelect?.completeTurn(.teammatePick);
-        _enter(.enemyPick);
+        _enterPick(_championSelect?.firstPick ?? .teammatePick);
+      case .teammatePick || .localPick:
+        _championSelect?.completeTurn(_stage);
+        _enter(_stage == _championSelect?.firstPick ? .enemyPick : .finalization);
       case .enemyPick:
         _championSelect?.completeTurn(.enemyPick);
-        _championSelect?.enterPick();
-        _enter(.localPick);
-      case .localPick:
-        _championSelect?.completeTurn(.localPick);
-        _enter(.finalization);
+        _enterPick(_championSelect?.lastPick ?? .localPick);
       case .finalization:
+        _championSelect?.finalize();
         _enter(.gameStarting);
       case .gameStarting:
         _championSelect = null;
@@ -441,6 +452,13 @@ class Simulator {
     _publishSnapshot();
   }
 
+  void _enterPick(SimulatorStage stage) {
+    if (stage == .localPick) {
+      _championSelect?.enterPick();
+    }
+    _enter(stage);
+  }
+
   void _expireStage() {
     if (_stage == .localPick && _lobby?.queue.isDraft == true) {
       _championSelect = null;
@@ -461,6 +479,7 @@ typedef SimulatorSnapshot = ({
   SimulatorQueue? queue,
   Duration? timeLeft,
   lcu.LolMatchmakingMatchmakingReadyCheckResponse readyCheckResponse,
+  bool canSwapPickOrder,
   bool declineNextMatch,
 });
 

@@ -28,10 +28,7 @@ class const HonorHeart({
               .filled => Icon(Icons.favorite, size: dimension, color: color),
               .spent => null,
               .pending => Center(
-                child: SizedBox.square(
-                  dimension: dimension - 4,
-                  child: const CircularProgressIndicator(strokeWidth: 2),
-                ),
+                child: AppSpinner(size: size.spinnerSize),
               ),
             },
           ),
@@ -59,5 +56,10 @@ enum HonorHeartSize {
   double get dimension => switch (this) {
     .small => 16,
     .regular => 24,
+  };
+
+  AppSpinnerSize get spinnerSize => switch (this) {
+    .small => .small,
+    .regular => .large,
   };
 }

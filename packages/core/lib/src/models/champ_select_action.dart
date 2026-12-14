@@ -9,6 +9,7 @@ enum ChampionSelectActionType {
   lockInChampion,
   changeSummonerSpells,
   selectRuneSet,
+  respondToSwap,
 }
 
 enum ChampionSelectSummonerSpellSlot { first, second }
@@ -138,6 +139,7 @@ class const ChampionSelectActionAvailability({
       .lockInChampion => lockInChampion,
       .changeSummonerSpells => changeSummonerSpells,
       .selectRuneSet => selectRuneSet,
+      .respondToSwap => this != unavailable,
     };
   }
 

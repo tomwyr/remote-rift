@@ -44,6 +44,22 @@ class SimulatorRoutes(final Simulator _simulator, final String _authorization) {
       ..post(LcuRoutes.submitHonorBallot, (_) => _perform(_simulator.submitHonorBallot))
       ..post(LcuRoutes.playAgain, (_) => _perform(_simulator.playAgain))
       ..get(LcuRoutes.championSelectSession, (_) => _json(_simulator.championSelectSession))
+      ..post(
+        '${LcuRoutes.pickOrderSwaps}/accept',
+        (Request request, String id) => _respondToSwap(id, pickOrder: true, accept: true),
+      )
+      ..post(
+        '${LcuRoutes.pickOrderSwaps}/decline',
+        (Request request, String id) => _respondToSwap(id, pickOrder: true, accept: false),
+      )
+      ..post(
+        '${LcuRoutes.positionSwaps}/accept',
+        (Request request, String id) => _respondToSwap(id, pickOrder: false, accept: true),
+      )
+      ..post(
+        '${LcuRoutes.positionSwaps}/decline',
+        (Request request, String id) => _respondToSwap(id, pickOrder: false, accept: false),
+      )
       ..get(LcuRoutes.championGrid, (_) => _json(champions))
       ..get(LcuRoutes.summonerSpells, (_) => _json(spells))
       ..patch('${LcuRoutes.championSelectActions}/<id>', _updateChampionAction)
@@ -76,6 +92,12 @@ class SimulatorRoutes(final Simulator _simulator, final String _authorization) {
         };
       }
     };
+  }
+
+  Response _respondToSwap(String value, {required bool pickOrder, required bool accept}) {
+    final id = int.tryParse(value);
+    if (id == null) return .badRequest();
+    return _perform(() => _simulator.respondToSwap(id, pickOrder: pickOrder, accept: accept));
   }
 
   Response _gameflowSession(Request request) {

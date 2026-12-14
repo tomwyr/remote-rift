@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:remote_rift_lcu/remote_rift_lcu.dart' as lcu;
 
 import '../server/simulator_server.dart';
+import '../simulation/simulated_champion_select.dart';
 import '../simulation/simulator_queue.dart';
 import '../simulation/simulator.dart';
 import '../simulation/simulator_stage.dart';
@@ -63,6 +64,10 @@ class SimulatorCubit(final Simulator _simulator) extends Cubit<SimulatorViewStat
   void answerReadyCheck(lcu.LolMatchmakingMatchmakingReadyCheckResponse response) {
     if (_simulator.snapshot.readyCheckResponse != .none) return;
     _apply(.readyCheck, () => _simulator.answerReadyCheck(response));
+  }
+
+  void simulateSwap(SimulatorStage stage, SwapScenario scenario) {
+    _apply(stage, () => _simulator.simulateSwap(scenario));
   }
 
   void advance(SimulatorStage stage) {

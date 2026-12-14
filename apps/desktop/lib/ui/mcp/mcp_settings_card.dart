@@ -314,11 +314,7 @@ class _McpActions({required final McpIntegrationStatus status}) extends Stateles
         children: [
           TextButton.icon(
             onPressed: null,
-            icon: const SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
+            icon: const AppSpinner(),
             label: Text(t.mcp.reset),
           ),
           const SizedBox(height: 2),

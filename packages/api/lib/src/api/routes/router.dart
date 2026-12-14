@@ -134,6 +134,16 @@ class ConnectorRoutes(
       return .ok(catalog.toJson());
     });
 
+    _post(route('swap-response'), (request) async {
+      final input = await request.decodeBodyOrNull(SwapResponseInput.fromJson);
+      if (input == null) {
+        return .badRequest();
+      }
+
+      await _connector.respondToSwap(input);
+      return .noContent();
+    });
+
     _post(route('rune-set'), (request) async {
       final selection = await request.decodeBodyOrNull(RuneSetSelection.fromJson);
       if (selection == null) {

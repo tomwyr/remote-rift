@@ -54,6 +54,14 @@ picker:
   noSearchResults: "No matching choices"
 
 championSelect:
+  swapsLabel: "Swap requests"
+  swapPickOrder: "Pick order"
+  swapRole: "Role"
+  swapSender: "$sender wants to swap"
+  swapPicks: "Pick #$current → Pick #$proposed"
+  swapAccept: "Accept"
+  swapDecline: "Decline"
+  swapFailed: "Couldn’t send your response. Try again."
   title: "Champion select"
   description: "Review your current champion-select choices."
   pickTitle: "Choose champion"

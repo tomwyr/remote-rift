@@ -139,6 +139,9 @@ ChampionSelect _$ChampionSelectFromJson(Map<String, dynamic> json) =>
         json['actionAvailability'] as Map<String, dynamic>,
       ),
       selectedChampionId: (json['selectedChampionId'] as num?)?.toInt(),
+      swaps: (json['swaps'] as List<dynamic>)
+          .map((e) => SwapRequest.fromJson(e as Map<String, dynamic>))
+          .toList(),
       runeSet: json['runeSet'] == null
           ? null
           : ActiveRuneSet.fromJson(json['runeSet'] as Map<String, dynamic>),
@@ -158,6 +161,7 @@ Map<String, dynamic> _$ChampionSelectToJson(
   'spell2': instance.spell2?.toJson(),
   'actionAvailability': instance.actionAvailability.toJson(),
   'selectedChampionId': instance.selectedChampionId,
+  'swaps': instance.swaps.map((e) => e.toJson()).toList(),
   'runeSet': instance.runeSet?.toJson(),
 };
 

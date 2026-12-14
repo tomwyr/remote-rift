@@ -15,7 +15,7 @@ class ChampionSelectCubit({
   }
 
   void lockIn() async {
-    if (!state.canLockIn || state.lockInStatus == .submitting) return;
+    if (!state.allowsAction(.lockInChampion) || state.lockInStatus == .submitting) return;
 
     emit(state.copyWith(lockInStatus: .submitting));
     try {

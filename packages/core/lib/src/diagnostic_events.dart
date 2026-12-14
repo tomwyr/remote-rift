@@ -8,6 +8,7 @@ import 'lcu/lcu_api_client_error.dart';
 import 'lcu/lcu_connection.dart';
 import 'models/champ_select_action.dart';
 import 'models/rune_set.dart';
+import 'models/swap.dart';
 
 extension PostGameDiagnostics on AppLogger {
   void honorTeammateCompleted([Object? error]) {
@@ -77,6 +78,14 @@ extension RuneRecommendationDiagnostics on AppLogger {
       _runeCatalogEvent,
       error: error,
       details: {'championId': championId},
+    );
+  }
+
+  void swapResponseCompleted(SwapResponseInput input, [Object? error]) {
+    _recordOutcome(
+      'league_client.swap.response.completed',
+      error: error,
+      details: {'swapType': input.type.name, 'decision': input.decision.name},
     );
   }
 

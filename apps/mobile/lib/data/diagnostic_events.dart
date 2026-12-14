@@ -182,6 +182,15 @@ extension ChampionSelectDiagnostics on AppLogger {
     _recordConnectorOperation('/champ-select/rune-sets', error);
   }
 
+  void swapResponseCompleted(SwapResponseInput input, Object? error) {
+    _recordConnectorOperation(
+      '/champ-select/swap-response',
+      error,
+      action: input.decision.name,
+      details: {'swapType': input.type.name},
+    );
+  }
+
   void selectRuneSetCompleted(RuneSetSelectionType type, Object? error) {
     _recordConnectorOperation('/champ-select/rune-set', error, action: type.name);
   }

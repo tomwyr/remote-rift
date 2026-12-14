@@ -48,6 +48,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$connection$en connection = Translations$connection$en._(_root);
 	late final Translations$queues$en queues = Translations$queues$en._(_root);
 	late final Translations$session$en session = Translations$session$en._(_root);
+	late final Translations$swaps$en swaps = Translations$swaps$en._(_root);
 	late final Translations$actions$en actions = Translations$actions$en._(_root);
 	late final Translations$scenarios$en scenarios = Translations$scenarios$en._(_root);
 }
@@ -136,6 +137,30 @@ class Translations$session$en {
 	String get readyDeclined => 'Returning to the lobby.';
 
 	late final Translations$session$stages$en stages = Translations$session$stages$en._(_root);
+}
+
+// Path: swaps
+class Translations$swaps$en {
+	Translations$swaps$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Swap requests ▾'
+	String get title => 'Swap requests ▾';
+
+	/// en: 'Request pick order swap'
+	String get pickOrder => 'Request pick order swap';
+
+	/// en: 'Request role swap'
+	String get role => 'Request role swap';
+
+	/// en: 'Request both swaps'
+	String get both => 'Request both swaps';
+
+	/// en: 'Cancel open swaps'
+	String get cancel => 'Cancel open swaps';
 }
 
 // Path: actions
@@ -320,6 +345,11 @@ extension on Translations {
 			'session.stages.waitingForStats' => 'Waiting for stats',
 			'session.stages.preEndOfGame' => 'Honor',
 			'session.stages.endOfGame' => 'Statistics',
+			'swaps.title' => 'Swap requests ▾',
+			'swaps.pickOrder' => 'Request pick order swap',
+			'swaps.role' => 'Request role swap',
+			'swaps.both' => 'Request both swaps',
+			'swaps.cancel' => 'Cancel open swaps',
 			'actions.startSearch' => 'Find match',
 			'actions.stopSearch' => 'Cancel search',
 			'actions.findNow' => 'Trigger ready check',

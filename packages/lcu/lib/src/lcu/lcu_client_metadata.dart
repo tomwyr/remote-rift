@@ -50,6 +50,50 @@ abstract final class LcuClientMetadata {
     deprecated: false,
   );
 
+  /// Source metadata for acceptPickOrderSwap.
+  static const acceptPickOrderSwap = _metadata.OperationMetadata(
+    methodName: "acceptPickOrderSwap",
+    operationId: "acceptPickOrderSwap",
+    method: "POST",
+    path: "/lol-champ-select/v1/session/pick-order-swaps/{id}/accept",
+    tags: ["Lcu"],
+    externalDocsUrl: null,
+    deprecated: false,
+  );
+
+  /// Source metadata for declinePickOrderSwap.
+  static const declinePickOrderSwap = _metadata.OperationMetadata(
+    methodName: "declinePickOrderSwap",
+    operationId: "declinePickOrderSwap",
+    method: "POST",
+    path: "/lol-champ-select/v1/session/pick-order-swaps/{id}/decline",
+    tags: ["Lcu"],
+    externalDocsUrl: null,
+    deprecated: false,
+  );
+
+  /// Source metadata for acceptPositionSwap.
+  static const acceptPositionSwap = _metadata.OperationMetadata(
+    methodName: "acceptPositionSwap",
+    operationId: "acceptPositionSwap",
+    method: "POST",
+    path: "/lol-champ-select/v1/session/position-swaps/{id}/accept",
+    tags: ["Lcu"],
+    externalDocsUrl: null,
+    deprecated: false,
+  );
+
+  /// Source metadata for declinePositionSwap.
+  static const declinePositionSwap = _metadata.OperationMetadata(
+    methodName: "declinePositionSwap",
+    operationId: "declinePositionSwap",
+    method: "POST",
+    path: "/lol-champ-select/v1/session/position-swaps/{id}/decline",
+    tags: ["Lcu"],
+    externalDocsUrl: null,
+    deprecated: false,
+  );
+
   /// Source metadata for getEndOfGameStats.
   static const getEndOfGameStats = _metadata.OperationMetadata(
     methodName: "getEndOfGameStats",

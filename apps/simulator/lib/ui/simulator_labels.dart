@@ -1,4 +1,5 @@
 import '../i18n/strings.g.dart';
+import '../simulation/simulated_champion_select.dart';
 import '../simulation/simulator_queue.dart';
 import '../simulation/simulator_stage.dart';
 import 'simulator_state.dart';
@@ -28,6 +29,15 @@ extension SimulatorStageLabel on SimulatorStage {
     .waitingForStats => t.session.stages.waitingForStats,
     .preEndOfGame => t.session.stages.preEndOfGame,
     .endOfGame => t.session.stages.endOfGame,
+  };
+}
+
+extension SwapScenarioLabel on SwapScenario {
+  String get localizedName => switch (this) {
+    .pickOrder => t.swaps.pickOrder,
+    .role => t.swaps.role,
+    .both => t.swaps.both,
+    .cancel => t.swaps.cancel,
   };
 }
 

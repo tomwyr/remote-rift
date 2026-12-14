@@ -20,17 +20,17 @@ class const ChampionsCard({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<ChampionsCubit>();
-    final (pickAvailable, banAvailable) = context.select((ChampionSelectCubit cubit) {
-      final availability = cubit.state.championSelect.actionAvailability;
-      return (availability.pickChampion, availability.banChampion);
+    final (canPick, canBan) = context.select((ChampionSelectCubit cubit) {
+      final state = cubit.state;
+      return (state.allowsAction(.pickChampion), state.allowsAction(.banChampion));
     });
 
     return Lifecycle(
       onInit: cubit.initialize,
-      child: switch ((pickAvailable, banAvailable)) {
+      child: switch ((canPick, canBan)) {
         (true, _) => const _PickChampionButton(),
-        (_, true) => const _BanChampionButton(),
-        _ => const _ChampionStatus(),
+        (false, true) => const _BanChampionButton(),
+        (false, false) => const _ChampionStatus(),
       },
     );
   }
@@ -93,7 +93,7 @@ class const _ChampionSection({
     final cubit = context.watch<ChampionSelectCubit>();
     final state = cubit.state;
     final title = state.championSelect.champion?.name ?? t.championSelect.noChampion;
-    final lockInAction = state.canLockIn
+    final lockInAction = state.allowsAction(.lockInChampion)
         ? AppStatusAction(
             label: t.championSelect.lockInAction,
             onPressed: state.lockInStatus == .submitting ? null : cubit.lockIn,

@@ -6,6 +6,7 @@ import 'champ_select_action.dart';
 import 'champion.dart';
 import 'queue.dart';
 import 'rune_set.dart';
+import 'swap.dart';
 
 part 'state.g.dart';
 
@@ -150,6 +151,7 @@ class ChampionSelect({
   required final SummonerSpell? spell2,
   required final ChampionSelectActionAvailability actionAvailability,
   required final int? selectedChampionId,
+  required final List<SwapRequest> swaps,
   required final ActiveRuneSet? runeSet,
 }) extends RemoteRiftState {
   factory fromJson(Map<String, dynamic> json) => _$ChampionSelectFromJson(json);
@@ -169,6 +171,7 @@ class ChampionSelect({
     spell2,
     actionAvailability,
     selectedChampionId,
+    swaps,
     runeSet,
   ];
 }

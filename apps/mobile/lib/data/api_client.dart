@@ -159,6 +159,14 @@ class RemoteRiftApiClient.withClients({
     return catalog;
   }
 
+  Future<void> respondToSwap(SwapResponseInput input) async {
+    await _post(
+      '/champ-select/swap-response',
+      (error) => _logger.swapResponseCompleted(input, error),
+      body: jsonEncode(input.toJson()),
+    );
+  }
+
   Future<void> selectRuneSet(RuneSetSelection selection) async {
     await _post(
       '/champ-select/rune-set',

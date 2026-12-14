@@ -38,6 +38,10 @@ const appOperations = {
   ('get', _session): 'getChampSelectSession',
   ('get', '/lol-champ-select/v1/all-grid-champions'): 'getChampGridChampions',
   ('get', _spells): 'getSummonerSpells',
+  ('post', '$_session/pick-order-swaps/{id}/accept'): 'acceptPickOrderSwap',
+  ('post', '$_session/pick-order-swaps/{id}/decline'): 'declinePickOrderSwap',
+  ('post', '$_session/position-swaps/{id}/accept'): 'acceptPositionSwap',
+  ('post', '$_session/position-swaps/{id}/decline'): 'declinePositionSwap',
   ('patch', '$_session/actions/{id}'): 'updateChampSelectAction',
   ('patch', '$_session/my-selection'): 'updateMyChampSelectSelection',
 

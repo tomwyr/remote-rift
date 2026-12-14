@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remote_rift_ui/remote_rift_ui.dart';
 
 import '../i18n/strings.g.dart';
+import '../simulation/simulated_champion_select.dart';
 import '../simulation/simulator_queue.dart';
 import '../simulation/simulator_stage.dart';
 import '../simulation/simulator.dart';
@@ -243,6 +244,12 @@ class const _SessionActions() extends StatelessWidget {
     final stage = context.select((SimulatorCubit cubit) => cubit.state.session.stage);
     if (stage == .readyCheck) return const _ReadyCheckActions();
 
+    final draft = context.select(
+      (SimulatorCubit cubit) => cubit.state.session.queue?.isDraft == true,
+    );
+    final canSwapPickOrder = context.select(
+      (SimulatorCubit cubit) => cubit.state.session.canSwapPickOrder,
+    );
     final buttons = switch (stage) {
       .home => [
         for (var queue in SimulatorQueue.values)
@@ -265,6 +272,7 @@ class const _SessionActions() extends StatelessWidget {
     final secondaryStyle = OutlinedButton.styleFrom(minimumSize: _buttonMinimumSize);
 
     return Wrap(
+      crossAxisAlignment: .center,
       spacing: 8,
       runSpacing: 8,
       children: [
@@ -273,6 +281,36 @@ class const _SessionActions() extends StatelessWidget {
             ElevatedButton(style: primaryStyle, onPressed: action, child: Text(label))
           else
             OutlinedButton(style: secondaryStyle, onPressed: action, child: Text(label)),
+        if (draft && stage.championSelectPhase != null && stage != .gameStarting)
+          MenuAnchor(
+            style: MenuStyle(shape: .all(RoundedRectangleBorder(borderRadius: .circular(12)))),
+            clipBehavior: .antiAlias,
+            builder: (_, controller, _) => TextButton(
+              style: TextButton.styleFrom(
+                minimumSize: _buttonMinimumSize,
+                shape: RoundedRectangleBorder(borderRadius: .circular(12)),
+              ),
+              onPressed: () {
+                if (controller.isOpen) {
+                  controller.close();
+                } else {
+                  controller.open();
+                }
+              },
+              child: Text(t.swaps.title),
+            ),
+            menuChildren: [
+              for (var scenario in SwapScenario.values)
+                if (switch (scenario) {
+                  .pickOrder || .both => canSwapPickOrder,
+                  .role || .cancel => true,
+                })
+                  MenuItemButton(
+                    onPressed: () => cubit.simulateSwap(stage, scenario),
+                    child: Text(scenario.localizedName),
+                  ),
+            ],
+          ),
       ],
     );
   }

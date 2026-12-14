@@ -20,7 +20,12 @@ class SimulatedChampionSelect(
       : {SimulatorStage.localPick: _DraftAction(1, 0, 'pick')..championId = 22};
 
   final _gameMode = queue.gameMode;
-  final _position = queue.isDraft ? preferences.assignedPosition : null;
+  var _position = queue.isDraft ? preferences.assignedPosition : null;
+  var _teammatePosition = preferences.assignedPosition == 'top' ? 'jungle' : 'top';
+  int? _pickRequest;
+  int? _roleRequest;
+  var _pairedSwapped = false;
+  var _swapped = false;
   var _intendedChampionId = 0;
   var _spell1Id = 4;
   var _spell2Id = queue.isDraft ? 14 : 32;
@@ -31,12 +36,90 @@ class SimulatedChampionSelect(
 
   lcu.LolPerksPerkPageResource get currentPerkPage => _currentPerkPage;
 
+  SimulatorStage get firstPick => _swapped ? .localPick : .teammatePick;
+  SimulatorStage get lastPick => _swapped ? .teammatePick : .localPick;
+
+  bool get canSwapPickOrder =>
+      _position != null &&
+      _actionsByStage[SimulatorStage.localPick]?.completed == false &&
+      (_actionsByStage[SimulatorStage.enemyBan]?.completed == false || _firstPickCompleted);
+
+  bool get _firstPickCompleted => _actionsByStage[firstPick]?.completed == true;
+
+  void simulate(SwapScenario scenario, int id) {
+    switch (scenario) {
+      case .pickOrder:
+        _pickRequest = id;
+      case .role:
+        _roleRequest = id;
+      case .both:
+        _pickRequest = _roleRequest = id;
+      case .cancel:
+        _pickRequest = _roleRequest = null;
+    }
+  }
+
+  bool respondToSwap(int id, {required bool pickOrder, required bool accept}) {
+    if (id != (pickOrder ? _pickRequest : _roleRequest)) {
+      return false;
+    }
+    if (pickOrder) {
+      _pickRequest = null;
+      if (accept) {
+        if (_firstPickCompleted) {
+          _pairedSwapped = !_pairedSwapped;
+        } else {
+          _swapped = !_swapped;
+        }
+      }
+    } else {
+      _roleRequest = null;
+      if (_position case var position? when accept) {
+        _position = _teammatePosition;
+        _teammatePosition = position;
+      }
+    }
+    return true;
+  }
+
   lcu.TeamBuilderDirectChampSelectSession session(SimulatorStage stage, Duration remaining) {
+    final secondPick = _pairedSwapped ? 3 : 2;
+    final pickSender = _firstPickCompleted ? 2 : 1;
+    final turns = [
+      for (var turn in _actionsByStage.keys)
+        if (turn == .teammatePick)
+          firstPick
+        else if (turn == .localPick && _position != null)
+          lastPick
+        else
+          turn,
+    ];
+
     return lcu.TeamBuilderDirectChampSelectSession(
       localPlayerCellId: 0,
+      pickOrderSwaps: [
+        if (_position != null && !_firstPickCompleted)
+          lcu.TeamBuilderDirectChampSelectSwapContract(cellId: 2, id: 0, state: .sent),
+        if (_pickRequest case var id?)
+          lcu.TeamBuilderDirectChampSelectSwapContract(
+            cellId: pickSender,
+            id: id,
+            state: .received,
+          ),
+      ],
+      positionSwaps: [
+        if (_roleRequest case var id?)
+          lcu.TeamBuilderDirectChampSelectSwapContract(cellId: 1, id: id, state: .received),
+      ],
+      trades: [
+        if (stage == .finalization && _position != null)
+          lcu.TeamBuilderDirectChampSelectSwapContract(cellId: 2, id: 0, state: .received),
+      ],
       myTeam: [
         lcu.TeamBuilderDirectChampSelectPlayerSelection(
           cellId: 0,
+          team: 1,
+          pickTurn: _swapped ? 1 : secondPick,
           championId: _lockedPick(.localPick),
           championPickIntent: _intendedChampionId,
           assignedPosition: _position,
@@ -45,18 +128,43 @@ class SimulatedChampionSelect(
         ),
         lcu.TeamBuilderDirectChampSelectPlayerSelection(
           cellId: 1,
+          team: 1,
+          pickTurn: _swapped ? secondPick : 1,
+          assignedPosition: _teammatePosition,
+          playerAlias: 'Krug',
+          nameVisibilityType: 'HIDDEN',
           championId: _lockedPick(.teammatePick),
         ),
+        if (_position != null)
+          lcu.TeamBuilderDirectChampSelectPlayerSelection(
+            cellId: 2,
+            team: 1,
+            pickTurn: _pairedSwapped ? 2 : 3,
+            assignedPosition: _position == 'utility' || _teammatePosition == 'utility'
+                ? 'bottom'
+                : 'utility',
+            playerAlias: 'Raptor',
+          ),
       ],
       actions: [
-        for (var MapEntry(:key, :value) in _actionsByStage.entries)
-          [value.toWire(isInProgress: key == stage)],
+        for (var turn in turns)
+          if (_actionsByStage[turn] case var action?)
+            [
+              if (turn == lastPick && _pairedSwapped) _pairedPick(action, turn == stage),
+              action.toWire(isInProgress: turn == stage),
+              if (_position != null && turn == lastPick && !_pairedSwapped)
+                _pairedPick(action, turn == stage),
+            ],
       ],
       timer: lcu.TeamBuilderDirectTeambuilderDirectTypesChampSelectTimer(
         phase: stage.championSelectPhase,
         adjustedTimeLeftInPhase: remaining.inMilliseconds,
       ),
     );
+  }
+
+  void finalize() {
+    _roleRequest = null;
   }
 
   void enterPick() {
@@ -151,6 +259,9 @@ class SimulatedChampionSelect(
 
   void completeTurn(SimulatorStage stage) {
     final action = _actionsByStage[stage];
+    if (stage == .enemyBan || stage == .localPick) {
+      _pickRequest = null;
+    }
     if (action == null || action.completed) return;
     if (action.championId == 0) {
       if (stage == .localBan) {
@@ -169,6 +280,16 @@ class SimulatedChampionSelect(
       if (turn.index >= stage.index) return;
       completeTurn(turn);
     }
+  }
+
+  lcu.TeamBuilderDirectChampSelectAction _pairedPick(_DraftAction action, bool active) {
+    return lcu.TeamBuilderDirectChampSelectAction(
+      id: 6,
+      actorCellId: 2,
+      type: 'pick',
+      completed: action.completed,
+      isInProgress: active && !action.completed,
+    );
   }
 
   int _selectedChampionId(SimulatorStage stage) {
@@ -195,6 +316,8 @@ class SimulatedChampionSelect(
     return action != null && action.completed ? action.championId : 0;
   }
 }
+
+enum SwapScenario { pickOrder, role, both, cancel }
 
 class _DraftAction(final int id, final int actorCellId, final String type) {
   var championId = 0;

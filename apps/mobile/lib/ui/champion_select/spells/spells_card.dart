@@ -44,12 +44,12 @@ class const _SpellRow({
   @override
   Widget build(BuildContext context) {
     final (name, enabled) = context.select((ChampionSelectCubit cubit) {
-      final championSelect = cubit.state.championSelect;
+      final state = cubit.state;
       final name = switch (slot) {
-        .first => championSelect.spell1?.name,
-        .second => championSelect.spell2?.name,
+        .first => state.championSelect.spell1?.name,
+        .second => state.championSelect.spell2?.name,
       };
-      final enabled = championSelect.actionAvailability.changeSummonerSpells;
+      final enabled = state.allowsAction(.changeSummonerSpells);
 
       return (name, enabled);
     });

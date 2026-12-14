@@ -39,6 +39,12 @@ session:
     waitingForStats: Waiting for stats
     preEndOfGame: Honor
     endOfGame: Statistics
+swaps:
+  title: Swap requests ▾
+  pickOrder: Request pick order swap
+  role: Request role swap
+  both: Request both swaps
+  cancel: Cancel open swaps
 actions:
   startSearch: Find match
   stopSearch: Cancel search

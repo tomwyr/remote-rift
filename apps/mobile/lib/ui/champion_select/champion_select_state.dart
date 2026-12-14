@@ -16,16 +16,26 @@ class ChampionSelectState({
     lockInStatus: .idle,
   );
 
-  bool get canLockIn => championSelect.actionAvailability.lockInChampion;
-
   bool get needsInput {
-    final availability = championSelect.actionAvailability;
     return switch (championSelect.phase) {
       // Selecting a champion declares Pick Intent and completes the player's input.
-      .planning => availability.pickChampion && championSelect.selectedChampionId == null,
-      .banPick => availability.banChampion || availability.pickChampion,
+      .planning => allowsAction(.pickChampion) && championSelect.selectedChampionId == null,
+      .banPick => allowsAction(.pickChampion) || allowsAction(.banChampion),
       .finalization || .gameStarting => false,
     };
+  }
+
+  bool allowsAction(ChampionSelectActionType action) =>
+      championSelect.actionAvailability.allows(action);
+
+  bool hasNewSwapsSince(ChampionSelectState previous) {
+    final previousKeys = {for (var request in previous.championSelect.swaps) request.swapKey};
+    for (var request in championSelect.swaps) {
+      if (!previousKeys.contains(request.swapKey)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   @override

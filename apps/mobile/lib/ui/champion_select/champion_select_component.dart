@@ -21,6 +21,9 @@ import 'champions/champions_card.dart';
 import 'runes/runes_card.dart';
 import 'runes/runes_scope.dart';
 import 'spells/spells_card.dart';
+import 'swaps/swaps_card.dart';
+import 'swaps/swaps_cubit.dart';
+import 'swaps/swaps_scope.dart';
 
 class const ChampionSelectComponent({
   super.key,
@@ -39,7 +42,7 @@ class const ChampionSelectComponent({
         builder: (context) {
           context.read<ChampionSelectCubit>().updateChampionSelect(championSelect);
           return RunesScope(
-            child: ChampionSelectComponent(queueName: queueName),
+            child: SwapsScope(child: ChampionSelectComponent(queueName: queueName)),
           );
         },
       ),
@@ -71,23 +74,25 @@ class const ChampionSelectComponent({
     ChampionSelectState current,
   ) {
     ChampionAction? requiredAction(ChampionSelectState state) {
-      final championSelect = state.championSelect;
-      if (championSelect.phase == .planning) {
+      if (state.championSelect.phase == .planning) {
         return null;
       }
-
-      return switch (championSelect.actionAvailability) {
-        ChampionSelectActionAvailability(pickChampion: true) => .pick,
-        ChampionSelectActionAvailability(banChampion: true) => .ban,
-        _ => null,
-      };
+      if (state.allowsAction(.pickChampion)) {
+        return .pick;
+      }
+      if (state.allowsAction(.banChampion)) {
+        return .ban;
+      }
+      return null;
     }
 
     final previousAction = requiredAction(previous);
     final currentAction = requiredAction(current);
-    if (currentAction != null && currentAction != previousAction) {
+    if (current.hasNewSwapsSince(previous)) {
       vibrateMillis(100);
-    } else if (!previous.canLockIn && current.canLockIn) {
+    } else if (currentAction != null && currentAction != previousAction) {
+      vibrateMillis(100);
+    } else if (!previous.allowsAction(.lockInChampion) && current.allowsAction(.lockInChampion)) {
       hapticFeedback();
     }
   }
@@ -96,8 +101,9 @@ class const ChampionSelectComponent({
 class const _BodyContent() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final championSelect = context.watch<ChampionSelectCubit>().state.championSelect;
-    final canSelectRunes = championSelect.actionAvailability.selectRuneSet;
+    final state = context.watch<ChampionSelectCubit>().state;
+    final hasSwaps = context.select((SwapsCubit cubit) => cubit.state.hasSwaps);
+    final canSelectRunes = state.allowsAction(.selectRuneSet);
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -105,11 +111,12 @@ class const _BodyContent() extends StatelessWidget {
       children: [
         const _ChampionSelectPhase(),
 
+        if (hasSwaps) const SwapsCard(),
         ChampionsCard.builder(),
 
         AppStatusSection(
           label: t.championSelect.positionLabel,
-          title: championSelect.position?.displayName ?? t.championSelect.unavailable,
+          title: state.championSelect.position?.displayName ?? t.championSelect.unavailable,
         ),
         SpellsCard.builder(),
         if (canSelectRunes) const RunesCard(),

@@ -23,6 +23,8 @@ class LcuRoutes {
 
   static const _championSelect = '/lol-champ-select/v1';
   static const championSelectSession = '$_championSelect/session';
+  static const pickOrderSwaps = '$championSelectSession/pick-order-swaps/<id>';
+  static const positionSwaps = '$championSelectSession/position-swaps/<id>';
   static const championSelectActions = '$championSelectSession/actions';
   static const championSelectLocalSelection = '$championSelectSession/my-selection';
   static const championGrid = '$_championSelect/all-grid-champions';

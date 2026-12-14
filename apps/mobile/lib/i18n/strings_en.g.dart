@@ -244,6 +244,30 @@ class Translations$championSelect$en {
 
 	// Translations
 
+	/// en: 'Swap requests'
+	String get swapsLabel => 'Swap requests';
+
+	/// en: 'Pick order'
+	String get swapPickOrder => 'Pick order';
+
+	/// en: 'Role'
+	String get swapRole => 'Role';
+
+	/// en: '$sender wants to swap'
+	String swapSender({required Object sender}) => '${sender} wants to swap';
+
+	/// en: 'Pick #$current → Pick #$proposed'
+	String swapPicks({required Object current, required Object proposed}) => 'Pick #${current} → Pick #${proposed}';
+
+	/// en: 'Accept'
+	String get swapAccept => 'Accept';
+
+	/// en: 'Decline'
+	String get swapDecline => 'Decline';
+
+	/// en: 'Couldn’t send your response. Try again.'
+	String get swapFailed => 'Couldn’t send your response. Try again.';
+
 	/// en: 'Champion select'
 	String get title => 'Champion select';
 
@@ -732,6 +756,14 @@ extension on Translations {
 			'picker.search' => 'Search choices',
 			'picker.searchLabel' => 'Search',
 			'picker.noSearchResults' => 'No matching choices',
+			'championSelect.swapsLabel' => 'Swap requests',
+			'championSelect.swapPickOrder' => 'Pick order',
+			'championSelect.swapRole' => 'Role',
+			'championSelect.swapSender' => ({required Object sender}) => '${sender} wants to swap',
+			'championSelect.swapPicks' => ({required Object current, required Object proposed}) => 'Pick #${current} → Pick #${proposed}',
+			'championSelect.swapAccept' => 'Accept',
+			'championSelect.swapDecline' => 'Decline',
+			'championSelect.swapFailed' => 'Couldn’t send your response. Try again.',
 			'championSelect.title' => 'Champion select',
 			'championSelect.description' => 'Review your current champion-select choices.',
 			'championSelect.pickTitle' => 'Choose champion',

@@ -4,11 +4,36 @@ import '../lcu/lcu_api_client_error.dart';
 import '../models/champ_select_action.dart';
 import '../models/champion.dart';
 import '../models/state.dart';
+import '../models/swap.dart';
 
 extension ChampSelectSessionExtensions on lcu.TeamBuilderDirectChampSelectSession {
   List<List<lcu.TeamBuilderDirectChampSelectAction>> get _actionTurns => actions ?? const [];
 
   List<lcu.TeamBuilderDirectChampSelectPlayerSelection> get _alliedPlayers => myTeam ?? const [];
+
+  List<SwapRequest> get incomingSwaps {
+    final local = localPlayer;
+    if (local == null) return [];
+
+    final pickOrderRequests = [
+      for (var contract in pickOrderSwaps ?? const [])
+        if (_sender(contract) case (var id, var sender, var label)?)
+          if ((local.pickTurn, sender.pickTurn) case (var current?, var proposed?))
+            PickOrderSwap(id: id, sender: label, current: current, proposed: proposed),
+    ];
+
+    final roleRequests = [
+      for (var contract in positionSwaps ?? const [])
+        if (_sender(contract) case (var id, var sender, var label)?)
+          if ((local.toChampionPosition(), sender.toChampionPosition()) case (
+            var current?,
+            var proposed?,
+          ))
+            RoleSwap(id: id, sender: label, current: current, proposed: proposed),
+    ];
+
+    return [...pickOrderRequests, ...roleRequests];
+  }
 
   bool get isPlanning => timer?.toChampionSelectPhase() == .planning;
 
@@ -184,6 +209,23 @@ extension ChampSelectSessionExtensions on lcu.TeamBuilderDirectChampSelectSessio
       }
     }
     return null;
+  }
+
+  _SwapSender? _sender(lcu.TeamBuilderDirectChampSelectSwapContract contract) {
+    final id = contract.id;
+    final cell = contract.cellId;
+    if (contract.state != .received || id == null || cell == null || cell == localPlayerCellId) {
+      return null;
+    }
+    final sender = _alliedPlayers.where((player) => player.cellId == cell).firstOrNull;
+    if (sender == null) return null;
+
+    final name = sender.gameName;
+    final canShowName = sender.nameVisibilityType == 'VISIBLE' && name != null && name.isNotEmpty;
+    final label = canShowName ? name : sender.playerAlias;
+    if (label == null || label.isEmpty) return null;
+
+    return (id, sender, label);
   }
 }
 
@@ -372,6 +414,12 @@ extension SummonerSpellMapper on lcu.SummonerSpell {
     return ChampionSelectCatalogSummonerSpell(id: id, name: name);
   }
 }
+
+typedef _SwapSender = (
+  int contractId,
+  lcu.TeamBuilderDirectChampSelectPlayerSelection player,
+  String label,
+);
 
 Map<int, T> _valuesById<T>(Iterable<(int?, T?)> values) {
   final mappedValues = <int, T>{};

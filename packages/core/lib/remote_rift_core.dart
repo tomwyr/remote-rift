@@ -14,4 +14,5 @@ export 'src/models/response.dart';
 export 'src/models/rune_set.dart';
 export 'src/models/session.dart';
 export 'src/models/state.dart';
+export 'src/models/swap.dart';
 export 'src/models/status.dart';

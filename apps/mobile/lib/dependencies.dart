@@ -17,6 +17,7 @@ import 'ui/champion_select/champions/champions_cubit.dart';
 import 'ui/champion_select/runes/runes_cubit.dart';
 import 'ui/champion_select/runes/runes_state.dart';
 import 'ui/champion_select/spells/spells_cubit.dart';
+import 'ui/champion_select/swaps/swaps_cubit.dart';
 import 'ui/connection/connection_cubit.dart';
 import 'ui/diagnostics/diagnostics_cubit.dart';
 import 'ui/game/game_cubit.dart';
@@ -67,6 +68,10 @@ class Dependencies {
 
   static SpellsCubit spellsCubit(BuildContext context) {
     return SpellsCubit(apiClient: _apiClient);
+  }
+
+  static SwapsCubit swapsCubit(BuildContext context, {required List<SwapRequest> requests}) {
+    return SwapsCubit(apiClient: _apiClient, requests: requests);
   }
 
   static RunesCubit runesCubit(BuildContext context, {required RuneSessionSnapshot session}) {

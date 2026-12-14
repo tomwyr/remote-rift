@@ -24,6 +24,7 @@ import 'models/rune_set.dart';
 import 'models/session.dart';
 import 'models/state.dart';
 import 'models/status.dart';
+import 'models/swap.dart';
 import 'ready_check_timer.dart';
 
 class RemoteRiftConnector._init({
@@ -324,6 +325,32 @@ class RemoteRiftConnector._init({
     return RuneSetCatalog(saved: saved, recommended: recommended);
   }
 
+  Future<void> respondToSwap(SwapResponseInput input) async {
+    try {
+      await _runChampionSelectAction(.respondToSwap, (session, _) async {
+        final request = session.incomingSwaps
+            .where((swap) => swap.swapKey == (input.type, input.id))
+            .firstOrNull;
+        if (request == null) {
+          throw RemoteRiftStateError.championSelectActionUnavailable;
+        }
+
+        await _lcuApi.run(
+          (api) => switch ((request.type, input.decision)) {
+            (.pickOrder, .accept) => api.acceptPickOrderSwap(id: request.id),
+            (.pickOrder, .decline) => api.declinePickOrderSwap(id: request.id),
+            (.role, .accept) => api.acceptPositionSwap(id: request.id),
+            (.role, .decline) => api.declinePositionSwap(id: request.id),
+          },
+        );
+      });
+    } catch (error) {
+      _logger.swapResponseCompleted(input, error);
+      rethrow;
+    }
+    _logger.swapResponseCompleted(input);
+  }
+
   Future<void> selectRuneSet(RuneSetSelection selection) async {
     try {
       await _runChampionSelectAction(.selectRuneSet, (session, _) async {
@@ -548,6 +575,7 @@ class RemoteRiftConnector._init({
       timeLeft: timeLeftInPhase.milliseconds,
       champion: champion,
       championAction: championAction,
+      swaps: session.incomingSwaps,
       unavailableChampionIds: session.unavailableChampionIds,
       position: position,
       spell1: spell1,
