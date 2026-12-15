@@ -1,13 +1,7 @@
 name: Publish mobile to app stores
 
 on:
-  workflow_dispatch:
   workflow_call:
-    inputs:
-      publish_testflight:
-        description: Upload the iOS build to TestFlight as part of the mobile release
-        type: boolean
-        default: true
     # Each store job handles missing credentials independently.
     secrets:
       ANDROID_KEYSTORE_BASE64:
@@ -42,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout release commit
+      - name: Checkout tagged commit
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
@@ -81,7 +75,6 @@ jobs:
 
   publish-testflight:
     name: Build and upload signed iOS IPA
-    if: inputs.publish_testflight
     runs-on: xcode-27
 
     steps:
