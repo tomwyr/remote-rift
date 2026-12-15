@@ -85,6 +85,10 @@ void correctResponse(String method, String path, SwaggerObject responses) {
   if (method != 'get') {
     responses.putIfAbsent('204', () => {'description': 'No content'});
   }
+  if (method == 'put' && path == '/lol-perks/v1/currentpage') {
+    // The League Client returns an empty 201 when it selects a saved page.
+    responses.putIfAbsent('201', () => {'description': 'Active rune page selected'});
+  }
   if (schema is SwaggerObject && (method != 'get' || _nullableReads.contains(path))) {
     schema['x-nullable'] = true;
   }

@@ -1215,11 +1215,11 @@ class LcuClient {
     prepareRequest?.call(request, extra);
     final response = await _transport.send(request);
     final _status = response.statusCode;
-    if (!(_status == 200 || _status == 204)) {
+    if (!(_status == 200 || _status == 201 || _status == 204)) {
       await response.stream.listen(null).cancel();
       throw http.ClientException('HTTP $_status', _url);
     }
-    if (response.statusCode == 204) {
+    if (response.statusCode == 201 || response.statusCode == 204) {
       await response.stream.drain<void>();
       return null;
     }
