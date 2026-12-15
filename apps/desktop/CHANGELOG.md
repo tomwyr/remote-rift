@@ -1,3 +1,8 @@
+## [0.19.0] - 2026-12-15
+
+- Added support for responding to pick order and role swap requests from Mobile during champion select.
+- Updated in-app notifications to match Mobile.
+
 ## [0.18.1] - 2026-12-14
 
 - Updated the League Client integration.
