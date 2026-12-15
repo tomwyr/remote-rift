@@ -1,3 +1,8 @@
+## [0.21.1] - 2026-12-15
+
+- Rebuilt the Android app with Flutter 3.47.7 to verify ready-check vibration.
+- Requires Desktop 0.19.0 or later.
+
 ## [0.21.0] - 2026-12-15
 
 - Added incoming pick order and role swap requests to champion select so you can review each change and accept or decline it.
