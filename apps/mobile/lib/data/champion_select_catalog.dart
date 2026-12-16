@@ -12,12 +12,7 @@ class ChampionCatalog({
     required ChampionHistory history,
   }) {
     final sortedChampions = [...champions]
-      ..sort((first, second) {
-        if (first.isFavorite != second.isFavorite) {
-          return first.isFavorite ? -1 : 1;
-        }
-        return first.name.compareTo(second.name);
-      });
+      ..sort((first, second) => first.name.compareTo(second.name));
 
     return ChampionCatalog(champions: sortedChampions, history: history);
   }

@@ -25,7 +25,9 @@ abstract final class ChampionSelectPickerEntries {
     };
     final champions = championsById.values.toList();
 
-    final (favorites, remaining) = champions.splitWhere((champion) => champion.isFavorite);
+    final (favorites, remaining) = champions.splitWhere(
+      (champion) => action == .pick && champion.isFavorite,
+    );
     final (recent, regular) = remaining.splitWhere((champion) => recentIdSet.contains(champion.id));
 
     final recentById = {for (var champion in recent) champion.id: champion};
