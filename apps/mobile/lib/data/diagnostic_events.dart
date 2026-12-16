@@ -59,6 +59,10 @@ extension ConnectionDiagnostics on AppLogger {
   void connectionFailed(Object error) {
     _recordOutcome('connection.completed', failure: _failureCode(error));
   }
+
+  void sessionWatchFailed(RemoteRiftApiError error) {
+    _recordConnectorOperation('/session/watch', error);
+  }
 }
 
 extension LiveStatusDiagnostics on AppLogger {
@@ -197,6 +201,28 @@ extension ChampionSelectDiagnostics on AppLogger {
 
   void lockInChampionCompleted(Object? error) {
     _recordConnectorOperation('/champ-select/lock-in', error);
+  }
+}
+
+extension IncomingSwapDiagnostics on AppLogger {
+  void incomingSwapsDecoded(RemoteRiftState current, RemoteRiftState? previous) {
+    if (current case ChampionSelect(:var swaps)) {
+      if (previous case ChampionSelect(swaps: var previousSwaps)) {
+        final keys = {for (var request in swaps) request.swapKey};
+        final previousKeys = {for (var request in previousSwaps) request.swapKey};
+        if (previousKeys.length == keys.length && previousKeys.containsAll(keys)) {
+          return;
+        }
+      }
+
+      final requestTypes = [for (var request in swaps) request.type.name];
+
+      record(
+        'connector.swap.incoming',
+        .info,
+        details: {'requestTypes': requestTypes},
+      );
+    }
   }
 }
 

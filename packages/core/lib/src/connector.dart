@@ -78,6 +78,7 @@ class RemoteRiftConnector._init({
         }
       } catch (error) {
         if (error case LcuConnectionError() || LcuApiClientError()) {
+          _logger.sessionWatchInterrupted(previousSession, error);
           previousSession = null;
           continue;
         }
@@ -553,7 +554,10 @@ class RemoteRiftConnector._init({
     final timer = session.timer;
     final phase = timer?.toChampionSelectPhase();
     final timeLeftInPhase = timer?.adjustedTimeLeftInPhase;
-    if (phase == null || timeLeftInPhase == null) return Unknown();
+    if (phase == null || timeLeftInPhase == null) {
+      _logger.incomingSwapContracts(session, null);
+      return Unknown();
+    }
 
     final player = session.localPlayer;
     final position = player?.toChampionPosition();
@@ -569,13 +573,16 @@ class RemoteRiftConnector._init({
       _getRuneSet(),
     ).wait;
 
+    final swaps = session.incomingSwaps;
+    _logger.incomingSwapContracts(session, swaps);
+
     return ChampionSelect(
       phase: phase,
       turn: session.currentTurn,
       timeLeft: timeLeftInPhase.milliseconds,
       champion: champion,
       championAction: championAction,
-      swaps: session.incomingSwaps,
+      swaps: swaps,
       unavailableChampionIds: session.unavailableChampionIds,
       position: position,
       spell1: spell1,

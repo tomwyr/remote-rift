@@ -1,14 +1,25 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:remote_rift_lcu/remote_rift_lcu.dart' as lcu;
 import 'package:remote_rift_logging/remote_rift_logging.dart';
+import 'package:remote_rift_utils/remote_rift_utils.dart';
 
 import 'connector.dart';
 import 'lcu/lcu_api_client_error.dart';
 import 'lcu/lcu_connection.dart';
 import 'models/champ_select_action.dart';
 import 'models/rune_set.dart';
+import 'models/session.dart';
 import 'models/swap.dart';
+
+extension SessionDiagnostics on AppLogger {
+  void sessionWatchInterrupted(RemoteRiftSession? previousSession, Object error) {
+    if (previousSession != null) {
+      _recordOutcome('league_client.session.watch.interrupted', error: error);
+    }
+  }
+}
 
 extension PostGameDiagnostics on AppLogger {
   void honorTeammateCompleted([Object? error]) {
@@ -97,6 +108,41 @@ extension RuneRecommendationDiagnostics on AppLogger {
         details: {'championId': championId},
       );
     }
+  }
+}
+
+extension IncomingSwapDiagnostics on AppLogger {
+  void incomingSwapContracts(
+    lcu.TeamBuilderDirectChampSelectSession session,
+    List<SwapRequest>? swaps,
+  ) {
+    final contractsByField = {
+      'pickOrderSwaps': session.pickOrderSwaps,
+      'positionSwaps': session.positionSwaps,
+      'trades': session.trades,
+    };
+
+    final contractStates = {
+      for (var (field, contracts) in contractsByField.records)
+        field: [
+          if (contracts != null)
+            for (var contract in contracts) contract.state?.value,
+        ],
+    };
+    final requestTypes = [
+      if (swaps != null)
+        for (var request in swaps) request.type.name,
+    ];
+
+    record(
+      'league_client.swap.incoming',
+      swaps == null ? .warning : .info,
+      details: {
+        if (swaps == null) 'reason': 'session_incomplete',
+        'contractStates': contractStates,
+        'requestTypes': requestTypes,
+      },
+    );
   }
 }
 

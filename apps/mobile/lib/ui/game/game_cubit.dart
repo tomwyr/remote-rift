@@ -4,14 +4,17 @@ import 'package:cancelable_stream/cancelable_stream.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remote_rift_core/remote_rift_core.dart';
+import 'package:remote_rift_logging/remote_rift_logging.dart';
 import 'package:remote_rift_utils/remote_rift_utils.dart';
 
 import '../../data/api_client.dart';
+import '../../data/diagnostic_events.dart';
 import '../../data/models.dart';
 import 'game_state.dart';
 
 class GameCubit({
   required final RemoteRiftApiClient _apiClient,
+  required final AppLogger _logger,
 }) extends Cubit<GameState> {
   this : super(Loading());
 
@@ -98,8 +101,8 @@ class GameCubit({
   Future<void> _listenGameStateWithRetry() async {
     try {
       await _listenGameState();
-    } on RemoteRiftApiError {
-      // Retry expected desktop session-stream failures.
+    } on RemoteRiftApiError catch (error) {
+      _logger.sessionWatchFailed(error);
     }
     _scheduleGameStateRetry();
   }
@@ -118,6 +121,10 @@ class GameCubit({
     _gameSessionStream = stream;
 
     await for (var gameSession in stream) {
+      final previous = state;
+      final previousState = previous is Data ? previous.state : null;
+      _logger.incomingSwapsDecoded(gameSession.state, previousState);
+
       _sessionRevision++;
       _retryAction = null;
       emit(Data(queueName: gameSession.queueName, state: gameSession.state));
