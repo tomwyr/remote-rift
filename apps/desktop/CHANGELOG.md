@@ -1,3 +1,8 @@
+## [0.19.1] - 2026-12-16
+
+- Fixed an error when selecting a saved rune set from Mobile during champion select.
+- Expanded diagnostic logging for incoming pick order and role swap requests.
+
 ## [0.19.0] - 2026-12-15
 
 - Added support for responding to pick order and role swap requests from Mobile during champion select.

@@ -1,3 +1,8 @@
+## [0.21.2] - 2026-12-16
+
+- Expanded diagnostic logging for incoming pick order and role swap requests during champion select.
+- Requires Desktop 0.19.0 or later.
+
 ## [0.21.1] - 2026-12-15
 
 - Rebuilt the Android app with Flutter 3.47.7 to verify ready-check vibration.
