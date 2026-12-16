@@ -131,6 +131,20 @@
 - Match existing feature-action APIs: succeed with `Future<void>`, throw typed feature errors for expected domain/state failures, propagate infrastructure failures, and do not add outcome enums duplicating those semantics.
 - Define typed request inputs for action arguments; prefer bodies to query parameters for structured input, and use a finite input discriminator for closely related route variants instead of duplicating routes or input types.
 
+## Diagnostics
+
+- Define diagnostic events in the owning component's `AppLogger` extensions. Call them from
+  existing processing points and failure handlers with the inputs, results, or errors available
+  there. Keep event formatting and filtering in diagnostics and preserve production reads,
+  mapping, control flow, retries, and error propagation.
+- Record what each layer observed and what it produced. Use stable event names, shared operation
+  names for the same route, and existing failure codes. Explicitly choose the fields each event
+  records and exclude sensitive values. Leave interpretation to the reader and keep product rules
+  in the code that applies them.
+- Keep each event compact. For repeated reads, use existing state to recognize changes when that
+  gives enough coverage. Record a snapshot even when its input or output is empty if that
+  observation is needed to interpret the operation.
+
 ## State management and UI
 
 - A sealed state's base type may expose only values valid for every variant; model differing capabilities in the hierarchy instead of using getters that throw.
