@@ -183,6 +183,7 @@ diagnostics:
   settingFailed: "Couldn't save the logging preference. Try again."
   storageUnavailable: "Log storage is unavailable. Check that the device has free space."
   share: "Share logs"
+  shared: "Logs shared."
   sharing: "Sharing logs…"
   shareEmpty: "There are no logs to share."
   shareCancelled: "Sharing cancelled."

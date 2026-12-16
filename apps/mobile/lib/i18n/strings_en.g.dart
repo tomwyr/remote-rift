@@ -588,6 +588,9 @@ class Translations$diagnostics$en {
 	/// en: 'Share logs'
 	String get share => 'Share logs';
 
+	/// en: 'Logs shared.'
+	String get shared => 'Logs shared.';
+
 	/// en: 'Sharing logs…'
 	String get sharing => 'Sharing logs…';
 
@@ -868,6 +871,7 @@ extension on Translations {
 			'diagnostics.settingFailed' => 'Couldn\'t save the logging preference. Try again.',
 			'diagnostics.storageUnavailable' => 'Log storage is unavailable. Check that the device has free space.',
 			'diagnostics.share' => 'Share logs',
+			'diagnostics.shared' => 'Logs shared.',
 			'diagnostics.sharing' => 'Sharing logs…',
 			'diagnostics.shareEmpty' => 'There are no logs to share.',
 			'diagnostics.shareCancelled' => 'Sharing cancelled.',

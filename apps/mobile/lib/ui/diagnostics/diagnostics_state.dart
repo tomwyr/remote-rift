@@ -50,8 +50,10 @@ class LogsCleared extends DiagnosticsEvent;
 
 class LogSharePrepared(final File file) extends DiagnosticsEvent;
 
+class LogsShared extends DiagnosticsEvent;
+
 class NoLogsToShare extends DiagnosticsEvent;
 
 class LogShareCancelled extends DiagnosticsEvent;
 
-enum LogShareResult { finished, cancelled, failed }
+enum LogShareResult { shared, unavailable, cancelled, failed }

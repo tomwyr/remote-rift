@@ -49,6 +49,8 @@ class const DiagnosticsCard({super.key}) extends StatelessWidget {
         _openShareSheet(context, file);
       case LogsCleared():
         AppNotifications.show(context, type: .success, title: t.diagnostics.cleared);
+      case LogsShared():
+        AppNotifications.show(context, type: .success, title: t.diagnostics.shared);
       case NoLogsToShare():
         AppNotifications.show(context, type: .info, title: t.diagnostics.shareEmpty);
       case LogShareCancelled():
@@ -64,7 +66,8 @@ class const DiagnosticsCard({super.key}) extends StatelessWidget {
       final result = await SharePlus.instance.share(params);
       final LogShareResult shareResult = switch (result.status) {
         .dismissed => .cancelled,
-        .success || .unavailable => .finished,
+        .success => .shared,
+        .unavailable => .unavailable,
       };
       cubit.completeShare(shareResult, snapshot: file);
     } catch (_) {

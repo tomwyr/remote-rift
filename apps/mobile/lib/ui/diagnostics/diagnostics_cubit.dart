@@ -109,7 +109,10 @@ class DiagnosticsCubit({
     if (isClosed) return;
 
     switch (result) {
-      case .finished:
+      case .shared:
+        _updateShareStatus(.idle);
+        _events.add(LogsShared());
+      case .unavailable:
         _updateShareStatus(.idle);
       case .cancelled:
         _updateShareStatus(.idle);
