@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:remote_rift_api/remote_rift_api.dart';
+import 'package:remote_rift_core/remote_rift_core.dart';
 import 'package:remote_rift_logging/remote_rift_logging.dart';
-import 'package:remote_rift_ui/remote_rift_ui.dart';
 
 import 'diagnostic_events.dart';
 

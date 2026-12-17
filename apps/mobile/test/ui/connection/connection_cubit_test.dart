@@ -6,7 +6,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:remote_rift_core/remote_rift_core.dart';
 import 'package:remote_rift_mobile/ui/connection/connection_cubit.dart';
 import 'package:remote_rift_mobile/ui/connection/connection_state.dart';
-import 'package:remote_rift_ui/remote_rift_ui.dart';
 import 'package:remote_rift_utils/remote_rift_utils.dart';
 
 import '../../mocks.dart';

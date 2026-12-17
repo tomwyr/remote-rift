@@ -92,6 +92,7 @@ class Dependencies {
     logger: _logger,
   );
   static final _serviceRegistry = ServiceRegistry.remoteRift(
+    backend: BonsoirServiceDiscovery(),
     observer: _logger.discoveryObserver,
   );
 }

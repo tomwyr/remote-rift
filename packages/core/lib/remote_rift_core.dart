@@ -16,3 +16,6 @@ export 'src/models/session.dart';
 export 'src/models/state.dart';
 export 'src/models/swap.dart';
 export 'src/models/status.dart';
+export 'src/network/service_address.dart';
+export 'src/network/service_discovery_backend.dart';
+export 'src/network/service_registry.dart';

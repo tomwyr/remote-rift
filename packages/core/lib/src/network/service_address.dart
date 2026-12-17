@@ -31,7 +31,7 @@ class ServiceAddress(final String addressString) {
     if (address == null || address.type != .IPv4 || !address.isUsableForConnection) {
       return null;
     }
-    return .new('${address.address}:$port');
+    return ServiceAddress('${address.address}:$port');
   }
 
   static ServiceAddress? _resolveIpv6({required String host, required int port}) {
@@ -46,10 +46,10 @@ class ServiceAddress(final String addressString) {
     }
 
     if (scope == null) {
-      return .new('[${address.address}]:$port');
+      return ServiceAddress('[${address.address}]:$port');
     } else {
       final encodedScope = Uri.encodeComponent(scope);
-      return .new('[${address.address}%25$encodedScope]:$port');
+      return ServiceAddress('[${address.address}%25$encodedScope]:$port');
     }
   }
 

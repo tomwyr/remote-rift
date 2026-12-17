@@ -1,8 +1,7 @@
 library;
 
 export 'src/app_lifecycle_listener.dart';
-export 'src/network/service_address.dart';
-export 'src/network/service_registry.dart';
+export 'src/network/bonsoir_service_discovery.dart';
 export 'src/theme/theme.dart';
 export 'src/theme/theme_extension.dart';
 export 'src/theme/theme_types.dart';

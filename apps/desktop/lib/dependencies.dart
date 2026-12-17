@@ -4,6 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:remote_rift_api/remote_rift_api.dart';
 import 'package:remote_rift_core/remote_rift_core.dart';
 import 'package:remote_rift_logging/remote_rift_logging.dart';
+import 'package:remote_rift_ui/remote_rift_ui.dart';
 import 'package:remote_rift_updater/remote_rift_updater.dart';
 
 import 'common/platform.dart';
@@ -47,7 +48,7 @@ class Dependencies {
         connector: _connector,
         onFailure: _logger.connectorOperationFailed,
       ),
-      registry: .remoteRift(),
+      registry: .remoteRift(backend: BonsoirServiceDiscovery()),
       logger: _logger,
     ),
   );

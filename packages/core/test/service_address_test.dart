@@ -1,5 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:remote_rift_ui/src/network/service_address.dart';
+import 'package:remote_rift_core/remote_rift_core.dart';
+import 'package:test/test.dart';
 
 void main() {
   test('normalizes and formats usable resolved service addresses', () {
