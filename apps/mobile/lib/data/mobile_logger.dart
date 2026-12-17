@@ -15,6 +15,7 @@ abstract final class MobileLogger {
     final packageInfo = await PackageInfo.fromPlatform();
     final logger = await AppLogger.open(
       storageDirectory: directory,
+      exportFilename: 'remote-rift-mobile.ndjson',
       app: 'mobile',
       appVersion: packageInfo.version,
       sessionId: const Uuid().v4(),

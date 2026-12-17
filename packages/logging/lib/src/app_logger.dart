@@ -24,16 +24,19 @@ class AppLogger._(
 
   /// Opens a logger with file and console output disabled.
   ///
+  /// Supply the basename for exported logs as [exportFilename].
+  ///
   /// Opening the logger prunes retained file logs according to [config]. Open only one logger
   /// per [storageDirectory] so writes, snapshots, and clearing share a queue.
   static Future<AppLogger> open({
     required Directory storageDirectory,
+    required String exportFilename,
     required String app,
     required String appVersion,
     required String sessionId,
     LogConfig? config,
   }) async {
-    final file = FileLogOutput(storageDirectory, config: config);
+    final file = FileLogOutput(storageDirectory, exportFilename, config: config);
     final targets = {
       LogTarget.file: file,
       LogTarget.console: ConsoleLogOutput(),

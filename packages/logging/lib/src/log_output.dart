@@ -25,8 +25,9 @@ class ConsoleLogOutput implements LogOutput {
 }
 
 /// Writes diagnostic records as NDJSON and serializes access to the retained file.
-class FileLogOutput(Directory directory, {LogConfig? config}) implements LogOutput, FileLogStorage {
-  final _storage = LogStorage(directory, config ?? LogConfig());
+class FileLogOutput(Directory directory, String exportFilename, {LogConfig? config})
+    implements LogOutput, FileLogStorage {
+  final _storage = LogStorage(directory, exportFilename, config ?? LogConfig());
   late final _queue = LogStorageQueue(_storage.invalidate);
 
   @override

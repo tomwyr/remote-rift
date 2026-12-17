@@ -17,6 +17,7 @@ import 'package:remote_rift_logging/remote_rift_logging.dart';
 
 final logger = await AppLogger.open(
   storageDirectory: logDirectory,
+  exportFilename: 'remote-rift-mobile.ndjson',
   app: appId,
   appVersion: installedVersion,
   sessionId: launchSessionId,

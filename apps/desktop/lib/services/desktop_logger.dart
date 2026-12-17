@@ -15,6 +15,7 @@ abstract final class DesktopLogger {
     final packageInfo = await PackageInfo.fromPlatform();
     final logger = await AppLogger.open(
       storageDirectory: directory,
+      exportFilename: 'remote-rift-desktop.ndjson',
       app: 'desktop',
       appVersion: packageInfo.version,
       sessionId: const Uuid().v4(),

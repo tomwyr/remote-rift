@@ -6,8 +6,8 @@ import 'log_config.dart';
 import 'log_contents.dart';
 import 'log_file.dart';
 
-class LogStorage(Directory directory, final LogConfig _config) {
-  final _file = LogFile(directory);
+class LogStorage(Directory directory, String exportFilename, final LogConfig _config) {
+  final _file = LogFile(directory, exportFilename);
   LogContents? _contents;
 
   DateTime get _retentionCutoff => clock.now().toUtc().subtract(_config.maxAge);

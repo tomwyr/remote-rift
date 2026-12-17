@@ -5,7 +5,7 @@ import 'package:remote_rift_utils/remote_rift_utils.dart';
 
 import 'log_contents.dart';
 
-class LogFile(final Directory _directory) {
+class LogFile(final Directory _directory, final String _exportFilename) {
   final _file = File(path.join(_directory.path, 'log.ndjson'));
   final _rewrite = File(path.join(_directory.path, 'log-rewrite.tmp'));
 
@@ -40,9 +40,9 @@ class LogFile(final Directory _directory) {
   Future<File> snapshot(Directory temporaryDirectory) async {
     await temporaryDirectory.create(recursive: true);
     final directory = await temporaryDirectory.createTemp('remote-rift-logs-');
-    final filename = path.join(directory.path, 'remote-rift.ndjson');
+    final destination = path.join(directory.path, _exportFilename);
     try {
-      return await _file.copy(filename);
+      return await _file.copy(destination);
     } on FileSystemException {
       await directory.delete(recursive: true);
       rethrow;
