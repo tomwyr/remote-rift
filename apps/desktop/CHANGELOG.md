@@ -1,3 +1,7 @@
+## [0.19.2] - 2026-12-17
+
+- Expanded diagnostic logging for honors received after a match.
+
 ## [0.19.1] - 2026-12-16
 
 - Fixed an error when selecting a saved rune set from Mobile during champion select.

@@ -1,3 +1,12 @@
+## [0.21.3] - 2026-12-17
+
+- Fixed received honors on the Honor and Statistics screens.
+- Removed the Favorites section from the champion ban picker.
+- Added a confirmation after sharing diagnostic logs.
+- Expanded diagnostic logging for received honors.
+- Added diagnostic logging for Desktop discovery.
+- Requires Desktop 0.19.0 or later.
+
 ## [0.21.2] - 2026-12-16
 
 - Expanded diagnostic logging for incoming pick order and role swap requests during champion select.
