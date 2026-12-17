@@ -134,9 +134,10 @@
 ## Diagnostics
 
 - Define diagnostic events in the owning component's `AppLogger` extensions. Call them from
-  existing processing points and failure handlers with the inputs, results, or errors available
-  there. Keep event formatting and filtering in diagnostics and preserve production reads,
-  mapping, control flow, retries, and error propagation.
+  existing processing points and failure handlers, passing the inputs, results, or errors already
+  available there. Derive fields used only for logging inside the extensions, along with event
+  formatting and filtering. Preserve production reads, mapping, state, control flow, retries,
+  and error propagation when adding diagnostics.
 - Record what each layer observed and what it produced. Use stable event names, shared operation
   names for the same route, and existing failure codes. Explicitly choose the fields each event
   records and exclude sensitive values. Leave interpretation to the reader and keep product rules

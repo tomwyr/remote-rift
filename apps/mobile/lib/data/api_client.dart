@@ -146,17 +146,11 @@ class RemoteRiftApiClient.withClients({
   }
 
   Future<RuneSetCatalog> getRuneSets() async {
-    final catalog = await _get<RuneSetCatalog>(
+    return await _get(
       '/champ-select/rune-sets',
-      (error) {
-        if (error != null) {
-          _logger.runeSetCatalogFailed(error);
-        }
-      },
+      _logger.runeSetCatalogCompleted,
       decode: (json) => .fromJson(json),
     );
-    _logger.runeSetCatalogCompleted(catalog);
-    return catalog;
   }
 
   Future<void> respondToSwap(SwapResponseInput input) async {
@@ -215,14 +209,23 @@ class RemoteRiftApiClient.withClients({
 
   Future<T> _get<T>(
     String route,
-    void Function(Object?) recordCompletion, {
+    void Function(T?, Object?) recordCompletion, {
     required T Function(Map<String, dynamic>) decode,
   }) async {
-    return await _withCompletion(() async {
-      final url = Uri.parse('${await _httpBaseUrl}$route');
-      final response = await _request(() => _httpClient.get(url));
-      return decode(jsonDecode(response.body));
-    }, recordCompletion);
+    final result = await _withCompletion(
+      () async {
+        final url = Uri.parse('${await _httpBaseUrl}$route');
+        final response = await _request(() => _httpClient.get(url));
+        return decode(jsonDecode(response.body));
+      },
+      (error) {
+        if (error != null) {
+          recordCompletion(null, error);
+        }
+      },
+    );
+    recordCompletion(result, null);
+    return result;
   }
 
   Future<void> _post(String route, void Function(Object?) recordCompletion, {String? body}) async {

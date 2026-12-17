@@ -49,7 +49,7 @@ class Dependencies {
       GameCubit(apiClient: _apiClient, logger: _logger);
 
   static HonorCubit honorCubit(BuildContext context, {required PostGamePhase phase}) {
-    return HonorCubit(apiClient: _apiClient, phase: phase);
+    return HonorCubit(apiClient: _apiClient, logger: _logger, phase: phase);
   }
 
   static ChampionSelectCubit championSelectCubit(

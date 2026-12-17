@@ -9,6 +9,7 @@ import 'connector.dart';
 import 'lcu/lcu_api_client_error.dart';
 import 'lcu/lcu_connection.dart';
 import 'models/champ_select_action.dart';
+import 'models/honor.dart';
 import 'models/rune_set.dart';
 import 'models/session.dart';
 import 'models/swap.dart';
@@ -22,6 +23,28 @@ extension SessionDiagnostics on AppLogger {
 }
 
 extension PostGameDiagnostics on AppLogger {
+  void receivedHonorsSnapshot(List<lcu.LolHonorV2Honor> recognition, ReceivedHonors honors) {
+    final senderIds = {
+      for (final honor in recognition)
+        if (honor.senderPuuid case var id? when id.isNotEmpty) id,
+    };
+
+    record(
+      'league_client.post_game.honor.received.mapped',
+      .info,
+      details: {
+        'operation': '/post-game/honor/received',
+        'recognitionCount': recognition.length,
+        'recognitionWithoutSenderCount': recognition
+            .where((honor) => honor.senderPuuid?.isNotEmpty != true)
+            .length,
+        'teammateCount': honors.teammates.length,
+        'honoredByCount': honors.teammateIds.length,
+        'unmatchedSenderCount': senderIds.difference(honors.teammateIds.toSet()).length,
+      },
+    );
+  }
+
   void honorTeammateCompleted([Object? error]) {
     _recordOutcome('league_client.post_game.honor.completed', error: error);
   }

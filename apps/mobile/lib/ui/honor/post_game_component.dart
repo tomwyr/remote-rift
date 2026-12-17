@@ -84,6 +84,7 @@ class const _HonorContent({required final String? queueName}) extends StatelessW
   @override
   Widget build(BuildContext context) {
     final state = context.watch<HonorCubit>().state;
+    final (ballot, showReceivedHonors) = (state.ballot, !state.hasEmptyRoster);
 
     return GameDataBody(
       queueName: queueName,
@@ -94,14 +95,13 @@ class const _HonorContent({required final String? queueName}) extends StatelessW
         crossAxisAlignment: .stretch,
         spacing: 4,
         children: [
-          if (state.ballot case var ballot?)
+          if (ballot != null || showReceivedHonors)
             _HonorsCard(
               children: [
-                if (ballot.teammates.isNotEmpty) ...[
-                  const _ReceivedHonorsSection(),
+                if (showReceivedHonors) const _ReceivedHonorsSection(),
+                if (showReceivedHonors && ballot != null)
                   const Divider(height: 1, indent: 16, endIndent: 24),
-                ],
-                _HonorTeammateList(ballot: ballot),
+                if (ballot != null) _HonorTeammateList(ballot: ballot),
               ],
             ),
           ?switch (state.ballotStatus) {
@@ -123,10 +123,9 @@ class const _StatisticsContent({required final String? queueName}) extends State
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<HonorCubit>();
-    final (status, showReceivedHonors) = context.select((HonorCubit cubit) {
+    final (status, hasEmptyRoster) = context.select((HonorCubit cubit) {
       final state = cubit.state;
-      final showReceivedHonors = state.teammates.isNotEmpty || state.receivedHonors == null;
-      return (state.actions.playAgain, showReceivedHonors);
+      return (state.actions.playAgain, state.hasEmptyRoster);
     });
 
     return GameDataBody(
@@ -138,7 +137,7 @@ class const _StatisticsContent({required final String? queueName}) extends State
         crossAxisAlignment: .stretch,
         spacing: 4,
         children: [
-          if (showReceivedHonors) const _HonorsCard(children: [_ReceivedHonorsSection()]),
+          if (!hasEmptyRoster) const _HonorsCard(children: [_ReceivedHonorsSection()]),
           if (status == .failed)
             AppStatusSection(
               label: t.gameState.actionFailed,
@@ -295,7 +294,6 @@ class const _ReceivedHonorsSection() extends StatelessWidget {
       final state = cubit.state;
       return (state.receivedHonors, state.receivedHonorsStatus, state.phase);
     });
-    final teammates = context.select((HonorCubit cubit) => cubit.state.teammates);
     final showStatus = phase == .honor || received == null;
     final statusMessage = switch ((showStatus, status)) {
       (true, .loading) => t.honor.receivedLoading,
@@ -309,7 +307,7 @@ class const _ReceivedHonorsSection() extends StatelessWidget {
         ListTile(
           title: Text(t.honor.receivedTitle, maxLines: 1, overflow: .ellipsis),
           trailing: _ReceivedHonorIndicators(
-            teammates: teammates,
+            teammates: received?.teammates ?? const [],
             senderIds: received?.teammateIds ?? const [],
           ),
         ),

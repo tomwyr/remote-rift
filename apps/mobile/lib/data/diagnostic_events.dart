@@ -73,6 +73,7 @@ extension LiveStatusDiagnostics on AppLogger {
       RemoteRiftError.unableToConnect => 'game_client_connection_failed',
       RemoteRiftError.unknown => 'unknown_error',
     };
+
     record('status.changed', .info, details: {'status': status});
   }
 
@@ -129,12 +130,41 @@ extension MatchmakingDiagnostics on AppLogger {
 }
 
 extension PostGameDiagnostics on AppLogger {
-  void honorBallotCompleted(Object? error) {
-    _recordConnectorOperation('/post-game/honor', error, action: 'read');
+  void honorBallotCompleted(HonorBallot? ballot, Object? error) {
+    _recordConnectorOperation(
+      '/post-game/honor',
+      error,
+      action: 'read',
+      details: {
+        if (ballot != null) ...{
+          'teammateCount': ballot.teammates.length,
+          'honoredTeammateCount': ballot.teammates.where((teammate) => teammate.honored).length,
+          'remainingVotes': ballot.remainingVotes,
+        },
+      },
+    );
   }
 
-  void receivedHonorsCompleted(Object? error) {
-    _recordConnectorOperation('/post-game/honor/received', error);
+  void receivedHonorsCompleted(ReceivedHonors? honors, Object? error) {
+    _recordConnectorOperation(
+      '/post-game/honor/received',
+      error,
+      details: honors != null ? _receivedHonorCounts(honors) : null,
+    );
+  }
+
+  void receivedHonorsApplied(PostGamePhase phase, ReceivedHonors? previous, ReceivedHonors honors) {
+    if (previous == honors) return;
+
+    record(
+      'connector.post_game.honor.received.applied',
+      .info,
+      details: {
+        'operation': '/post-game/honor/received',
+        'phase': phase.name,
+        ..._receivedHonorCounts(honors),
+      },
+    );
   }
 
   void honorTeammateCompleted(Object? error) {
@@ -151,8 +181,17 @@ extension PostGameDiagnostics on AppLogger {
 }
 
 extension ChampionSelectDiagnostics on AppLogger {
-  void champSelectCatalogCompleted(Object? error) {
-    _recordConnectorOperation('/champ-select/catalog', error);
+  void champSelectCatalogCompleted(ChampionSelectCatalog? catalog, Object? error) {
+    _recordConnectorOperation(
+      '/champ-select/catalog',
+      error,
+      details: {
+        if (catalog != null) ...{
+          'championCount': catalog.champions.length,
+          'summonerSpellCount': catalog.summonerSpells.length,
+        },
+      },
+    );
   }
 
   void pickChampionCompleted(Object? error) {
@@ -171,19 +210,17 @@ extension ChampionSelectDiagnostics on AppLogger {
     _recordConnectorOperation('/champ-select/spell', error);
   }
 
-  void runeSetCatalogCompleted(RuneSetCatalog catalog) {
+  void runeSetCatalogCompleted(RuneSetCatalog? catalog, Object? error) {
     _recordConnectorOperation(
       '/champ-select/rune-sets',
-      null,
+      error,
       details: {
-        'savedCount': catalog.saved.length,
-        'recommendedCount': catalog.recommended.length,
+        if (catalog != null) ...{
+          'savedCount': catalog.saved.length,
+          'recommendedCount': catalog.recommended.length,
+        },
       },
     );
-  }
-
-  void runeSetCatalogFailed(Object error) {
-    _recordConnectorOperation('/champ-select/rune-sets', error);
   }
 
   void swapResponseCompleted(SwapResponseInput input, Object? error) {
@@ -261,6 +298,11 @@ extension on AppLogger {
     );
   }
 }
+
+Map<String, Object> _receivedHonorCounts(ReceivedHonors honors) => {
+  'teammateCount': honors.teammates.length,
+  'honoredByCount': honors.teammateIds.length,
+};
 
 String _failureCode(Object error) => switch (error) {
   ApiAddressNotSet() => 'address_unavailable',

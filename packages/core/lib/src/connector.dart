@@ -125,7 +125,9 @@ class RemoteRiftConnector._init({
 
     final stats = await _lcuApi.run((api) => api.getEndOfGameStats());
     final recognition = await _lcuApi.run((api) => api.getHonorRecognition());
-    return stats.toReceivedHonors(recognition);
+    final honors = stats.toReceivedHonors(recognition);
+    _logger.receivedHonorsSnapshot(recognition, honors);
+    return honors;
   }
 
   Future<void> honorTeammate(HonorTeammateInput input) async {

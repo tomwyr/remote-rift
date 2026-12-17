@@ -2,14 +2,17 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remote_rift_core/remote_rift_core.dart';
+import 'package:remote_rift_logging/remote_rift_logging.dart';
 import 'package:time/time.dart';
 
 import '../../data/api_client.dart';
+import '../../data/diagnostic_events.dart';
 import '../common/action_status.dart';
 import 'honor_state.dart';
 
 class HonorCubit({
   required final RemoteRiftApiClient _apiClient,
+  required final AppLogger _logger,
   required PostGamePhase phase,
 }) extends Cubit<HonorState> {
   this : super(.initial(phase));
@@ -163,13 +166,10 @@ class HonorCubit({
       final honors = await _apiClient.getReceivedHonors();
       if (isClosed) return;
       final previous = state.receivedHonors;
-      final gameId = state.ballot?.gameId ?? previous?.gameId;
-      final firstStatisticsLoad = gameId == null && state.phase == .statistics;
-      if (honors.gameId == gameId || firstStatisticsLoad) {
-        emit(state.copyWith(receivedHonors: honors, receivedHonorsStatus: .loaded));
-        if (_hasNewHonor(previous, honors)) {
-          _events.add(.honorReceived);
-        }
+      emit(state.copyWith(receivedHonors: honors, receivedHonorsStatus: .loaded));
+      _logger.receivedHonorsApplied(state.phase, previous, honors);
+      if (_hasNewHonor(previous, honors)) {
+        _events.add(.honorReceived);
       }
     } on RemoteRiftApiError {
       if (isClosed) return;

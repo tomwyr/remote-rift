@@ -37,13 +37,12 @@ class HonorState({
         !actions.isWriting;
   }
 
-  List<HonorPlayer> get teammates => switch (ballot) {
-    HonorBallot(:var teammates) when teammates.isNotEmpty => [
-      for (final teammate in teammates)
-        HonorPlayer(id: teammate.recipientId, name: teammate.playerName),
-    ],
-    _ => receivedHonors?.teammates ?? const [],
-  };
+  bool get hasEmptyRoster {
+    final honors = receivedHonors;
+    // The roster is unknown until the first successful response.
+    if (honors == null) return false;
+    return honors.teammates.isEmpty;
+  }
 
   bool isVotePending(String recipientId) {
     return actions.pendingRecipientId == recipientId;
