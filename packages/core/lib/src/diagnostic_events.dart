@@ -8,6 +8,7 @@ import 'package:remote_rift_utils/remote_rift_utils.dart';
 import 'connector.dart';
 import 'lcu/lcu_api_client_error.dart';
 import 'lcu/lcu_connection.dart';
+import 'mappers/champion_select.dart';
 import 'models/champ_select_action.dart';
 import 'models/honor.dart';
 import 'models/rune_set.dart';
@@ -156,6 +157,12 @@ extension IncomingSwapDiagnostics on AppLogger {
       if (swaps != null)
         for (var request in swaps) request.type.name,
     ];
+    final receivedPickOrderContracts = [
+      if (session.pickOrderSwaps case var contracts?)
+        for (var contract in contracts)
+          if (contract.state == .received) _pickOrderContractDetails(session, contract),
+    ];
+    final local = receivedPickOrderContracts.isNotEmpty ? session.localPlayer : null;
 
     record(
       'league_client.swap.incoming',
@@ -164,8 +171,37 @@ extension IncomingSwapDiagnostics on AppLogger {
         if (swaps == null) 'reason': 'session_incomplete',
         'contractStates': contractStates,
         'requestTypes': requestTypes,
+        if (receivedPickOrderContracts.isNotEmpty) ...{
+          'localPlayerFound': local != null,
+          'localPickTurnPresent': local?.pickTurn != null,
+          'receivedPickOrderContracts': receivedPickOrderContracts,
+        },
       },
     );
+  }
+
+  Map<String, bool> _pickOrderContractDetails(
+    lcu.TeamBuilderDirectChampSelectSession session,
+    lcu.TeamBuilderDirectChampSelectSwapContract contract,
+  ) {
+    final cell = contract.cellId;
+    final sender = switch (cell) {
+      var cell? => session.myTeam?.where((player) => player.cellId == cell).firstOrNull,
+      null => null,
+    };
+
+    return {
+      'idPresent': contract.id != null,
+      'cellPresent': cell != null,
+      'cellMatchesLocalPlayer': cell != null && cell == session.localPlayerCellId,
+      'senderFound': sender != null,
+      if (sender != null) ...{
+        'senderPickTurnPresent': sender.pickTurn != null,
+        'senderNameVisible': sender.nameVisibilityType == 'VISIBLE',
+        'senderNamePresent': sender.gameName?.isNotEmpty == true,
+        'senderAliasPresent': sender.playerAlias?.isNotEmpty == true,
+      },
+    };
   }
 }
 

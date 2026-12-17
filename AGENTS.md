@@ -237,7 +237,8 @@
   and methods. Place `Equatable.props` last in each class.
 - Use `=>` only where comparable declarations use expression bodies, and only for simple
   redirections, one straightforward condition, or a single switch expression.
-- Use a conditional expression when returning one of two simple values.
+- Use conditional expressions for simple values. Prefer a switch for complex branches so each
+  case is easy to scan. Use `!= null` in conditional expressions to put the fallback last.
 - Use braces for `if` control flows, except an early return that fits within 40 characters.
 - Keep consecutive early-return guards together. Leave a blank line after the last guard only when
   the main flow that follows is a self-contained block of at least three lines of code.
