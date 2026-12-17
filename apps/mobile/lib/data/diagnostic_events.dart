@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart';
 import 'package:remote_rift_core/remote_rift_core.dart';
 import 'package:remote_rift_logging/remote_rift_logging.dart';
+import 'package:remote_rift_ui/remote_rift_ui.dart';
 
 import 'api_errors.dart';
 
@@ -15,6 +16,30 @@ extension StartupDiagnostics on AppLogger {
 }
 
 extension DiscoveryDiagnostics on AppLogger {
+  ServiceDiscoveryObserver get discoveryObserver {
+    return ServiceDiscoveryObserver(
+      onServiceFound: () {
+        record('discovery.service_found', .info);
+      },
+      onResolutionFailed: () {
+        record('discovery.resolution_failed', .warning);
+      },
+      onResolved: (reported, usable) {
+        record(
+          'discovery.service_resolved',
+          .info,
+          details: {
+            'reportedAddresses': reported.length,
+            'usableAddresses': usable.length,
+          },
+        );
+      },
+      onTimeout: () {
+        record('discovery.timed_out', .warning);
+      },
+    );
+  }
+
   void discoveryStarted() {
     record('discovery.started', .info);
   }

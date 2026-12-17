@@ -10,6 +10,7 @@ import 'data/api_client.dart';
 import 'data/app_config.dart';
 import 'data/app_settings_store.dart';
 import 'data/champion_history_store.dart';
+import 'data/diagnostic_events.dart';
 import 'data/diagnostics_service.dart';
 import 'data/mobile_logger.dart';
 import 'ui/champion_select/champion_select_cubit.dart';
@@ -90,5 +91,7 @@ class Dependencies {
     client: HttpClient(),
     logger: _logger,
   );
-  static final _serviceRegistry = ServiceRegistry.remoteRift();
+  static final _serviceRegistry = ServiceRegistry.remoteRift(
+    observer: _logger.discoveryObserver,
+  );
 }

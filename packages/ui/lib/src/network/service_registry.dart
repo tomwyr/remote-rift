@@ -7,9 +7,13 @@ import 'service_address.dart';
 class ServiceRegistry({
   required final String _serviceName,
   required final String _serviceType,
+  final ServiceDiscoveryObserver? _observer,
 }) {
-  factory remoteRift() =>
-      ServiceRegistry(serviceName: 'Remote Rift', serviceType: '_remoterift._tcp');
+  factory remoteRift({ServiceDiscoveryObserver? observer}) => ServiceRegistry(
+    serviceName: 'Remote Rift',
+    serviceType: '_remoterift._tcp',
+    observer: observer,
+  );
 
   Future<ServiceBroadcast> broadcast({required int port}) async {
     final broadcast = BonsoirBroadcast(
@@ -41,6 +45,7 @@ class ServiceRegistry({
       await discovery.start();
       return await result;
     } on TimeoutException {
+      _observer?.onTimeout();
       return [];
     } finally {
       await discovery.ensureStopped();
@@ -53,11 +58,16 @@ class ServiceRegistry({
     await for (var event in eventStream) {
       switch (event) {
         case BonsoirDiscoveryServiceFoundEvent():
+          _observer?.onServiceFound();
           event.service.resolve(discovery.serviceResolver);
+
+        case BonsoirDiscoveryServiceResolveFailedEvent():
+          _observer?.onResolutionFailed();
 
         case BonsoirDiscoveryServiceResolvedEvent():
           if (event.service case BonsoirService(:var hostAddresses, :var port)) {
             final addresses = ServiceAddress.resolveAll(hosts: hostAddresses, port: port);
+            _observer?.onResolved(hostAddresses, addresses);
             if (addresses.isNotEmpty) {
               return addresses;
             }
@@ -70,6 +80,19 @@ class ServiceRegistry({
 
     return [];
   }
+}
+
+/// Receives callbacks for service discovery events.
+class ServiceDiscoveryObserver({
+  final void Function() onServiceFound = _ignoreEvent,
+  final void Function() onResolutionFailed = _ignoreEvent,
+  final void Function(List<String> reportedHosts, List<ServiceAddress> usableAddresses) onResolved =
+      _ignoreResolution,
+  final void Function() onTimeout = _ignoreEvent,
+}) {
+  static void _ignoreEvent() {}
+
+  static void _ignoreResolution(List<String> _, List<ServiceAddress> _) {}
 }
 
 class ServiceBroadcast(final BonsoirBroadcast _handler) {
