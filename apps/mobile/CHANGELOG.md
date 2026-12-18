@@ -1,3 +1,9 @@
+## [0.21.4] - 2026-12-18
+
+- Added a Mobile-specific filename for diagnostic log exports.
+- Updated local network service discovery.
+- Requires Desktop 0.19.0 or later.
+
 ## [0.21.3] - 2026-12-17
 
 - Fixed received honors on the Honor and Statistics screens.

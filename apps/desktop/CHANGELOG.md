@@ -1,3 +1,9 @@
+## [0.19.3] - 2026-12-18
+
+- Expanded diagnostic logging for incoming pick order swap requests during champion select.
+- Added a Desktop-specific filename for diagnostic log exports.
+- Updated local network service discovery.
+
 ## [0.19.2] - 2026-12-17
 
 - Expanded diagnostic logging for honors received after a match.
